@@ -4,7 +4,7 @@ window.LOL_SKINS_DATA = {
     "region":  "EUW",
     "profileIconId":  3787,
     "accountCreatedAt":  "2013-08-03T10:53:49Z",
-    "syncedAt":  "2026-12-20T18:28:03Z",
+    "syncedAt":  "2026-12-20T18:29:38Z",
     "ownedChampionsCount":  173,
     "ranked":  {
                    "solo":  {
@@ -105,6 +105,226 @@ window.LOL_SKINS_DATA = {
                                       6696,
                                       6676,
                                       0
+                                  ]
+                    },
+                    {
+                        "championId":  20,
+                        "win":  true,
+                        "kills":  19,
+                        "deaths":  16,
+                        "assists":  39,
+                        "cs":  39,
+                        "duration":  1329,
+                        "queueId":  2400,
+                        "gameMode":  "KIWI",
+                        "playedAt":  "2026-12-20T14:46:35.962Z",
+                        "items":  [
+                                      4646,
+                                      4645,
+                                      3135,
+                                      3089,
+                                      3118,
+                                      6655
+                                  ]
+                    },
+                    {
+                        "championId":  147,
+                        "win":  true,
+                        "kills":  25,
+                        "deaths":  10,
+                        "assists":  44,
+                        "cs":  44,
+                        "duration":  1029,
+                        "queueId":  2400,
+                        "gameMode":  "KIWI",
+                        "playedAt":  "2026-12-20T14:27:02.714Z",
+                        "items":  [
+                                      6655,
+                                      2503,
+                                      4646,
+                                      3089,
+                                      4645,
+                                      3118
+                                  ]
+                    },
+                    {
+                        "championId":  106,
+                        "win":  false,
+                        "kills":  16,
+                        "deaths":  12,
+                        "assists":  4,
+                        "cs":  170,
+                        "duration":  1515,
+                        "queueId":  400,
+                        "gameMode":  "CLASSIC",
+                        "playedAt":  "2026-12-20T13:58:47.686Z",
+                        "items":  [
+                                      3146,
+                                      3087,
+                                      3020,
+                                      1055,
+                                      4646,
+                                      4645
+                                  ]
+                    },
+                    {
+                        "championId":  804,
+                        "win":  true,
+                        "kills":  15,
+                        "deaths":  17,
+                        "assists":  31,
+                        "cs":  99,
+                        "duration":  1324,
+                        "queueId":  2400,
+                        "gameMode":  "KIWI",
+                        "playedAt":  "2026-12-19T20:10:07.954Z",
+                        "items":  [
+                                      3032,
+                                      3085,
+                                      3031,
+                                      3036,
+                                      3153,
+                                      6676
+                                  ]
+                    },
+                    {
+                        "championId":  72,
+                        "win":  true,
+                        "kills":  12,
+                        "deaths":  9,
+                        "assists":  34,
+                        "cs":  14,
+                        "duration":  942,
+                        "queueId":  2400,
+                        "gameMode":  "KIWI",
+                        "playedAt":  "2026-12-19T19:51:22.542Z",
+                        "items":  [
+                                      3084,
+                                      2502,
+                                      3083,
+                                      3075,
+                                      3110,
+                                      0
+                                  ]
+                    },
+                    {
+                        "championId":  147,
+                        "win":  true,
+                        "kills":  13,
+                        "deaths":  12,
+                        "assists":  30,
+                        "cs":  26,
+                        "duration":  1169,
+                        "queueId":  2400,
+                        "gameMode":  "KIWI",
+                        "playedAt":  "2026-12-18T19:50:56.153Z",
+                        "items":  [
+                                      6655,
+                                      2503,
+                                      4645,
+                                      4646,
+                                      3089,
+                                      3802
+                                  ]
+                    },
+                    {
+                        "championId":  800,
+                        "win":  true,
+                        "kills":  16,
+                        "deaths":  9,
+                        "assists":  10,
+                        "cs":  225,
+                        "duration":  2190,
+                        "queueId":  440,
+                        "gameMode":  "CLASSIC",
+                        "playedAt":  "2026-12-18T17:25:31.458Z",
+                        "items":  [
+                                      4646,
+                                      2503,
+                                      3175,
+                                      4645,
+                                      3089,
+                                      4630
+                                  ]
+                    },
+                    {
+                        "championId":  222,
+                        "win":  false,
+                        "kills":  14,
+                        "deaths":  17,
+                        "assists":  20,
+                        "cs":  256,
+                        "duration":  2535,
+                        "queueId":  440,
+                        "gameMode":  "CLASSIC",
+                        "playedAt":  "2026-12-18T15:49:02.312Z",
+                        "items":  [
+                                      3026,
+                                      2523,
+                                      3046,
+                                      3031,
+                                      3033,
+                                      3085
+                                  ]
+                    },
+                    {
+                        "championId":  89,
+                        "win":  true,
+                        "kills":  0,
+                        "deaths":  13,
+                        "assists":  19,
+                        "cs":  31,
+                        "duration":  2932,
+                        "queueId":  440,
+                        "gameMode":  "CLASSIC",
+                        "playedAt":  "2026-12-18T09:35:33.178Z",
+                        "items":  [
+                                      3877,
+                                      3190,
+                                      3111,
+                                      3075,
+                                      2524,
+                                      3109
+                                  ]
+                    },
+                    {
+                        "championId":  235,
+                        "win":  false,
+                        "kills":  14,
+                        "deaths":  20,
+                        "assists":  35,
+                        "cs":  35,
+                        "duration":  1355,
+                        "queueId":  2400,
+                        "gameMode":  "KIWI",
+                        "playedAt":  "2026-12-17T16:29:55.895Z",
+                        "items":  [
+                                      6676,
+                                      3036,
+                                      3087,
+                                      3031,
+                                      3072,
+                                      3153
+                                  ]
+                    },
+                    {
+                        "championId":  516,
+                        "win":  false,
+                        "kills":  3,
+                        "deaths":  17,
+                        "assists":  28,
+                        "cs":  19,
+                        "duration":  1239,
+                        "queueId":  2400,
+                        "gameMode":  "KIWI",
+                        "playedAt":  "2026-12-17T16:06:57.888Z",
+                        "items":  [
+                                      3143,
+                                      3083,
+                                      3075,
+                                      6665,
+                                      3084,
+                                      1031
                                   ]
                     }
                 ],
