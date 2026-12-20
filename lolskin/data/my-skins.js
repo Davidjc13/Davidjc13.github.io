@@ -1,7 +1,7 @@
 window.LOL_SKINS_DATA = {
     "summoner":  "david#papá",
     "profileIconId":  3787,
-    "syncedAt":  "2026-12-20T17:33:53Z",
+    "syncedAt":  "2026-12-20T18:13:31Z",
     "ownedChampionsCount":  173,
     "skinIds":  [
                     1004,
