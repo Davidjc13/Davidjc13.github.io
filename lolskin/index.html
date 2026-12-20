@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LoL Skin Collection</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <header class="hero">
+    <div class="container hero-inner">
+      <div class="profile">
+        <div class="avatar-frame">
+          <img id="summoner-icon" alt="Summoner Icon" />
+        </div>
+        <div class="profile-meta">
+          <div class="eyebrow">League of Legends Skin Collection</div>
+          <h1 id="summoner-name">Loading...</h1>
+          <div class="submeta" id="sync-meta">Fetching champion catalog...</div>
+        </div>
+      </div>
+
+      <div class="hero-actions">
+        <button id="share-btn" class="btn btn-gold" title="Copy a shareable URL containing this skin list">
+          Copy Share Link
+        </button>
+        <label class="btn btn-ghost" for="import-file" title="Load a my-skins.json file">
+          Import JSON
+          <input id="import-file" type="file" accept=".json,application/json" hidden />
+        </label>
+      </div>
+    </div>
+
+    <div class="container stats-bar" id="stats-bar">
+      <div class="stat-card">
+        <span class="stat-value" id="stat-skins">-</span>
+        <span class="stat-label">Owned Skins</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value" id="stat-champs">-</span>
+        <span class="stat-label">Champions w/ Skins</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value" id="stat-percent">-</span>
+        <span class="stat-label">Catalog Completion</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value" id="stat-patch">-</span>
+        <span class="stat-label">LoL Patch</span>
+      </div>
+    </div>
+  </header>
+
+  <div id="demo-banner" class="container banner hidden">
+    <div>
+      <strong>Demo Mode:</strong> You're viewing sample skins. Open League of Legends and run
+      <code>sync-skins.bat</code> (or <code>sync-skins.ps1</code>) to load your real collection.
+    </div>
+  </div>
+
+  <div id="shared-banner" class="container banner banner-info hidden">
+    <div>
+      <strong>Shared Collection:</strong> Viewing a collection loaded from a share link.
+    </div>
+    <button id="reset-shared-btn" class="btn btn-sm btn-ghost">Load Local Data</button>
+  </div>
+
+  <main class="container">
+    <section class="controls">
+      <div class="search-wrap">
+        <input
+          id="search-input"
+          type="search"
+          placeholder="Search champion or skin (e.g. Ahri, PROJECT, Star Guardian)..."
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="control-group">
+        <select id="rarity-filter" aria-label="Filter by rarity">
+          <option value="all">All Rarities</option>
+          <option value="exalted">Exalted / Transcendent</option>
+          <option value="ultimate">Ultimate</option>
+          <option value="mythic">Mythic</option>
+          <option value="legendary">Legendary</option>
+          <option value="epic">Epic</option>
+          <option value="standard">Standard</option>
+        </select>
+
+        <select id="sort-select" aria-label="Sort champions">
+          <option value="count-desc">Most Skins First</option>
+          <option value="name-asc">Champion (A–Z)</option>
+          <option value="count-asc">Fewest Skins First</option>
+        </select>
+
+        <div class="segmented" role="group" aria-label="View mode">
+          <button id="view-grouped" class="seg-btn active" type="button">By Champion</button>
+          <button id="view-gallery" class="seg-btn" type="button">All Skins</button>
+        </div>
+      </div>
+    </section>
+
+    <div id="results-info" class="results-info"></div>
+
+    <div id="loading-state" class="state-box">
+      <div class="spinner"></div>
+      <p>Loading League of Legends champion &amp; skin data...</p>
+    </div>
+
+    <div id="error-state" class="state-box hidden"></div>
+
+    <div id="empty-state" class="state-box hidden">
+      <p>No skins match your current filters.</p>
+    </div>
+
+    <div id="content"></div>
+  </main>
+
+  <footer class="container footer">
+    <span>Images &amp; champion data from Riot Data Dragon &amp; CommunityDragon.</span>
+    <span>Not endorsed by Riot Games.</span>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-backdrop" id="modal-backdrop"></div>
+    <div class="modal-dialog">
+      <button id="modal-close" class="modal-close" aria-label="Close">&times;</button>
+      <button id="modal-prev" class="modal-nav modal-prev" aria-label="Previous skin">&#8249;</button>
+      <button id="modal-next" class="modal-nav modal-next" aria-label="Next skin">&#8250;</button>
+      <div class="modal-image-wrap">
+        <img id="modal-img" alt="" />
+      </div>
+      <div class="modal-caption">
+        <div>
+          <div class="modal-champ" id="modal-champ"></div>
+          <h2 id="modal-title"></h2>
+        </div>
+        <div class="modal-badges" id="modal-badges"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Local fallback data so index.html works when opened directly via file:// -->
+  <script src="data/my-skins.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
