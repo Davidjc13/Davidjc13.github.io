@@ -580,8 +580,10 @@
       isDemoLive: true,
       checkedAt: new Date().toISOString(),
       summoner: myName,
+      mapId: 11,
       queueId: 420,
       gameMode: "CLASSIC",
+      positionsOrdered: true,
       gameStartTime: Date.now() - 14 * 60 * 1000 - 22 * 1000,
       gameLength: 862,
       bannedChampions: [
@@ -593,18 +595,159 @@
         { championId: 64, teamId: 200 },
       ],
       participants: [
-        { riotId: "TopLaner#EUW", isSelf: false, teamId: 100, championId: 266, spell1Id: 4, spell2Id: 12, rank: { tier: "GOLD", division: "I", lp: 42, wins: 88, losses: 80 } },
-        { riotId: "Jungler#EUW", isSelf: false, teamId: 100, championId: 254, spell1Id: 4, spell2Id: 11, rank: { tier: "PLATINUM", division: "IV", lp: 18, wins: 102, losses: 95 } },
-        { riotId: "MidDiff#EUW", isSelf: false, teamId: 100, championId: 103, spell1Id: 4, spell2Id: 14, rank: { tier: "GOLD", division: "II", lp: 65, wins: 61, losses: 59 } },
-        { riotId: myName, isSelf: true, teamId: 100, championId: 222, spell1Id: 4, spell2Id: 21, rank: state.userData?.ranked?.solo || { tier: "GOLD", division: "II", lp: 89, wins: 173, losses: 176 } },
-        { riotId: "ThreshMain#EUW", isSelf: false, teamId: 100, championId: 412, spell1Id: 4, spell2Id: 14, rank: { tier: "GOLD", division: "III", lp: 12, wins: 74, losses: 71 } },
-        { riotId: "RivalTop#EUW", isSelf: false, teamId: 200, championId: 122, spell1Id: 4, spell2Id: 6, rank: { tier: "GOLD", division: "II", lp: 55, wins: 90, losses: 86 } },
-        { riotId: "RivalJgl#EUW", isSelf: false, teamId: 200, championId: 64, spell1Id: 4, spell2Id: 11, rank: { tier: "GOLD", division: "I", lp: 77, wins: 115, losses: 108 } },
-        { riotId: "RivalMid#EUW", isSelf: false, teamId: 200, championId: 99, spell1Id: 4, spell2Id: 21, rank: { tier: "GOLD", division: "II", lp: 31, wins: 54, losses: 52 } },
-        { riotId: "RivalAdc#EUW", isSelf: false, teamId: 200, championId: 67, spell1Id: 4, spell2Id: 7, rank: { tier: "GOLD", division: "I", lp: 10, wins: 82, losses: 79 } },
-        { riotId: "RivalSup#EUW", isSelf: false, teamId: 200, championId: 89, spell1Id: 4, spell2Id: 14, rank: { tier: "GOLD", division: "III", lp: 84, wins: 66, losses: 68 } },
+        { riotId: "TopLaner#EUW", isSelf: false, teamId: 100, position: "TOP", championId: 266, spell1Id: 4, spell2Id: 12, rank: { tier: "GOLD", division: "I", lp: 42, wins: 88, losses: 80 } },
+        { riotId: "Jungler#EUW", isSelf: false, teamId: 100, position: "JUNGLE", championId: 254, spell1Id: 4, spell2Id: 11, rank: { tier: "PLATINUM", division: "IV", lp: 18, wins: 102, losses: 95 } },
+        { riotId: "MidDiff#EUW", isSelf: false, teamId: 100, position: "MIDDLE", championId: 103, spell1Id: 4, spell2Id: 14, rank: { tier: "GOLD", division: "II", lp: 65, wins: 61, losses: 59 } },
+        { riotId: myName, isSelf: true, teamId: 100, position: "BOTTOM", championId: 222, spell1Id: 4, spell2Id: 21, rank: state.userData?.ranked?.solo || { tier: "GOLD", division: "II", lp: 89, wins: 173, losses: 176 } },
+        { riotId: "ThreshMain#EUW", isSelf: false, teamId: 100, position: "UTILITY", championId: 412, spell1Id: 4, spell2Id: 14, rank: { tier: "GOLD", division: "III", lp: 12, wins: 74, losses: 71 } },
+        { riotId: "RivalTop#EUW", isSelf: false, teamId: 200, position: "TOP", championId: 122, spell1Id: 4, spell2Id: 6, rank: { tier: "GOLD", division: "II", lp: 55, wins: 90, losses: 86 } },
+        { riotId: "RivalJgl#EUW", isSelf: false, teamId: 200, position: "JUNGLE", championId: 64, spell1Id: 4, spell2Id: 11, rank: { tier: "GOLD", division: "I", lp: 77, wins: 115, losses: 108 } },
+        { riotId: "RivalMid#EUW", isSelf: false, teamId: 200, position: "MIDDLE", championId: 99, spell1Id: 4, spell2Id: 21, rank: { tier: "GOLD", division: "II", lp: 31, wins: 54, losses: 52 } },
+        { riotId: "RivalAdc#EUW", isSelf: false, teamId: 200, position: "BOTTOM", championId: 67, spell1Id: 4, spell2Id: 7, rank: { tier: "GOLD", division: "I", lp: 10, wins: 82, losses: 79 } },
+        { riotId: "RivalSup#EUW", isSelf: false, teamId: 200, position: "UTILITY", championId: 89, spell1Id: 4, spell2Id: 14, rank: { tier: "GOLD", division: "III", lp: 84, wins: 66, losses: 68 } },
       ],
     };
+  }
+
+  const LIVE_ROLE_ORDER = ["TOP", "JUNGLE", "MIDDLE", "BOTTOM", "UTILITY"];
+  const LIVE_ROLE_META = {
+    TOP: { short: "TOP", label: "Top", cls: "role-top" },
+    JUNGLE: { short: "JGL", label: "Jungle", cls: "role-jungle" },
+    MIDDLE: { short: "MID", label: "Mid", cls: "role-middle" },
+    BOTTOM: { short: "BOT", label: "Bot", cls: "role-bottom" },
+    UTILITY: { short: "SUP", label: "Support", cls: "role-utility" },
+  };
+
+  function normalizeLiveRole(raw) {
+    const s = String(raw || "").trim().toUpperCase();
+    if (s === "TOP") return "TOP";
+    if (s === "JUNGLE" || s === "JGL") return "JUNGLE";
+    if (s === "MIDDLE" || s === "MID") return "MIDDLE";
+    if (s === "BOTTOM" || s === "BOT" || s === "ADC" || s === "DUO_CARRY") return "BOTTOM";
+    if (s === "UTILITY" || s === "SUPPORT" || s === "SUP" || s === "DUO_SUPPORT") return "UTILITY";
+    return "";
+  }
+
+  function orderTeamByPosition(players, game) {
+    if (!Array.isArray(players) || players.length === 0) return [];
+    const mapId = Number(game?.mapId);
+    const queueId = Number(game?.queueId) || 0;
+    const mode = String(game?.gameMode || "").toUpperCase();
+    const isSR =
+      (!mapId || mapId === 11) &&
+      queueId !== 450 &&
+      queueId !== 1700 &&
+      queueId !== 1710 &&
+      mode !== "ARAM" &&
+      mode !== "CHERRY";
+
+    if (!isSR) return players;
+
+    const normalized = players.map((p) => ({
+      ...p,
+      position: normalizeLiveRole(p.position || p.teamPosition || p.lane),
+    }));
+
+    // If Worker/Riot already supplied positions for all players, just sort by canonical lane order
+    if (normalized.every((p) => p.position)) {
+      return normalized.sort(
+        (a, b) => LIVE_ROLE_ORDER.indexOf(a.position) - LIVE_ROLE_ORDER.indexOf(b.position)
+      );
+    }
+
+    if (normalized.length !== 5) return normalized;
+
+    // Client-side fallback solver (uses Smite + Summoner Spells + Data Dragon champion tags)
+    const scoreRole = (p, role) => {
+      let sc = 0;
+      if (p.position === role) sc += 500;
+      const spells = [Number(p.spell1Id) || 0, Number(p.spell2Id) || 0];
+      const has = (id) => spells.includes(id);
+
+      if (has(11)) sc += role === "JUNGLE" ? 1000 : -1000;
+      else if (role === "JUNGLE") sc -= 200;
+
+      const champ = state.championsById.get(Number(p.championId));
+      const tags = Array.isArray(champ?.tags) ? champ.tags : [];
+      const primary = tags[0] || "";
+      const secondary = tags[1] || "";
+
+      const tagScores = {
+        Marksman: { TOP: 2, JUNGLE: 4, MIDDLE: 8, BOTTOM: 55, UTILITY: 4 },
+        Support: { TOP: 2, JUNGLE: 2, MIDDLE: 10, BOTTOM: 4, UTILITY: 55 },
+        Mage: { TOP: 6, JUNGLE: 4, MIDDLE: 42, BOTTOM: 8, UTILITY: 22 },
+        Assassin: { TOP: 8, JUNGLE: 24, MIDDLE: 40, BOTTOM: 2, UTILITY: 4 },
+        Fighter: { TOP: 42, JUNGLE: 26, MIDDLE: 16, BOTTOM: 2, UTILITY: 4 },
+        Tank: { TOP: 38, JUNGLE: 20, MIDDLE: 4, BOTTOM: 0, UTILITY: 32 },
+      };
+
+      if (tagScores[primary]) sc += tagScores[primary][role] || 0;
+      if (tagScores[secondary]) sc += (tagScores[secondary][role] || 0) * 0.45;
+
+      if (has(12)) {
+        if (role === "TOP") sc += 22;
+        else if (role === "MIDDLE") sc += 16;
+        else if (role === "UTILITY") sc -= 20;
+      }
+      if (has(3)) {
+        if (role === "UTILITY") sc += 24;
+        else if (role === "TOP") sc -= 12;
+      }
+      if (has(7)) {
+        if (role === "BOTTOM") sc += 18;
+        else if (role === "UTILITY") sc += 14;
+        else if (role === "TOP") sc -= 14;
+      }
+      if (has(21)) {
+        if (role === "BOTTOM") sc += 16;
+        else if (role === "MIDDLE") sc += 8;
+        else if (role === "UTILITY") sc -= 10;
+      }
+      if (has(1)) {
+        if (role === "BOTTOM") sc += 14;
+        else if (role === "MIDDLE") sc += 10;
+      }
+      if (has(14)) {
+        if (role === "MIDDLE") sc += 8;
+        else if (role === "UTILITY") sc += 8;
+        else if (role === "TOP") sc += 4;
+        else if (role === "BOTTOM") sc -= 10;
+      }
+      if (has(6)) {
+        if (role === "TOP") sc += 10;
+        else if (role === "MIDDLE") sc += 4;
+        else if (role === "UTILITY") sc -= 10;
+      }
+      return sc;
+    };
+
+    const matrix = normalized.map((p) => LIVE_ROLE_ORDER.map((r) => scoreRole(p, r)));
+    const used = [false, false, false, false, false];
+    const cur = [0, 0, 0, 0, 0];
+    let best = [0, 1, 2, 3, 4];
+    let bestSc = -Infinity;
+
+    const dfs = (idx, acc) => {
+      if (idx === 5) {
+        if (acc > bestSc) {
+          bestSc = acc;
+          best = cur.slice();
+        }
+        return;
+      }
+      for (let r = 0; r < 5; r++) {
+        if (used[r]) continue;
+        used[r] = true;
+        cur[idx] = r;
+        dfs(idx + 1, acc + matrix[idx][r]);
+        used[r] = false;
+      }
+    };
+    dfs(0, 0);
+
+    return normalized
+      .map((p, idx) => ({ ...p, position: LIVE_ROLE_ORDER[best[idx]] }))
+      .sort((a, b) => LIVE_ROLE_ORDER.indexOf(a.position) - LIVE_ROLE_ORDER.indexOf(b.position));
   }
 
   function renderLivePanel() {
@@ -673,8 +816,14 @@
       const teamsGrid = document.createElement("div");
       teamsGrid.className = "live-teams-grid";
 
-      const bluePlayers = (g.participants || []).filter((p) => p.teamId === 100);
-      const redPlayers = (g.participants || []).filter((p) => p.teamId !== 100);
+      const bluePlayers = orderTeamByPosition(
+        (g.participants || []).filter((p) => p.teamId === 100),
+        g
+      );
+      const redPlayers = orderTeamByPosition(
+        (g.participants || []).filter((p) => p.teamId !== 100),
+        g
+      );
       const blueBans = (g.bannedChampions || []).filter((b) => b.teamId === 100 && b.championId > 0);
       const redBans = (g.bannedChampions || []).filter((b) => b.teamId !== 100 && b.championId > 0);
 
@@ -710,8 +859,17 @@
 
         for (const p of players) {
           const champ = state.championsById.get(Number(p.championId));
+          const roleMeta = p.position ? LIVE_ROLE_META[p.position] : null;
           const row = document.createElement("div");
-          row.className = `live-player-row${p.isSelf ? " is-self" : ""}`;
+          row.className = `live-player-row${p.isSelf ? " is-self" : ""}${roleMeta ? " has-role" : ""}`;
+
+          if (roleMeta) {
+            const rolePill = document.createElement("span");
+            rolePill.className = `live-role-pill ${roleMeta.cls}`;
+            rolePill.textContent = roleMeta.short;
+            rolePill.title = roleMeta.label;
+            row.appendChild(rolePill);
+          }
 
           const cLink = document.createElement("a");
           cLink.className = "live-champ-link";
@@ -1802,6 +1960,7 @@
         id: champ.id,
         name: champ.name,
         title: champ.title,
+        tags: Array.isArray(champ.tags) ? champ.tags : [],
         skins: nonBaseSkins.map((s) => ({
           id: Number(s.id),
           num: Number(s.num),

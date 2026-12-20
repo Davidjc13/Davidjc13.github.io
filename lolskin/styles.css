@@ -1187,6 +1187,53 @@ select:focus {
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
 }
 
+.live-player-row.has-role {
+  grid-template-columns: 38px auto auto minmax(110px, 1fr) auto;
+}
+
+.live-role-pill {
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-align: center;
+  padding: 4px 0;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(9, 16, 24, 0.72);
+  color: var(--text-muted);
+  user-select: none;
+}
+
+.live-role-pill.role-top {
+  color: #f59e0b;
+  border-color: rgba(245, 158, 11, 0.4);
+  background: rgba(245, 158, 11, 0.12);
+}
+
+.live-role-pill.role-jungle {
+  color: #34d399;
+  border-color: rgba(52, 211, 153, 0.4);
+  background: rgba(52, 211, 153, 0.12);
+}
+
+.live-role-pill.role-middle {
+  color: #c084fc;
+  border-color: rgba(192, 132, 252, 0.4);
+  background: rgba(192, 132, 252, 0.12);
+}
+
+.live-role-pill.role-bottom {
+  color: #38bdf8;
+  border-color: rgba(56, 189, 248, 0.4);
+  background: rgba(56, 189, 248, 0.12);
+}
+
+.live-role-pill.role-utility {
+  color: #fb7185;
+  border-color: rgba(251, 113, 133, 0.4);
+  background: rgba(251, 113, 133, 0.12);
+}
+
 .live-player-row:last-child {
   border-bottom: 0;
 }
