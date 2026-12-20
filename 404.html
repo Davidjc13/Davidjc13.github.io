@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Redirecting...</title>
+  <script>
+    (function () {
+      var path = window.location.pathname || "";
+      var match = path.match(/^\/lolskin\/([^/?#]+)\/?$/i);
+      if (match && match[1]) {
+        var slug = match[1];
+        try { slug = decodeURIComponent(slug); } catch (e) {}
+        var target = "/lolskin/?champ=" + encodeURIComponent(slug) + (window.location.hash || "");
+        window.location.replace(target);
+      }
+    })();
+  </script>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: #091018;
+      color: #eae6dc;
+      text-align: center;
+      padding: 24px;
+    }
+    .card {
+      max-width: 440px;
+      padding: 28px 32px;
+      border-radius: 14px;
+      background: #0f1924;
+      border: 1px solid rgba(200, 170, 110, 0.28);
+    }
+    h1 { margin: 0 0 8px; color: #f0e6d2; font-size: 1.8rem; }
+    p { margin: 0 0 20px; color: #93a1b0; }
+    .links { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    a {
+      display: inline-block;
+      padding: 9px 16px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: #f0e6d2;
+      background: rgba(200, 170, 110, 0.16);
+      border: 1px solid rgba(200, 170, 110, 0.45);
+    }
+    a:hover { background: rgba(200, 170, 110, 0.28); }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>404 — Page Not Found</h1>
+    <p>The page you requested does not exist.</p>
+    <div class="links">
+      <a href="/">Go Home</a>
+      <a href="/lolskin/">LoL Skin Collection</a>
+    </div>
+  </div>
+</body>
+</html>

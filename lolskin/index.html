@@ -12,13 +12,22 @@
   <header class="hero">
     <div class="container hero-inner">
       <div class="profile">
-        <div class="avatar-frame">
-          <img id="summoner-icon" alt="Summoner Icon" />
+        <div class="avatar-wrap">
+          <div class="avatar-frame">
+            <img id="summoner-icon" alt="Summoner Icon" />
+          </div>
+          <span id="summoner-level" class="level-badge hidden"></span>
         </div>
         <div class="profile-meta">
-          <div class="eyebrow">League of Legends Skin Collection</div>
-          <h1 id="summoner-name">Loading...</h1>
-          <div class="submeta" id="sync-meta">Fetching champion catalog...</div>
+          <div class="eyebrow">League of Legends Profile &amp; Skin Vault</div>
+          <div class="name-row">
+            <h1 id="summoner-name">Loading...</h1>
+            <span id="region-badge" class="region-badge hidden"></span>
+          </div>
+          <div class="submeta-row">
+            <span id="account-age" class="account-age hidden"></span>
+            <span id="sync-meta" class="submeta">Fetching champion catalog...</span>
+          </div>
         </div>
       </div>
 
@@ -33,30 +42,65 @@
       </div>
     </div>
 
-    <div class="container stats-bar" id="stats-bar">
-      <div class="stat-card">
-        <span class="stat-value" id="stat-skins">-</span>
-        <span class="stat-label">Owned Skins</span>
+    <!-- Ranked ELO + Collection Overview -->
+    <div class="container overview-grid" id="overview-grid">
+      <div class="overview-card rank-card" id="rank-solo-card">
+        <div class="rank-crest-wrap">
+          <img id="rank-solo-icon" class="rank-crest hidden" alt="Solo/Duo Tier" />
+          <div id="rank-solo-fallback" class="rank-fallback">?</div>
+        </div>
+        <div class="rank-info">
+          <div class="card-kicker">Ranked Solo / Duo</div>
+          <div class="rank-tier" id="rank-solo-tier">Unranked</div>
+          <div class="rank-sub" id="rank-solo-sub">No games played</div>
+          <div class="wr-bar hidden" id="rank-solo-bar"><span id="rank-solo-bar-fill"></span></div>
+        </div>
       </div>
-      <div class="stat-card">
-        <span class="stat-value" id="stat-champs">-</span>
-        <span class="stat-label">Champions w/ Skins</span>
+
+      <div class="overview-card rank-card" id="rank-flex-card">
+        <div class="rank-crest-wrap">
+          <img id="rank-flex-icon" class="rank-crest hidden" alt="Flex Tier" />
+          <div id="rank-flex-fallback" class="rank-fallback">?</div>
+        </div>
+        <div class="rank-info">
+          <div class="card-kicker">Ranked Flex 5v5</div>
+          <div class="rank-tier" id="rank-flex-tier">Unranked</div>
+          <div class="rank-sub" id="rank-flex-sub">No games played</div>
+          <div class="wr-bar hidden" id="rank-flex-bar"><span id="rank-flex-bar-fill"></span></div>
+        </div>
       </div>
-      <div class="stat-card">
-        <span class="stat-value" id="stat-percent">-</span>
-        <span class="stat-label">Catalog Completion</span>
+
+      <div class="overview-card collection-card">
+        <div class="card-kicker">Skin Collection</div>
+        <div class="collection-nums">
+          <span class="big-num" id="stat-skins">-</span>
+          <span class="big-unit">skins</span>
+        </div>
+        <div class="rank-sub" id="stat-collection-sub">Loading catalog...</div>
       </div>
-      <div class="stat-card">
-        <span class="stat-value" id="stat-patch">-</span>
-        <span class="stat-label">LoL Patch</span>
+
+      <div class="overview-card form-card" id="recent-form-card" role="button" tabindex="0" title="View Match History">
+        <div class="card-kicker">Recent Form</div>
+        <div class="form-summary" id="form-summary">-</div>
+        <div class="form-pills" id="form-pills"></div>
       </div>
+    </div>
+
+    <!-- Main Section Tabs -->
+    <div class="container nav-tabs" role="tablist">
+      <button id="tab-skins" class="nav-tab active" role="tab" aria-selected="true" type="button">
+        Skins Collection <span class="tab-count" id="tab-skins-count">0</span>
+      </button>
+      <button id="tab-matches" class="nav-tab" role="tab" aria-selected="false" type="button">
+        Match History <span class="tab-count" id="tab-matches-count">0</span>
+      </button>
     </div>
   </header>
 
   <div id="demo-banner" class="container banner hidden">
     <div>
       <strong>Demo Mode:</strong> You're viewing sample skins. Open League of Legends and run
-      <code>sync-skins.bat</code> (or <code>sync-skins.ps1</code>) to load your real collection.
+      <code>sync-and-publish.bat</code> (or <code>sync-skins.bat</code>) to load your real profile.
     </div>
   </div>
 
@@ -68,42 +112,7 @@
   </div>
 
   <main class="container">
-    <section class="controls">
-      <div class="search-wrap">
-        <input
-          id="search-input"
-          type="search"
-          placeholder="Search champion or skin (e.g. Ahri, PROJECT, Star Guardian)..."
-          autocomplete="off"
-        />
-      </div>
-
-      <div class="control-group">
-        <select id="rarity-filter" aria-label="Filter by rarity">
-          <option value="all">All Rarities</option>
-          <option value="exalted">Exalted / Transcendent</option>
-          <option value="ultimate">Ultimate</option>
-          <option value="mythic">Mythic</option>
-          <option value="legendary">Legendary</option>
-          <option value="epic">Epic</option>
-          <option value="standard">Standard</option>
-        </select>
-
-        <select id="sort-select" aria-label="Sort champions">
-          <option value="count-desc">Most Skins First</option>
-          <option value="name-asc">Champion (A–Z)</option>
-          <option value="count-asc">Fewest Skins First</option>
-        </select>
-
-        <div class="segmented" role="group" aria-label="View mode">
-          <button id="view-grouped" class="seg-btn active" type="button">By Champion</button>
-          <button id="view-gallery" class="seg-btn" type="button">All Skins</button>
-        </div>
-      </div>
-    </section>
-
-    <div id="results-info" class="results-info"></div>
-
+    <!-- Loading / Error -->
     <div id="loading-state" class="state-box">
       <div class="spinner"></div>
       <p>Loading League of Legends champion &amp; skin data...</p>
@@ -111,15 +120,101 @@
 
     <div id="error-state" class="state-box hidden"></div>
 
-    <div id="empty-state" class="state-box hidden">
-      <p>No skins match your current filters.</p>
-    </div>
+    <!-- SKINS PANEL -->
+    <section id="panel-skins">
+      <!-- Champion Spotlight Banner (shown on /lolskin/<champion>) -->
+      <div id="champ-spotlight" class="champ-spotlight hidden">
+        <div class="spotlight-bg" id="spotlight-bg"></div>
+        <div class="spotlight-inner">
+          <div class="spotlight-top">
+            <button id="spotlight-back" class="btn btn-sm btn-ghost" type="button">&larr; All Champions</button>
+            <div class="spotlight-actions">
+              <label class="toggle-chip">
+                <input id="toggle-unowned" type="checkbox" />
+                <span>Show unowned skins</span>
+              </label>
+              <button id="spotlight-copy" class="btn btn-sm btn-gold" type="button">Copy Champion Link</button>
+            </div>
+          </div>
+          <div class="spotlight-hero">
+            <img id="spotlight-icon" class="spotlight-icon" alt="" />
+            <div>
+              <h2 id="spotlight-name"></h2>
+              <div id="spotlight-title" class="spotlight-title"></div>
+              <div id="spotlight-badges" class="spotlight-badges"></div>
+            </div>
+          </div>
+        </div>
+      </div>
 
-    <div id="content"></div>
+      <section class="controls" id="skins-controls">
+        <div class="search-wrap">
+          <input
+            id="search-input"
+            type="search"
+            placeholder="Search champion or skin (e.g. Ahri, PROJECT, Star Guardian)..."
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="control-group">
+          <select id="rarity-filter" aria-label="Filter by rarity">
+            <option value="all">All Rarities</option>
+            <option value="exalted">Exalted / Transcendent</option>
+            <option value="ultimate">Ultimate</option>
+            <option value="mythic">Mythic</option>
+            <option value="legendary">Legendary</option>
+            <option value="epic">Epic</option>
+            <option value="standard">Standard</option>
+          </select>
+
+          <select id="sort-select" aria-label="Sort champions">
+            <option value="count-desc">Most Skins First</option>
+            <option value="mastery-desc">Highest Mastery</option>
+            <option value="name-asc">Champion (A–Z)</option>
+            <option value="count-asc">Fewest Skins First</option>
+          </select>
+
+          <div class="segmented" role="group" aria-label="View mode">
+            <button id="view-grouped" class="seg-btn active" type="button">By Champion</button>
+            <button id="view-gallery" class="seg-btn" type="button">All Skins</button>
+          </div>
+        </div>
+      </section>
+
+      <div id="results-info" class="results-info"></div>
+
+      <div id="empty-state" class="state-box hidden">
+        <p id="empty-state-msg">No skins match your current filters.</p>
+      </div>
+
+      <div id="content"></div>
+    </section>
+
+    <!-- MATCH HISTORY PANEL -->
+    <section id="panel-matches" class="hidden">
+      <div class="matches-header">
+        <div>
+          <h2 class="section-heading">Recent Match History</h2>
+          <p class="section-sub" id="matches-summary-line">Click any champion to jump straight to their skins.</p>
+        </div>
+        <div class="match-filters" id="match-filters">
+          <button class="seg-btn active" data-mfilter="all" type="button">All</button>
+          <button class="seg-btn" data-mfilter="ranked" type="button">Ranked</button>
+          <button class="seg-btn" data-mfilter="wins" type="button">Wins</button>
+        </div>
+      </div>
+
+      <div id="matches-empty" class="state-box hidden">
+        <p>No recent matches synced yet. Run <code>sync-and-publish.bat</code> with League open to pull your match history.</p>
+      </div>
+
+      <div id="matches-list" class="matches-list"></div>
+    </section>
   </main>
 
   <footer class="container footer">
-    <span>Images &amp; champion data from Riot Data Dragon &amp; CommunityDragon.</span>
+    <span>Images &amp; champion data from Riot Data Dragon &amp; CommunityDragon. <span id="footer-patch"></span></span>
     <span>Not endorsed by Riot Games.</span>
   </footer>
 
