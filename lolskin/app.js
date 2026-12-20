@@ -49,7 +49,17 @@
     liveGameError: "",
     liveClockTimer: null,
     livePollTimer: null,
-    activeTab: "skins", // "skins" | "matches" | "live"
+    spotifyNow: null,
+    spotifyDetails: null,
+    spotifyRange: "short_term",
+    spotifyLoading: false,
+    spotifyError: "",
+    spotifyFetchedAtMs: 0,
+    spotifyPollTimer: null,
+    spotifyTickTimer: null,
+    spotifyAutoRefreshPending: false,
+    spotifyDemoMode: false,
+    activeTab: "skins", // "skins" | "matches" | "live" | "spotify"
     activeChamp: null,
     showUnownedInSpotlight: false,
     viewMode: "grouped",
@@ -97,13 +107,30 @@
     tabSkins: document.getElementById("tab-skins"),
     tabMatches: document.getElementById("tab-matches"),
     tabLive: document.getElementById("tab-live"),
+    tabSpotify: document.getElementById("tab-spotify"),
     tabLiveDot: document.getElementById("tab-live-dot"),
+    tabSpotifyDot: document.getElementById("tab-spotify-dot"),
     tabSkinsCount: document.getElementById("tab-skins-count"),
     tabMatchesCount: document.getElementById("tab-matches-count"),
     panelSkins: document.getElementById("panel-skins"),
     panelMatches: document.getElementById("panel-matches"),
     panelLive: document.getElementById("panel-live"),
+    panelSpotify: document.getElementById("panel-spotify"),
     liveContainer: document.getElementById("live-container"),
+    spotifyContainer: document.getElementById("spotify-container"),
+
+    spotifyMainBar: document.getElementById("spotify-main-bar"),
+    spotifyBarArt: document.getElementById("spotify-bar-art"),
+    spotifyBarIcon: document.getElementById("spotify-bar-icon"),
+    spotifyBarEq: document.getElementById("spotify-bar-eq"),
+    spotifyBarStatus: document.getElementById("spotify-bar-status"),
+    spotifyBarTrack: document.getElementById("spotify-bar-track"),
+    spotifyBarArtist: document.getElementById("spotify-bar-artist"),
+    spotifyBarProgressWrap: document.getElementById("spotify-bar-progress-wrap"),
+    spotifyBarElapsed: document.getElementById("spotify-bar-elapsed"),
+    spotifyBarProgressFill: document.getElementById("spotify-bar-progress-fill"),
+    spotifyBarDuration: document.getElementById("spotify-bar-duration"),
+    spotifyBarOpenTab: document.getElementById("spotify-bar-open-tab"),
 
     demoBanner: document.getElementById("demo-banner"),
     sharedBanner: document.getElementById("shared-banner"),
@@ -256,6 +283,13 @@
     return `${String(m).padStart(2, "0")}:${String(rem).padStart(2, "0")}`;
   }
 
+  function formatTrackMs(ms) {
+    const totalSec = Math.max(0, Math.floor((Number(ms) || 0) / 1000));
+    const m = Math.floor(totalSec / 60);
+    const rem = totalSec % 60;
+    return `${m}:${String(rem).padStart(2, "0")}`;
+  }
+
   function formatMasteryPoints(pts) {
     if (pts >= 1000000) return `${(pts / 1000000).toFixed(2)}M`;
     if (pts >= 1000) return `${(pts / 1000).toFixed(1)}k`;
@@ -273,23 +307,26 @@
     return { level: Number(raw[0]) || 0, points: Number(raw[1]) || 0 };
   }
 
-  // --- URL Routing (/lolskin/, /lolskin/live, /lolskin/matches, /lolskin/<champion>) ---
+  // --- URL Routing (/lolskin/, /lolskin/live, /lolskin/matches, /lolskin/spotify, /lolskin/<champion>) ---
   function getRouteFromLocation() {
     const params = new URLSearchParams(window.location.search);
     const qView = (params.get("view") || "").toLowerCase();
-    if (qView === "live" || qView === "matches") {
+    if (qView === "live" || qView === "matches" || qView === "spotify") {
       return { tab: qView, champSlug: null };
     }
     const qChamp = params.get("champ") || params.get("champion");
     if (qChamp) {
       const lower = qChamp.toLowerCase();
-      if (lower === "live" || lower === "matches") return { tab: lower, champSlug: null };
+      if (lower === "live" || lower === "matches" || lower === "spotify") {
+        return { tab: lower, champSlug: null };
+      }
       return { tab: "skins", champSlug: qChamp };
     }
 
     const hash = window.location.hash || "";
     if (hash === "#live") return { tab: "live", champSlug: null };
     if (hash === "#matches") return { tab: "matches", champSlug: null };
+    if (hash === "#spotify") return { tab: "spotify", champSlug: null };
     if (hash.startsWith("#champ=")) {
       return { tab: "skins", champSlug: decodeURIComponent(hash.slice(7)) };
     }
@@ -301,7 +338,7 @@
       if (rest && rest.toLowerCase() !== "index.html" && !rest.includes("/")) {
         const decoded = decodeURIComponent(rest);
         const lower = decoded.toLowerCase();
-        if (lower === "live" || lower === "matches") {
+        if (lower === "live" || lower === "matches" || lower === "spotify") {
           return { tab: lower, champSlug: null };
         }
         return { tab: "skins", champSlug: decoded };
@@ -370,6 +407,7 @@
     const isSkins = tab === "skins";
     const isMatches = tab === "matches";
     const isLive = tab === "live";
+    const isSpotify = tab === "spotify";
 
     els.tabSkins.classList.toggle("active", isSkins);
     els.tabSkins.setAttribute("aria-selected", String(isSkins));
@@ -377,10 +415,13 @@
     els.tabMatches.setAttribute("aria-selected", String(isMatches));
     els.tabLive.classList.toggle("active", isLive);
     els.tabLive.setAttribute("aria-selected", String(isLive));
+    els.tabSpotify.classList.toggle("active", isSpotify);
+    els.tabSpotify.setAttribute("aria-selected", String(isSpotify));
 
     els.panelSkins.classList.toggle("hidden", !isSkins);
     els.panelMatches.classList.toggle("hidden", !isMatches);
     els.panelLive.classList.toggle("hidden", !isLive);
+    els.panelSpotify.classList.toggle("hidden", !isSpotify);
 
     if (historyMode !== "none") {
       if (window.location.protocol !== "file:") {
@@ -400,6 +441,13 @@
       stopLivePolling();
     }
 
+    if (isSpotify) {
+      renderSpotifyPanel();
+      if (state.liveApiUrl && !state.spotifyDemoMode && !state.spotifyDetails && !state.spotifyLoading) {
+        fetchSpotifyDetails(state.spotifyRange, false);
+      }
+    }
+
     updateDocumentTitle();
   }
 
@@ -411,6 +459,9 @@
       document.title = state.liveGame?.inGame ? `LIVE GAME — ${name}` : `Live Game — ${name}`;
     } else if (state.activeTab === "matches") {
       document.title = `Match History — ${name}`;
+    } else if (state.activeTab === "spotify") {
+      const sp = state.spotifyNow;
+      document.title = sp?.isPlaying && sp.track ? `♫ ${sp.track.name} — ${name}` : `Spotify — ${name}`;
     } else {
       document.title = `LoL Skin Collection — ${name}`;
     }
@@ -772,8 +823,9 @@
         state.liveApiUrl = val;
         try { localStorage.setItem(LOCAL_API_STORAGE_KEY, val); } catch {}
         showToast("Connecting to Worker...");
-        await Promise.all([fetchLiveProfile(true), fetchLiveGameStatus(true)]);
+        await Promise.all([fetchLiveProfile(true), fetchLiveGameStatus(true), fetchSpotifyNow(true, false)]);
         startLivePolling();
+        startSpotifyPolling();
       });
 
       card.querySelector("#preview-live-btn").addEventListener("click", () => {
@@ -813,6 +865,758 @@
 
     card.querySelector("#check-live-again").addEventListener("click", () => fetchLiveGameStatus(true));
     card.querySelector("#live-to-matches-btn").addEventListener("click", () => setActiveTab("matches", "push"));
+  }
+
+  // --- Spotify Live Tracker Integration ---
+  function safeExternalUrl(url) {
+    if (typeof url !== "string") return "";
+    const trimmed = url.trim();
+    return /^https?:\/\//i.test(trimmed) ? trimmed : "";
+  }
+
+  function createDemoSpotifyData() {
+    const now = Date.now();
+    const demoTrack = {
+      id: "demo-1",
+      type: "track",
+      name: "Legends Never Die",
+      artists: ["Against The Current", "League of Legends"],
+      album: "Worlds 2017",
+      albumArt: `${DDRAGON_BASE}/cdn/img/champion/splash/Ahri_15.jpg`,
+      albumArtSmall: `${DDRAGON_BASE}/cdn/${state.patch || "15.1.1"}/img/champion/Ahri.png`,
+      durationMs: 235000,
+      url: "https://open.spotify.com/",
+      explicit: false,
+    };
+    return {
+      configured: true,
+      isDemoSpotify: true,
+      fetchedAt: new Date(now).toISOString(),
+      range: state.spotifyRange,
+      isPlaying: true,
+      isLiveNow: true,
+      progressMs: 92000,
+      playedAt: "",
+      track: demoTrack,
+      topArtists: [
+        { id: "a1", name: "Daft Punk", image: `${DDRAGON_BASE}/cdn/${state.patch || "15.1.1"}/img/champion/Ekko.png`, genres: ["french house", "electronic"], url: "https://open.spotify.com/" },
+        { id: "a2", name: "Linkin Park", image: `${DDRAGON_BASE}/cdn/${state.patch || "15.1.1"}/img/champion/Vi.png`, genres: ["alternative rock", "nu metal"], url: "https://open.spotify.com/" },
+        { id: "a3", name: "League of Legends", image: `${DDRAGON_BASE}/cdn/${state.patch || "15.1.1"}/img/champion/Jinx.png`, genres: ["soundtrack", "gaming"], url: "https://open.spotify.com/" },
+        { id: "a4", name: "Arctic Monkeys", image: `${DDRAGON_BASE}/cdn/${state.patch || "15.1.1"}/img/champion/Ezreal.png`, genres: ["indie rock", "garage rock"], url: "https://open.spotify.com/" },
+        { id: "a5", name: "The Weeknd", image: `${DDRAGON_BASE}/cdn/${state.patch || "15.1.1"}/img/champion/Yasuo.png`, genres: ["r&b", "synth-pop"], url: "https://open.spotify.com/" },
+      ],
+      topTracks: [
+        demoTrack,
+        { id: "t2", name: "POP/STARS", artists: ["K/DA", "Madison Beer", "(G)I-DLE"], album: "POP/STARS", albumArtSmall: `${DDRAGON_BASE}/cdn/${state.patch || "15.1.1"}/img/champion/Akali.png`, durationMs: 191000, url: "https://open.spotify.com/" },
+        { id: "t3", name: "Enemy (with JID)", artists: ["Imagine Dragons", "JID", "Arcane"], album: "Arcane League of Legends", albumArtSmall: `${DDRAGON_BASE}/cdn/${state.patch || "15.1.1"}/img/champion/Jinx.png`, durationMs: 173000, url: "https://open.spotify.com/" },
+        { id: "t4", name: "RISE", artists: ["The Glitch Mob", "Mako", "The Word Alive"], album: "Worlds 2018", albumArtSmall: `${DDRAGON_BASE}/cdn/${state.patch || "15.1.1"}/img/champion/LeeSin.png`, durationMs: 192000, url: "https://open.spotify.com/" },
+        { id: "t5", name: "Heavy Is the Crown", artists: ["Linkin Park"], album: "From Zero", albumArtSmall: `${DDRAGON_BASE}/cdn/${state.patch || "15.1.1"}/img/champion/Viego.png`, durationMs: 167000, url: "https://open.spotify.com/" },
+      ],
+      recentTracks: [
+        { ...demoTrack, playedAt: new Date(now - 5 * 60 * 1000).toISOString() },
+        { id: "r2", name: "POP/STARS", artists: ["K/DA", "Madison Beer"], album: "POP/STARS", albumArtSmall: `${DDRAGON_BASE}/cdn/${state.patch || "15.1.1"}/img/champion/Akali.png`, durationMs: 191000, playedAt: new Date(now - 18 * 60 * 1000).toISOString(), url: "https://open.spotify.com/" },
+        { id: "r3", name: "Enemy (with JID)", artists: ["Imagine Dragons", "JID"], album: "Arcane", albumArtSmall: `${DDRAGON_BASE}/cdn/${state.patch || "15.1.1"}/img/champion/Jinx.png`, durationMs: 173000, playedAt: new Date(now - 42 * 60 * 1000).toISOString(), url: "https://open.spotify.com/" },
+        { id: "r4", name: "Warriors", artists: ["Imagine Dragons"], album: "Worlds 2014", albumArtSmall: `${DDRAGON_BASE}/cdn/${state.patch || "15.1.1"}/img/champion/Garen.png`, durationMs: 170000, playedAt: new Date(now - 95 * 60 * 1000).toISOString(), url: "https://open.spotify.com/" },
+      ],
+    };
+  }
+
+  function getSpotifyLiveProgressMs(sp) {
+    if (!sp || !sp.track || !sp.isLiveNow) return 0;
+    const base = Number(sp.progressMs) || 0;
+    const dur = Number(sp.track.durationMs) || 0;
+    if (!sp.isPlaying) return Math.min(dur || base, base);
+    const elapsedSinceFetch = Math.max(0, Date.now() - (state.spotifyFetchedAtMs || Date.now()));
+    return dur > 0 ? Math.min(dur, base + elapsedSinceFetch) : base + elapsedSinceFetch;
+  }
+
+  function updateSpotifyProgressVisuals() {
+    const sp = state.spotifyNow;
+    if (!sp || !sp.track || !sp.isLiveNow || !(sp.track.durationMs > 0)) {
+      els.spotifyBarProgressWrap.classList.add("hidden");
+      return;
+    }
+
+    const dur = Number(sp.track.durationMs);
+    const cur = getSpotifyLiveProgressMs(sp);
+    const pct = Math.min(100, Math.max(0, (cur / dur) * 100));
+
+    els.spotifyBarProgressWrap.classList.remove("hidden");
+    els.spotifyBarElapsed.textContent = formatTrackMs(cur);
+    els.spotifyBarDuration.textContent = formatTrackMs(dur);
+    els.spotifyBarProgressFill.style.width = `${pct.toFixed(2)}%`;
+
+    // Sync hero progress bar inside the Spotify tab if currently rendered
+    const heroElapsed = document.getElementById("spotify-hero-elapsed");
+    const heroFill = document.getElementById("spotify-hero-progress-fill");
+    const heroDur = document.getElementById("spotify-hero-duration");
+    if (heroElapsed && heroFill && heroDur) {
+      heroElapsed.textContent = formatTrackMs(cur);
+      heroDur.textContent = formatTrackMs(dur);
+      heroFill.style.width = `${pct.toFixed(2)}%`;
+    }
+
+    // If a live track just finished playing, fetch the next track automatically
+    if (sp.isPlaying && !state.spotifyDemoMode && cur >= dur && !state.spotifyAutoRefreshPending) {
+      state.spotifyAutoRefreshPending = true;
+      setTimeout(() => {
+        state.spotifyAutoRefreshPending = false;
+        if (!document.hidden) fetchSpotifyNow(true, true);
+      }, 1600);
+    }
+  }
+
+  function syncSpotifyTicker() {
+    if (state.spotifyTickTimer) {
+      clearInterval(state.spotifyTickTimer);
+      state.spotifyTickTimer = null;
+    }
+    const sp = state.spotifyNow;
+    if (sp && sp.isPlaying && sp.isLiveNow && sp.track && sp.track.durationMs > 0) {
+      state.spotifyTickTimer = setInterval(updateSpotifyProgressVisuals, 1000);
+    }
+  }
+
+  function startSpotifyPolling() {
+    if (state.spotifyPollTimer) {
+      clearInterval(state.spotifyPollTimer);
+      state.spotifyPollTimer = null;
+    }
+    if (!state.liveApiUrl || state.spotifyDemoMode) return;
+    state.spotifyPollTimer = setInterval(() => {
+      if (document.hidden || state.spotifyDemoMode) return;
+      if (state.spotifyNow && state.spotifyNow.configured === false) return;
+      fetchSpotifyNow(true, false);
+    }, 20000);
+  }
+
+  async function fetchSpotifyNow(rerender = true, bust = false) {
+    if (!state.liveApiUrl || state.spotifyDemoMode) {
+      if (rerender) renderSpotifyBar();
+      return;
+    }
+    try {
+      const qs = bust ? "?bust=1" : "";
+      const res = await fetch(`${state.liveApiUrl}/api/spotify${qs}`, { cache: "no-store" });
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => ({}));
+        throw new Error(errBody.error || `Spotify Worker HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      state.spotifyNow = data;
+      state.spotifyError = data.error || "";
+      state.spotifyFetchedAtMs = Date.now();
+      state.spotifyAutoRefreshPending = false;
+
+      if (state.spotifyDetails && data.configured) {
+        state.spotifyDetails = {
+          ...state.spotifyDetails,
+          isPlaying: data.isPlaying,
+          isLiveNow: data.isLiveNow,
+          progressMs: data.progressMs,
+          playedAt: data.playedAt,
+          track: data.track,
+          fetchedAt: data.fetchedAt,
+        };
+      }
+
+      if (rerender) {
+        renderSpotifyBar();
+        if (state.activeTab === "spotify") renderSpotifyPanel();
+      }
+      updateDocumentTitle();
+    } catch (err) {
+      state.spotifyError = err.message || "Could not reach Spotify endpoint";
+      if (rerender) renderSpotifyBar();
+    }
+  }
+
+  async function fetchSpotifyDetails(range = state.spotifyRange, bust = false) {
+    if (!state.liveApiUrl || state.spotifyDemoMode) {
+      renderSpotifyPanel();
+      return;
+    }
+    state.spotifyRange = range;
+    state.spotifyLoading = true;
+    state.spotifyError = "";
+    if (state.activeTab === "spotify") renderSpotifyPanel();
+
+    try {
+      const qs = `?range=${encodeURIComponent(range)}${bust ? "&bust=1" : ""}`;
+      const res = await fetch(`${state.liveApiUrl}/api/spotify/details${qs}`, { cache: "no-store" });
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => ({}));
+        throw new Error(errBody.error || `Spotify Worker HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      state.spotifyDetails = data;
+      state.spotifyNow = {
+        configured: data.configured,
+        clientReady: data.clientReady,
+        fetchedAt: data.fetchedAt,
+        isPlaying: data.isPlaying,
+        isLiveNow: data.isLiveNow,
+        progressMs: data.progressMs,
+        playedAt: data.playedAt,
+        track: data.track,
+      };
+      state.spotifyFetchedAtMs = Date.now();
+      state.spotifyError = data.error || "";
+      renderSpotifyBar();
+    } catch (err) {
+      state.spotifyError = err.message || "Could not load Spotify details";
+    } finally {
+      state.spotifyLoading = false;
+      if (state.activeTab === "spotify") renderSpotifyPanel();
+      updateDocumentTitle();
+    }
+  }
+
+  function renderSpotifyBar() {
+    const sp = state.spotifyNow;
+    const playing = Boolean(sp && sp.configured && sp.isPlaying && sp.track);
+
+    els.tabSpotifyDot.classList.toggle("hidden", !playing);
+    els.spotifyMainBar.classList.toggle("is-playing", playing);
+    els.spotifyMainBar.classList.toggle("is-idle", !playing);
+    els.spotifyBarEq.classList.toggle("hidden", !playing);
+
+    // No Worker URL configured at all
+    if (!state.liveApiUrl && !state.spotifyDemoMode) {
+      els.spotifyBarArt.classList.add("hidden");
+      els.spotifyBarIcon.classList.remove("hidden");
+      els.spotifyBarStatus.textContent = "Spotify Tracker";
+      els.spotifyBarTrack.textContent = "Connect your Worker to enable Spotify";
+      els.spotifyBarTrack.setAttribute("href", "#");
+      els.spotifyBarArtist.textContent = "Show Now Playing, Recently Played & Top Artists";
+      els.spotifyBarProgressWrap.classList.add("hidden");
+      els.spotifyBarOpenTab.textContent = "Set Up Spotify ↗";
+      syncSpotifyTicker();
+      return;
+    }
+
+    // Loading initial status
+    if (!sp && !state.spotifyError) {
+      els.spotifyBarArt.classList.add("hidden");
+      els.spotifyBarIcon.classList.remove("hidden");
+      els.spotifyBarStatus.textContent = "Spotify";
+      els.spotifyBarTrack.textContent = "Checking Spotify...";
+      els.spotifyBarTrack.setAttribute("href", "#");
+      els.spotifyBarArtist.textContent = "Fetching live playback status";
+      els.spotifyBarProgressWrap.classList.add("hidden");
+      els.spotifyBarOpenTab.textContent = "Spotify Stats ↗";
+      syncSpotifyTicker();
+      return;
+    }
+
+    // Worker reached, but Spotify secrets not added yet
+    if (sp && sp.configured === false) {
+      els.spotifyBarArt.classList.add("hidden");
+      els.spotifyBarIcon.classList.remove("hidden");
+      els.spotifyBarStatus.textContent = "Spotify · Setup Needed";
+      els.spotifyBarTrack.textContent = sp.clientReady
+        ? "Finish 1-click Spotify Authorization"
+        : "Connect your Spotify account";
+      els.spotifyBarTrack.setAttribute("href", "#");
+      els.spotifyBarArtist.textContent = sp.clientReady
+        ? "Client secrets detected — open the Spotify tab to authorize"
+        : "Display what you're listening to right here on main";
+      els.spotifyBarProgressWrap.classList.add("hidden");
+      els.spotifyBarOpenTab.textContent = "Connect Spotify ↗";
+      syncSpotifyTicker();
+      return;
+    }
+
+    // Error state
+    if (state.spotifyError && (!sp || !sp.track)) {
+      els.spotifyBarArt.classList.add("hidden");
+      els.spotifyBarIcon.classList.remove("hidden");
+      els.spotifyBarStatus.textContent = "Spotify";
+      els.spotifyBarTrack.textContent = "Spotify status unavailable";
+      els.spotifyBarTrack.setAttribute("href", "#");
+      els.spotifyBarArtist.textContent = state.spotifyError;
+      els.spotifyBarProgressWrap.classList.add("hidden");
+      els.spotifyBarOpenTab.textContent = "Open Spotify Tab ↗";
+      syncSpotifyTicker();
+      return;
+    }
+
+    // Configured, track available (playing, paused, or last played)
+    const track = sp?.track;
+    if (track) {
+      const artUrl = track.albumArtSmall || track.albumArt;
+      if (artUrl) {
+        els.spotifyBarArt.src = artUrl;
+        els.spotifyBarArt.alt = track.album || track.name;
+        els.spotifyBarArt.classList.remove("hidden");
+        els.spotifyBarIcon.classList.add("hidden");
+      } else {
+        els.spotifyBarArt.classList.add("hidden");
+        els.spotifyBarIcon.classList.remove("hidden");
+      }
+
+      if (sp.isPlaying) {
+        els.spotifyBarStatus.textContent = sp.isDemoSpotify ? "Now Playing · Demo" : "Now Playing on Spotify";
+      } else if (sp.isLiveNow) {
+        els.spotifyBarStatus.textContent = "Paused on Spotify";
+      } else {
+        const ago = sp.playedAt ? ` · ${formatRelativeTime(sp.playedAt)}` : "";
+        els.spotifyBarStatus.textContent = `Last Played on Spotify${ago}`;
+      }
+
+      els.spotifyBarTrack.textContent = track.name || "Unknown Track";
+      const safeUrl = safeExternalUrl(track.url);
+      if (safeUrl) {
+        els.spotifyBarTrack.href = safeUrl;
+        els.spotifyBarTrack.target = "_blank";
+      } else {
+        els.spotifyBarTrack.setAttribute("href", "#");
+      }
+
+      const artistsStr = Array.isArray(track.artists) ? track.artists.join(", ") : "";
+      els.spotifyBarArtist.textContent = track.album
+        ? `${artistsStr} · ${track.album}`
+        : artistsStr;
+
+      els.spotifyBarOpenTab.textContent = "Spotify Stats ↗";
+      updateSpotifyProgressVisuals();
+      syncSpotifyTicker();
+      return;
+    }
+
+    // Configured but no recent history returned
+    els.spotifyBarArt.classList.add("hidden");
+    els.spotifyBarIcon.classList.remove("hidden");
+    els.spotifyBarStatus.textContent = "Spotify";
+    els.spotifyBarTrack.textContent = "Not listening right now";
+    els.spotifyBarTrack.setAttribute("href", "#");
+    els.spotifyBarArtist.textContent = "Play any song on Spotify to light this up";
+    els.spotifyBarProgressWrap.classList.add("hidden");
+    els.spotifyBarOpenTab.textContent = "Spotify Stats ↗";
+    syncSpotifyTicker();
+  }
+
+  function buildSpotifyTrackRow(track, idxLabel, rightLabel) {
+    const safeUrl = safeExternalUrl(track.url);
+    const row = document.createElement(safeUrl ? "a" : "div");
+    row.className = "spotify-track-row";
+    if (safeUrl) {
+      row.href = safeUrl;
+      row.target = "_blank";
+      row.rel = "noopener";
+    }
+
+    const idxEl = document.createElement("div");
+    idxEl.className = "spotify-track-idx";
+    idxEl.textContent = idxLabel;
+
+    const img = document.createElement("img");
+    img.className = "spotify-track-cover";
+    img.loading = "lazy";
+    img.alt = track.album || track.name || "Track";
+    img.src = track.albumArtSmall || track.albumArt || `${DDRAGON_BASE}/cdn/${state.patch || "15.1.1"}/img/profileicon/29.png`;
+
+    const meta = document.createElement("div");
+    meta.className = "spotify-track-meta";
+    const nameEl = document.createElement("div");
+    nameEl.className = "spotify-track-name";
+    nameEl.textContent = track.name || "Unknown Track";
+    const artistEl = document.createElement("div");
+    artistEl.className = "spotify-track-artist";
+    const artistsStr = Array.isArray(track.artists) ? track.artists.join(", ") : "";
+    artistEl.textContent = track.album ? `${artistsStr} · ${track.album}` : artistsStr;
+    meta.append(nameEl, artistEl);
+
+    const rightEl = document.createElement("div");
+    rightEl.className = "spotify-track-right";
+    rightEl.textContent = rightLabel;
+
+    row.append(idxEl, img, meta, rightEl);
+    return row;
+  }
+
+  function renderSpotifyPanel() {
+    const container = els.spotifyContainer;
+    container.innerHTML = "";
+
+    const details = state.spotifyDetails;
+    const now = state.spotifyNow;
+
+    // Case 1: Loading initial details
+    if (state.spotifyLoading && !details && !state.spotifyDemoMode) {
+      const box = document.createElement("div");
+      box.className = "state-box";
+      box.innerHTML = `<div class="spinner"></div><p>Loading your Spotify activity, top artists, and recent tracks...</p>`;
+      container.appendChild(box);
+      return;
+    }
+
+    // Case 2: Not configured on Worker yet (or no Worker URL)
+    const isUnconfigured =
+      !state.spotifyDemoMode &&
+      (!state.liveApiUrl || (details && details.configured === false) || (!details && now && now.configured === false));
+
+    if (isUnconfigured) {
+      const clientReady = Boolean(details?.clientReady || now?.clientReady);
+      const workerBase = safeExternalUrl(state.liveApiUrl) || "https://lolskin-track.david-jimenezcastro61.workers.dev";
+      const callbackUri = `${workerBase}/api/spotify/callback`;
+      const loginUrl = `${workerBase}/api/spotify/login`;
+
+      const card = document.createElement("div");
+      card.className = "live-empty-card";
+      card.innerHTML = `
+        <h2>Connect Your Spotify Tracker</h2>
+        <p>
+          Display what you're listening to live in the main header of <code>/lolskin/</code>, plus your
+          <strong>Top Artists</strong>, <strong>Top Tracks</strong>, and <strong>Recently Played</strong> history here.
+        </p>
+        <div class="setup-box">
+          <strong>3-Minute Setup (Free, Uses Your Existing Cloudflare Worker):</strong>
+          <ol>
+            <li>Deploy the updated <code>worker/worker.js</code> to your Cloudflare Worker.</li>
+            <li>Create a free app at <strong>developer.spotify.com/dashboard</strong> and add this exact Redirect URI:<br/><code id="sp-setup-callback"></code></li>
+            <li>Add secrets <code>SPOTIFY_CLIENT_ID</code> &amp; <code>SPOTIFY_CLIENT_SECRET</code> in Cloudflare Worker Settings.</li>
+            <li>Open <code id="sp-setup-login"></code>, authorize Spotify, copy the refresh token, and save it as secret <code>SPOTIFY_REFRESH_TOKEN</code>.</li>
+          </ol>
+        </div>
+        <div class="live-actions-row">
+          <a id="sp-setup-cta" class="btn btn-spotify-solid" target="_blank" rel="noopener"></a>
+          <button id="preview-spotify-btn" class="btn btn-ghost" type="button">Preview Demo Spotify</button>
+          <button id="retry-spotify-btn" class="btn btn-ghost" type="button">&#8635; Check Again</button>
+        </div>
+      `;
+      card.querySelector("#sp-setup-callback").textContent = callbackUri;
+      card.querySelector("#sp-setup-login").textContent = loginUrl;
+      const cta = card.querySelector("#sp-setup-cta");
+      if (clientReady) {
+        cta.href = loginUrl;
+        cta.textContent = "Authorize with Spotify →";
+      } else {
+        cta.href = "https://developer.spotify.com/dashboard";
+        cta.textContent = "Open Spotify Dashboard ↗";
+      }
+      container.appendChild(card);
+
+      card.querySelector("#preview-spotify-btn").addEventListener("click", () => {
+        const demo = createDemoSpotifyData();
+        state.spotifyDemoMode = true;
+        state.spotifyDetails = demo;
+        state.spotifyNow = demo;
+        state.spotifyFetchedAtMs = Date.now();
+        renderSpotifyBar();
+        renderSpotifyPanel();
+      });
+
+      card.querySelector("#retry-spotify-btn").addEventListener("click", () => {
+        fetchSpotifyDetails(state.spotifyRange, true);
+      });
+      return;
+    }
+
+    // Case 3: Error without data
+    if (state.spotifyError && !details) {
+      const card = document.createElement("div");
+      card.className = "live-empty-card";
+      const h2 = document.createElement("h2");
+      h2.textContent = "Could Not Load Spotify Data";
+      const p = document.createElement("p");
+      p.textContent = state.spotifyError;
+      const actions = document.createElement("div");
+      actions.className = "live-actions-row";
+      const retry = document.createElement("button");
+      retry.className = "btn btn-spotify-solid";
+      retry.type = "button";
+      retry.textContent = "↻ Try Again";
+      retry.addEventListener("click", () => fetchSpotifyDetails(state.spotifyRange, true));
+      actions.appendChild(retry);
+      card.append(h2, p, actions);
+      container.appendChild(card);
+      return;
+    }
+
+    const data = details || now;
+    if (!data) return;
+
+    // 1. Hero Now Playing / Last Played Card
+    const hero = document.createElement("div");
+    hero.className = "spotify-hero-card";
+
+    const track = data.track;
+    if (track && (track.albumArt || track.albumArtSmall)) {
+      const bg = document.createElement("div");
+      bg.className = "spotify-hero-bg";
+      bg.style.backgroundImage = `url("${track.albumArt || track.albumArtSmall}")`;
+      hero.appendChild(bg);
+    }
+
+    const inner = document.createElement("div");
+    inner.className = "spotify-hero-inner";
+
+    const cover = document.createElement("img");
+    cover.className = "spotify-hero-cover";
+    cover.alt = track ? track.album || track.name : "Spotify";
+    cover.src =
+      (track && (track.albumArt || track.albumArtSmall)) ||
+      `${DDRAGON_BASE}/cdn/${state.patch || "15.1.1"}/img/profileicon/29.png`;
+
+    const body = document.createElement("div");
+    body.className = "spotify-hero-body";
+
+    const kicker = document.createElement("div");
+    kicker.className = "spotify-hero-kicker";
+    if (data.isPlaying) {
+      kicker.innerHTML = `<span class="spotify-eq"><span></span><span></span><span></span></span>`;
+      const lbl = document.createElement("span");
+      lbl.textContent = state.spotifyDemoMode ? "Now Playing · Demo Preview" : "Now Playing Live";
+      kicker.appendChild(lbl);
+    } else if (data.isLiveNow) {
+      kicker.textContent = "Paused on Spotify";
+    } else if (track) {
+      const ago = data.playedAt ? ` · ${formatRelativeTime(data.playedAt)}` : "";
+      kicker.textContent = `Last Played${ago}`;
+    } else {
+      kicker.textContent = "Spotify Connected";
+    }
+
+    const title = document.createElement("h2");
+    title.className = "spotify-hero-title";
+    title.textContent = track ? track.name : "Nothing playing right now";
+
+    const sub = document.createElement("div");
+    sub.className = "spotify-hero-sub";
+    if (track) {
+      const artistsStr = Array.isArray(track.artists) ? track.artists.join(", ") : "";
+      sub.textContent = track.album ? `${artistsStr} — ${track.album}` : artistsStr;
+    } else {
+      sub.textContent = "Start playing music on Spotify and it will appear here automatically.";
+    }
+
+    body.append(kicker, title, sub);
+
+    if (track && data.isLiveNow && track.durationMs > 0) {
+      const progWrap = document.createElement("div");
+      progWrap.className = "spotify-progress-wrap spotify-hero-progress";
+      const cur = getSpotifyLiveProgressMs(data);
+      const dur = Number(track.durationMs);
+      const pct = Math.min(100, Math.max(0, (cur / dur) * 100));
+
+      const elap = document.createElement("span");
+      elap.id = "spotify-hero-elapsed";
+      elap.className = "spotify-time";
+      elap.textContent = formatTrackMs(cur);
+
+      const pTrack = document.createElement("div");
+      pTrack.className = "spotify-progress-track";
+      const pFill = document.createElement("div");
+      pFill.id = "spotify-hero-progress-fill";
+      pFill.className = "spotify-progress-fill";
+      pFill.style.width = `${pct.toFixed(2)}%`;
+      pTrack.appendChild(pFill);
+
+      const durEl = document.createElement("span");
+      durEl.id = "spotify-hero-duration";
+      durEl.className = "spotify-time";
+      durEl.textContent = formatTrackMs(dur);
+
+      progWrap.append(elap, pTrack, durEl);
+      body.appendChild(progWrap);
+    }
+
+    const actions = document.createElement("div");
+    actions.className = "spotify-hero-actions";
+
+    const safeTrackUrl = track ? safeExternalUrl(track.url) : "";
+    if (safeTrackUrl) {
+      const openBtn = document.createElement("a");
+      openBtn.className = "btn btn-sm btn-spotify-solid";
+      openBtn.href = safeTrackUrl;
+      openBtn.target = "_blank";
+      openBtn.rel = "noopener";
+      openBtn.textContent = "Open in Spotify ↗";
+      actions.appendChild(openBtn);
+    }
+
+    if (state.spotifyDemoMode) {
+      const exitBtn = document.createElement("button");
+      exitBtn.className = "btn btn-sm btn-ghost";
+      exitBtn.type = "button";
+      exitBtn.textContent = "Exit Demo Preview";
+      exitBtn.addEventListener("click", () => {
+        state.spotifyDemoMode = false;
+        state.spotifyDetails = null;
+        state.spotifyNow = null;
+        fetchSpotifyNow(true, false);
+        fetchSpotifyDetails(state.spotifyRange, false);
+      });
+      actions.appendChild(exitBtn);
+    } else {
+      const refreshBtn = document.createElement("button");
+      refreshBtn.className = "btn btn-sm btn-ghost";
+      refreshBtn.type = "button";
+      refreshBtn.textContent = state.spotifyLoading ? "Refreshing..." : "↻ Refresh Spotify";
+      refreshBtn.disabled = state.spotifyLoading;
+      refreshBtn.addEventListener("click", () => fetchSpotifyDetails(state.spotifyRange, true));
+      actions.appendChild(refreshBtn);
+    }
+
+    body.appendChild(actions);
+    inner.append(cover, body);
+    hero.appendChild(inner);
+    container.appendChild(hero);
+
+    // 2. Top Artists Section + Range Switcher
+    const toolbar = document.createElement("div");
+    toolbar.className = "spotify-toolbar";
+
+    const headText = document.createElement("div");
+    const secTitle = document.createElement("h3");
+    secTitle.className = "spotify-section-title";
+    secTitle.textContent = "Top Artists";
+    const secSub = document.createElement("p");
+    secSub.className = "spotify-section-sub";
+    const rangeLabels = {
+      short_term: "Last 4 Weeks",
+      medium_term: "Last 6 Months",
+      long_term: "All Time",
+    };
+    secSub.textContent = `Most listened artists & tracks (${rangeLabels[state.spotifyRange] || "Last 4 Weeks"})`;
+    headText.append(secTitle, secSub);
+
+    const rangeSeg = document.createElement("div");
+    rangeSeg.className = "segmented";
+    rangeSeg.setAttribute("role", "group");
+    rangeSeg.setAttribute("aria-label", "Spotify time range");
+
+    for (const [key, label] of Object.entries(rangeLabels)) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `seg-btn${state.spotifyRange === key ? " active" : ""}`;
+      btn.textContent = label;
+      btn.addEventListener("click", () => {
+        if (state.spotifyRange === key) return;
+        state.spotifyRange = key;
+        if (state.spotifyDemoMode) {
+          renderSpotifyPanel();
+        } else {
+          fetchSpotifyDetails(key, false);
+        }
+      });
+      rangeSeg.appendChild(btn);
+    }
+
+    toolbar.append(headText, rangeSeg);
+    container.appendChild(toolbar);
+
+    const topArtists = Array.isArray(data.topArtists) ? data.topArtists : [];
+    if (topArtists.length > 0) {
+      const artistsGrid = document.createElement("div");
+      artistsGrid.className = "spotify-artists-grid";
+
+      topArtists.forEach((artist, i) => {
+        const safeUrl = safeExternalUrl(artist.url);
+        const aCard = document.createElement(safeUrl ? "a" : "div");
+        aCard.className = "spotify-artist-card";
+        if (safeUrl) {
+          aCard.href = safeUrl;
+          aCard.target = "_blank";
+          aCard.rel = "noopener";
+        }
+
+        const rank = document.createElement("span");
+        rank.className = "spotify-artist-rank";
+        rank.textContent = `#${i + 1}`;
+
+        const img = document.createElement("img");
+        img.className = "spotify-artist-img";
+        img.loading = "lazy";
+        img.alt = artist.name;
+        img.src = artist.image || `${DDRAGON_BASE}/cdn/${state.patch || "15.1.1"}/img/profileicon/29.png`;
+
+        const nameEl = document.createElement("div");
+        nameEl.className = "spotify-artist-name";
+        nameEl.textContent = artist.name;
+
+        const genresEl = document.createElement("div");
+        genresEl.className = "spotify-artist-genres";
+        genresEl.textContent = Array.isArray(artist.genres) && artist.genres.length
+          ? artist.genres.join(" · ")
+          : "Artist";
+
+        aCard.append(rank, img, nameEl, genresEl);
+        artistsGrid.appendChild(aCard);
+      });
+      container.appendChild(artistsGrid);
+    } else {
+      const emptyA = document.createElement("div");
+      emptyA.className = "state-box";
+      emptyA.textContent = "No top artist stats available for this time range yet.";
+      container.appendChild(emptyA);
+    }
+
+    // 3. Two-Column Lists: Top Tracks & Recently Played
+    const twoCol = document.createElement("div");
+    twoCol.className = "spotify-two-col";
+
+    const topTracksCard = document.createElement("div");
+    topTracksCard.className = "spotify-list-card";
+    const ttHead = document.createElement("div");
+    ttHead.className = "spotify-list-head";
+    const ttTitle = document.createElement("h3");
+    ttTitle.className = "spotify-section-title";
+    ttTitle.textContent = "Top Tracks";
+    const ttSub = document.createElement("span");
+    ttSub.className = "spotify-section-sub";
+    ttSub.textContent = rangeLabels[state.spotifyRange] || "";
+    ttHead.append(ttTitle, ttSub);
+    topTracksCard.appendChild(ttHead);
+
+    const topTracks = Array.isArray(data.topTracks) ? data.topTracks : [];
+    const ttList = document.createElement("div");
+    ttList.className = "spotify-track-list";
+    if (topTracks.length > 0) {
+      topTracks.forEach((t, idx) => {
+        ttList.appendChild(buildSpotifyTrackRow(t, String(idx + 1), formatTrackMs(t.durationMs)));
+      });
+    } else {
+      const p = document.createElement("p");
+      p.className = "spotify-section-sub";
+      p.textContent = "No top tracks available for this range yet.";
+      ttList.appendChild(p);
+    }
+    topTracksCard.appendChild(ttList);
+
+    const recentCard = document.createElement("div");
+    recentCard.className = "spotify-list-card";
+    const rcHead = document.createElement("div");
+    rcHead.className = "spotify-list-head";
+    const rcTitle = document.createElement("h3");
+    rcTitle.className = "spotify-section-title";
+    rcTitle.textContent = "Recently Played";
+    const rcSub = document.createElement("span");
+    rcSub.className = "spotify-section-sub";
+    const recentTracks = Array.isArray(data.recentTracks) ? data.recentTracks : [];
+    rcSub.textContent = recentTracks.length ? `Last ${recentTracks.length} plays` : "";
+    rcHead.append(rcTitle, rcSub);
+    recentCard.appendChild(rcHead);
+
+    const rcList = document.createElement("div");
+    rcList.className = "spotify-track-list";
+    if (recentTracks.length > 0) {
+      recentTracks.forEach((t, idx) => {
+        rcList.appendChild(
+          buildSpotifyTrackRow(t, String(idx + 1), t.playedAt ? formatRelativeTime(t.playedAt) : formatTrackMs(t.durationMs))
+        );
+      });
+    } else {
+      const p = document.createElement("p");
+      p.className = "spotify-section-sub";
+      p.textContent = "No recently played tracks yet.";
+      rcList.appendChild(p);
+    }
+    recentCard.appendChild(rcList);
+
+    twoCol.append(topTracksCard, recentCard);
+    container.appendChild(twoCol);
   }
 
   // --- Compact URL Share Codec (#s=...) ---
@@ -1522,9 +2326,11 @@
 
   function renderAll() {
     renderHeaderAndOverview();
+    renderSpotifyBar();
     renderSkins();
     renderMatches();
     if (state.activeTab === "live") renderLivePanel();
+    if (state.activeTab === "spotify") renderSpotifyPanel();
     updateDocumentTitle();
   }
 
@@ -1580,7 +2386,7 @@
 
   function applyRouteFromUrl(historyMode = "replace") {
     const route = getRouteFromLocation();
-    if (route.tab === "live" || route.tab === "matches") {
+    if (route.tab === "live" || route.tab === "matches" || route.tab === "spotify") {
       setActiveTab(route.tab, historyMode);
       return;
     }
@@ -1610,6 +2416,15 @@
   });
   els.tabMatches.addEventListener("click", () => setActiveTab("matches", "push"));
   els.tabLive.addEventListener("click", () => setActiveTab("live", "push"));
+  els.tabSpotify.addEventListener("click", () => setActiveTab("spotify", "push"));
+  els.spotifyBarOpenTab.addEventListener("click", () => setActiveTab("spotify", "push"));
+  els.spotifyBarTrack.addEventListener("click", (e) => {
+    const href = els.spotifyBarTrack.getAttribute("href");
+    if (!href || href === "#") {
+      e.preventDefault();
+      setActiveTab("spotify", "push");
+    }
+  });
 
   els.recentFormCard.addEventListener("click", () => setActiveTab("matches", "push"));
   els.recentFormCard.addEventListener("keydown", (e) => {
@@ -1621,7 +2436,15 @@
 
   els.refreshLiveBtn.addEventListener("click", async () => {
     els.refreshLiveBtn.disabled = true;
-    await Promise.all([fetchLiveProfile(true), fetchLiveGameStatus(true)]);
+    const jobs = [fetchLiveProfile(true), fetchLiveGameStatus(true)];
+    if (!state.spotifyDemoMode) {
+      jobs.push(
+        state.activeTab === "spotify"
+          ? fetchSpotifyDetails(state.spotifyRange, true)
+          : fetchSpotifyNow(true, true)
+      );
+    }
+    await Promise.all(jobs);
     els.refreshLiveBtn.disabled = false;
   });
 
@@ -1769,11 +2592,15 @@
       applyRouteFromUrl("replace");
       renderAll();
 
-      // Background enrichments: skin rarities + real-time Worker data (ELO, matches, active game)
+      // Background enrichments: skin rarities + real-time Worker data (ELO, matches, active game, Spotify)
       fetchCDragonRarities();
       if (state.liveApiUrl) {
         fetchLiveProfile(false);
         fetchLiveGameStatus(true);
+        fetchSpotifyNow(true, false);
+        startSpotifyPolling();
+      } else {
+        renderSpotifyBar();
       }
     } catch (err) {
       els.loadingState.classList.add("hidden");

@@ -13,7 +13,7 @@
         try { slug = decodeURIComponent(slug); } catch (e) {}
         var lower = slug.toLowerCase();
         var target;
-        if (lower === "live" || lower === "matches") {
+        if (lower === "live" || lower === "matches" || lower === "spotify") {
           target = "/lolskin/?view=" + encodeURIComponent(lower) + (window.location.hash || "");
         } else {
           target = "/lolskin/?champ=" + encodeURIComponent(slug) + (window.location.hash || "");
@@ -66,6 +66,7 @@
       <a href="/">Go Home</a>
       <a href="/lolskin/">LoL Skin Collection</a>
       <a href="/lolskin/live">Live Game</a>
+      <a href="/lolskin/spotify">Spotify</a>
     </div>
   </div>
 </body>

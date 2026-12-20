@@ -4,7 +4,7 @@
     "region":  "EUW",
     "profileIconId":  3787,
     "accountCreatedAt":  "2013-08-03T10:53:49Z",
-    "syncedAt":  "2026-12-20T19:07:19Z",
+    "syncedAt":  "2026-12-20T19:41:05Z",
     "ownedChampionsCount":  173,
     "ranked":  {
                    "solo":  {
@@ -27,6 +27,26 @@
                             }
                },
     "matches":  [
+                    {
+                        "championId":  84,
+                        "win":  false,
+                        "kills":  13,
+                        "deaths":  21,
+                        "assists":  19,
+                        "cs":  25,
+                        "duration":  1269,
+                        "queueId":  2400,
+                        "gameMode":  "KIWI",
+                        "playedAt":  "2026-12-20T19:13:21.221Z",
+                        "items":  [
+                                      3152,
+                                      3157,
+                                      4645,
+                                      3089,
+                                      4646,
+                                      3100
+                                  ]
+                    },
                     {
                         "championId":  50,
                         "win":  false,
@@ -305,26 +325,6 @@
                                       3031,
                                       3072,
                                       3153
-                                  ]
-                    },
-                    {
-                        "championId":  516,
-                        "win":  false,
-                        "kills":  3,
-                        "deaths":  17,
-                        "assists":  28,
-                        "cs":  19,
-                        "duration":  1239,
-                        "queueId":  2400,
-                        "gameMode":  "KIWI",
-                        "playedAt":  "2026-12-17T16:06:57.888Z",
-                        "items":  [
-                                      3143,
-                                      3083,
-                                      3075,
-                                      6665,
-                                      3084,
-                                      1031
                                   ]
                     }
                 ],

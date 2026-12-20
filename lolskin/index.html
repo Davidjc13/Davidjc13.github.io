@@ -90,6 +90,43 @@
       </div>
     </div>
 
+    <!-- Spotify Now Playing Bar (always visible on main) -->
+    <div class="container">
+      <div id="spotify-main-bar" class="spotify-bar is-idle" role="region" aria-label="Spotify Now Playing">
+        <div class="spotify-bar-left">
+          <div class="spotify-art-wrap" id="spotify-bar-art-wrap">
+            <img id="spotify-bar-art" class="hidden" alt="Album cover" />
+            <svg id="spotify-bar-icon" class="spotify-logo-svg" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M12 1.5C6.2 1.5 1.5 6.2 1.5 12S6.2 22.5 12 22.5 22.5 17.8 22.5 12 17.8 1.5 12 1.5zm4.81 15.14a.75.75 0 0 1-1.03.25c-2.83-1.73-6.39-2.12-10.58-1.16a.75.75 0 1 1-.33-1.46c4.59-1.05 8.53-.6 11.69 1.34a.75.75 0 0 1 .25 1.03zm1.47-3.27a.94.94 0 0 1-1.29.31c-3.24-1.99-8.18-2.57-12.01-1.41a.94.94 0 0 1-.54-1.8c4.37-1.33 9.81-.68 13.53 1.61a.94.94 0 0 1 .31 1.29zm.13-3.4c-3.88-2.3-10.29-2.51-14-1.39a1.12 1.12 0 1 1-.65-2.15c4.26-1.29 11.33-1.04 15.79 1.61a1.12 1.12 0 0 1-1.14 1.93z"/>
+            </svg>
+          </div>
+          <div class="spotify-bar-info">
+            <div class="spotify-bar-status-row">
+              <span class="spotify-eq hidden" id="spotify-bar-eq" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </span>
+              <span class="spotify-status-label" id="spotify-bar-status">Spotify</span>
+            </div>
+            <a id="spotify-bar-track" class="spotify-bar-track" href="#" target="_blank" rel="noopener">Checking Spotify...</a>
+            <div id="spotify-bar-artist" class="spotify-bar-artist">Connecting to live tracker</div>
+          </div>
+        </div>
+
+        <div class="spotify-bar-right">
+          <div id="spotify-bar-progress-wrap" class="spotify-progress-wrap hidden">
+            <span id="spotify-bar-elapsed" class="spotify-time">0:00</span>
+            <div class="spotify-progress-track">
+              <div id="spotify-bar-progress-fill" class="spotify-progress-fill"></div>
+            </div>
+            <span id="spotify-bar-duration" class="spotify-time">0:00</span>
+          </div>
+          <button id="spotify-bar-open-tab" class="btn btn-sm btn-spotify" type="button">
+            Spotify Stats &#8599;
+          </button>
+        </div>
+      </div>
+    </div>
+
     <!-- Main Section Tabs -->
     <div class="container nav-tabs" role="tablist">
       <button id="tab-skins" class="nav-tab active" role="tab" aria-selected="true" type="button">
@@ -101,6 +138,10 @@
       <button id="tab-live" class="nav-tab" role="tab" aria-selected="false" type="button">
         <span id="tab-live-dot" class="pulse-dot hidden"></span>
         Live Game
+      </button>
+      <button id="tab-spotify" class="nav-tab" role="tab" aria-selected="false" type="button">
+        <span id="tab-spotify-dot" class="pulse-dot spotify-dot hidden"></span>
+        Spotify
       </button>
     </div>
   </header>
@@ -227,6 +268,11 @@
     <!-- LIVE GAME PANEL (/lolskin/live) -->
     <section id="panel-live" class="hidden">
       <div id="live-container"></div>
+    </section>
+
+    <!-- SPOTIFY PANEL (/lolskin/spotify) -->
+    <section id="panel-spotify" class="hidden">
+      <div id="spotify-container"></div>
     </section>
   </main>
 
