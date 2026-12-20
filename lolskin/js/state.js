@@ -1,0 +1,109 @@
+export const DDRAGON_BASE = "https://ddragon.leagueoflegends.com";
+export const CDRAGON_SKINS_URL =
+  "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/skins.json";
+export const CDRAGON_RANK_CREST_BASE =
+  "https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-static-assets/global/default/images/ranked-mini-crests";
+
+export const LOCAL_API_STORAGE_KEY = "lolskin_live_api_url";
+
+export const APP_BASE = new URL("../", import.meta.url);
+
+export const QUEUE_LABELS = {
+  400: "Normal Draft",
+  420: "Ranked Solo/Duo",
+  430: "Normal Blind",
+  440: "Ranked Flex",
+  450: "ARAM",
+  480: "Swiftplay",
+  490: "Quickplay",
+  700: "Clash",
+  720: "ARAM Clash",
+  900: "ARURF",
+  1020: "One For All",
+  1300: "Nexus Blitz",
+  1400: "Ultimate Spellbook",
+  1700: "Arena",
+  1710: "Arena",
+  1900: "URF",
+  2400: "ARAM: Mayhem",
+};
+
+export const state = {
+  patch: "",
+  championsById: new Map(),
+  championBySlug: new Map(),
+  summonerSpellsById: new Map(),
+  totalCatalogSkins: 0,
+  rarityMap: new Map(),
+
+  userData: null,
+  fromShareLink: false,
+  liveApiUrl: "",
+  isLiveHydrated: false,
+
+  liveGame: null,
+  liveGameLoading: false,
+  liveGameError: "",
+  liveClockTimer: null,
+  livePollTimer: null,
+
+  spotifyNow: null,
+  spotifyDetails: null,
+  spotifyRange: "this_week",
+  spotifyLoading: false,
+  spotifyError: "",
+  spotifyFetchedAtMs: 0,
+  spotifyPollTimer: null,
+  spotifyTickTimer: null,
+  spotifyAutoRefreshPending: false,
+  spotifyDemoMode: false,
+
+  activeTab: "skins",
+  activeChamp: null,
+  showUnownedInSpotlight: false,
+  viewMode: "grouped",
+  search: "",
+  rarityFilter: "all",
+  sortBy: "count-desc",
+  matchFilter: "all",
+
+  renderedSkinsFlat: [],
+  modalIndex: -1,
+};
+
+export function resolveLiveApiUrl() {
+  const params = new URLSearchParams(window.location.search);
+  const fromQuery = params.get("api");
+  if (fromQuery) {
+    const cleaned = fromQuery.trim().replace(/\/+$/, "");
+    try {
+      localStorage.setItem(LOCAL_API_STORAGE_KEY, cleaned);
+    } catch {}
+    return cleaned;
+  }
+  const fromConfig = (window.LOL_CONFIG?.liveApiUrl || "").trim().replace(/\/+$/, "");
+  if (fromConfig) return fromConfig;
+  try {
+    const fromStorage = (localStorage.getItem(LOCAL_API_STORAGE_KEY) || "").trim().replace(/\/+$/, "");
+    if (fromStorage) return fromStorage;
+  } catch {}
+  return "";
+}
+
+export function getChampionMastery(champKey) {
+  const raw = state.userData?.mastery?.[String(champKey)];
+  if (!Array.isArray(raw) || raw.length < 2) return null;
+  return { level: Number(raw[0]) || 0, points: Number(raw[1]) || 0 };
+}
+
+export function getSpotifyProfileInfo() {
+  const p = state.spotifyDetails?.profile || state.spotifyNow?.profile || null;
+  const rawUrl = p?.url || window.LOL_CONFIG?.spotifyProfileUrl || "";
+  const url = typeof rawUrl === "string" && /^https?:\/\//i.test(rawUrl.trim()) ? rawUrl.trim() : "";
+  if (!url) return null;
+  return {
+    url,
+    displayName: p?.displayName || "",
+    image: p?.image || "",
+  };
+}

@@ -1,0 +1,369 @@
+import { CDRAGON_RANK_CREST_BASE, getSpotifyProfileInfo, state } from "../state.js";
+import {
+  formatAccountAgeCompact,
+  formatRelativeTime,
+  formatTierLabel,
+  formatTrackMs,
+  getProfileIconUrl,
+  safeExternalUrl,
+} from "../utils.js";
+
+function formatRankSummary(rankObj) {
+  if (!rankObj || !rankObj.tier) {
+    return { tierText: "Unranked", subText: "No ranked games", crestUrl: "" };
+  }
+  const tierLower = rankObj.tier.toLowerCase();
+  const tierNice = formatTierLabel(rankObj.tier);
+  const highTier = ["master", "grandmaster", "challenger"].includes(tierLower);
+  const divStr = !highTier && rankObj.division ? ` ${rankObj.division}` : "";
+  const wins = Number(rankObj.wins) || 0;
+  const losses = Number(rankObj.losses) || 0;
+  const total = wins + losses;
+  const wr = total > 0 ? Math.round((wins / total) * 100) : 0;
+
+  return {
+    tierText: `${tierNice}${divStr} · ${rankObj.lp} LP`,
+    subText: total > 0 ? `${wins}W ${losses}L · ${wr}% WR` : "Placements",
+    crestUrl: `${CDRAGON_RANK_CREST_BASE}/${tierLower}.svg`,
+  };
+}
+
+function applyCrest(imgEl, url) {
+  if (!imgEl) return;
+  if (!url) {
+    imgEl.classList.add("hidden");
+    return;
+  }
+  imgEl.src = url;
+  imgEl.classList.remove("hidden");
+  imgEl.onerror = () => imgEl.classList.add("hidden");
+}
+
+export function getSpotifyLiveProgressMs(sp) {
+  if (!sp || !sp.track || !sp.isLiveNow) return 0;
+  const base = Number(sp.progressMs) || 0;
+  const dur = Number(sp.track.durationMs) || 0;
+  if (!sp.isPlaying) return Math.min(dur || base, base);
+  const elapsed = Math.max(0, Date.now() - (state.spotifyFetchedAtMs || Date.now()));
+  return dur > 0 ? Math.min(dur, base + elapsed) : base + elapsed;
+}
+
+export function updateSpotifyProgressVisuals(onTrackEnded) {
+  const sp = state.spotifyNow;
+  const progBar = document.getElementById("sp-compact-progress");
+  const progFill = document.getElementById("sp-compact-progress-fill");
+  const timeEl = document.getElementById("sp-compact-time");
+
+  if (!sp || !sp.track || !sp.isLiveNow || !(sp.track.durationMs > 0)) {
+    progBar?.classList.add("hidden");
+    if (timeEl) timeEl.classList.add("hidden");
+    return;
+  }
+
+  const dur = Number(sp.track.durationMs);
+  const cur = getSpotifyLiveProgressMs(sp);
+  const pct = Math.min(100, Math.max(0, (cur / dur) * 100));
+
+  progBar?.classList.remove("hidden");
+  if (progFill) progFill.style.width = `${pct.toFixed(2)}%`;
+  if (timeEl) {
+    timeEl.textContent = `${formatTrackMs(cur)} / ${formatTrackMs(dur)}`;
+    timeEl.classList.remove("hidden");
+  }
+
+  // Sync hero progress bar in Spotify tab when active
+  const heroElapsed = document.getElementById("spotify-hero-elapsed");
+  const heroFill = document.getElementById("spotify-hero-progress-fill");
+  const heroDur = document.getElementById("spotify-hero-duration");
+  if (heroElapsed && heroFill && heroDur) {
+    heroElapsed.textContent = formatTrackMs(cur);
+    heroDur.textContent = formatTrackMs(dur);
+    heroFill.style.width = `${pct.toFixed(2)}%`;
+  }
+
+  if (sp.isPlaying && !state.spotifyDemoMode && cur >= dur && !state.spotifyAutoRefreshPending) {
+    state.spotifyAutoRefreshPending = true;
+    setTimeout(() => {
+      state.spotifyAutoRefreshPending = false;
+      if (!document.hidden && onTrackEnded) onTrackEnded();
+    }, 1600);
+  }
+}
+
+export function syncSpotifyTicker(onTrackEnded) {
+  if (state.spotifyTickTimer) {
+    clearInterval(state.spotifyTickTimer);
+    state.spotifyTickTimer = null;
+  }
+  const sp = state.spotifyNow;
+  if (sp && sp.isPlaying && sp.isLiveNow && sp.track && sp.track.durationMs > 0) {
+    state.spotifyTickTimer = setInterval(() => updateSpotifyProgressVisuals(onTrackEnded), 1000);
+  }
+}
+
+export function renderLiveIndicators() {
+  const inGame = Boolean(state.liveGame?.inGame);
+  const tabLiveDot = document.getElementById("tab-live-dot");
+  const refreshBtn = document.getElementById("refresh-live-btn");
+  const livePill = document.getElementById("live-status-pill");
+
+  tabLiveDot?.classList.toggle("hidden", !inGame);
+  refreshBtn?.classList.toggle("hidden", !state.liveApiUrl);
+
+  if (livePill) {
+    if (inGame) {
+      livePill.innerHTML = `<span class="status-dot is-live"></span>In Game`;
+      livePill.classList.remove("hidden");
+    } else {
+      livePill.classList.add("hidden");
+    }
+  }
+}
+
+export function renderHeaderAndKpi() {
+  const data = state.userData;
+  if (!data) return;
+
+  const ownedSet = new Set((data.skinIds || []).map(Number));
+  let matchedSkins = 0;
+  let champsWithSkins = 0;
+  for (const champ of state.championsById.values()) {
+    const count = champ.skins.filter((s) => ownedSet.has(s.id)).length;
+    if (count > 0) {
+      champsWithSkins++;
+      matchedSkins += count;
+    }
+  }
+
+  // Compact LoL Header Banner
+  const iconEl = document.getElementById("summoner-icon");
+  iconEl.src = getProfileIconUrl(data.profileIconId);
+  iconEl.onerror = () => {
+    iconEl.src = getProfileIconUrl(29);
+  };
+
+  document.getElementById("summoner-name").textContent = data.summoner || "Summoner";
+
+  const levelEl = document.getElementById("summoner-level");
+  if (data.summonerLevel) {
+    levelEl.textContent = String(data.summonerLevel);
+    levelEl.classList.remove("hidden");
+  } else {
+    levelEl.classList.add("hidden");
+  }
+
+  const regionEl = document.getElementById("region-badge");
+  if (data.region) {
+    regionEl.textContent = data.region;
+    regionEl.classList.remove("hidden");
+  } else {
+    regionEl.classList.add("hidden");
+  }
+
+  const solo = formatRankSummary(data.ranked?.solo);
+  const flex = formatRankSummary(data.ranked?.flex);
+  const primaryRank = data.ranked?.solo?.tier ? solo : flex;
+
+  document.getElementById("banner-rank-text").textContent = primaryRank.tierText;
+  applyCrest(document.getElementById("banner-rank-crest"), primaryRank.crestUrl);
+
+  const ageStr = formatAccountAgeCompact(data.accountCreatedAt);
+  const ageEl = document.getElementById("account-age");
+  const ageSep = document.getElementById("banner-age-sep");
+  if (ageStr) {
+    ageEl.textContent = ageStr;
+    ageEl.classList.remove("hidden");
+    ageSep.classList.remove("hidden");
+  } else {
+    ageEl.classList.add("hidden");
+    ageSep.classList.add("hidden");
+  }
+
+  // Tools menu sync metadata
+  const syncMeta = document.getElementById("sync-meta");
+  if (state.isLiveHydrated && data.liveFetchedAt) {
+    syncMeta.textContent = `Live Riot data · ${formatRelativeTime(data.liveFetchedAt)}`;
+  } else if (data.syncedAt) {
+    syncMeta.textContent = `Skins synced ${formatRelativeTime(data.syncedAt)}`;
+  } else if (state.fromShareLink) {
+    syncMeta.textContent = "Loaded from share link";
+  } else {
+    syncMeta.textContent = "Local snapshot";
+  }
+
+  renderLiveIndicators();
+
+  // KPI Strip (show on Skins & Matches, hide on Champion Spotlight / Live / Spotify)
+  const kpiStrip = document.getElementById("kpi-strip");
+  const showKpi =
+    (state.activeTab === "skins" && !state.activeChamp) || state.activeTab === "matches";
+  kpiStrip?.classList.toggle("hidden", !showKpi);
+
+  document.getElementById("rank-solo-tier").textContent = solo.tierText;
+  document.getElementById("rank-solo-sub").textContent = solo.subText;
+  applyCrest(document.getElementById("rank-solo-icon"), solo.crestUrl);
+
+  document.getElementById("rank-flex-tier").textContent = flex.tierText;
+  document.getElementById("rank-flex-sub").textContent = flex.subText;
+  applyCrest(document.getElementById("rank-flex-icon"), flex.crestUrl);
+
+  document.getElementById("stat-skins").textContent = `${matchedSkins.toLocaleString()} skins`;
+  const pct =
+    state.totalCatalogSkins > 0
+      ? ((matchedSkins / state.totalCatalogSkins) * 100).toFixed(1)
+      : "0.0";
+  document.getElementById("stat-collection-sub").textContent = `${champsWithSkins}/${state.championsById.size} champs · ${pct}%`;
+
+  document.getElementById("tab-skins-count").textContent = matchedSkins.toLocaleString();
+
+  const matches = Array.isArray(data.matches) ? data.matches : [];
+  document.getElementById("tab-matches-count").textContent = String(matches.length);
+
+  const formSummary = document.getElementById("form-summary");
+  const formPills = document.getElementById("form-pills");
+  formPills.innerHTML = "";
+
+  if (matches.length > 0) {
+    const wins = matches.filter((m) => m.win).length;
+    const losses = matches.length - wins;
+    const wr = Math.round((wins / matches.length) * 100);
+    formSummary.textContent = `${wins}W ${losses}L · ${wr}%`;
+    for (const m of matches.slice(0, 10)) {
+      const dot = document.createElement("span");
+      dot.className = `form-dot ${m.win ? "win" : "loss"}`;
+      dot.textContent = m.win ? "W" : "L";
+      formPills.appendChild(dot);
+    }
+  } else {
+    formSummary.textContent = "No recent matches";
+  }
+
+  document.getElementById("footer-patch").textContent = state.patch ? `Patch ${state.patch}.` : "";
+  document.getElementById("demo-banner").classList.toggle("hidden", !data.isDemo || state.fromShareLink);
+  document.getElementById("shared-banner").classList.toggle("hidden", !state.fromShareLink);
+}
+
+export function renderCompactSpotify(onTrackEnded) {
+  const sp = state.spotifyNow;
+  const playing = Boolean(sp && sp.configured && sp.isPlaying && sp.track);
+
+  const box = document.getElementById("spotify-compact");
+  const artEl = document.getElementById("sp-compact-art");
+  const logoEl = document.getElementById("sp-compact-logo");
+  const dotEl = document.getElementById("sp-compact-dot");
+  const labelEl = document.getElementById("sp-compact-label");
+  const trackEl = document.getElementById("sp-compact-track");
+  const artistEl = document.getElementById("sp-compact-artist");
+  const profileEl = document.getElementById("sp-compact-profile");
+  const tabDot = document.getElementById("tab-spotify-dot");
+
+  box?.classList.toggle("is-playing", playing);
+  dotEl?.classList.toggle("hidden", !playing);
+  tabDot?.classList.toggle("hidden", !playing);
+
+  const profile = getSpotifyProfileInfo();
+  if (profile && profileEl) {
+    profileEl.href = profile.url;
+    profileEl.title = profile.displayName
+      ? `${profile.displayName}'s Spotify Profile`
+      : "Open Spotify Profile";
+    profileEl.classList.remove("hidden");
+  } else {
+    profileEl?.classList.add("hidden");
+  }
+
+  const showLogo = () => {
+    artEl?.classList.add("hidden");
+    logoEl?.classList.remove("hidden");
+  };
+
+  if (!state.liveApiUrl && !state.spotifyDemoMode) {
+    showLogo();
+    labelEl.textContent = "Spotify";
+    trackEl.textContent = "Connect Worker for live listening";
+    trackEl.setAttribute("href", "#");
+    artistEl.textContent = "Open Spotify tab to set up";
+    updateSpotifyProgressVisuals(onTrackEnded);
+    syncSpotifyTicker(onTrackEnded);
+    return;
+  }
+
+  if (!sp && !state.spotifyError) {
+    showLogo();
+    labelEl.textContent = "Spotify";
+    trackEl.textContent = "Checking Spotify…";
+    trackEl.setAttribute("href", "#");
+    artistEl.textContent = "Connecting to live tracker";
+    updateSpotifyProgressVisuals(onTrackEnded);
+    syncSpotifyTicker(onTrackEnded);
+    return;
+  }
+
+  if (sp && sp.configured === false) {
+    showLogo();
+    labelEl.textContent = "Spotify · Setup";
+    trackEl.textContent = sp.clientReady ? "Finish Spotify authorization" : "Connect Spotify account";
+    trackEl.setAttribute("href", "#");
+    artistEl.textContent = "Click to configure live listening";
+    updateSpotifyProgressVisuals(onTrackEnded);
+    syncSpotifyTicker(onTrackEnded);
+    return;
+  }
+
+  if (state.spotifyError && (!sp || !sp.track)) {
+    showLogo();
+    labelEl.textContent = "Spotify";
+    trackEl.textContent = "Status unavailable";
+    trackEl.setAttribute("href", "#");
+    artistEl.textContent = state.spotifyError;
+    updateSpotifyProgressVisuals(onTrackEnded);
+    syncSpotifyTicker(onTrackEnded);
+    return;
+  }
+
+  const track = sp?.track;
+  if (track) {
+    const artUrl = track.albumArtSmall || track.albumArt;
+    if (artUrl && artEl) {
+      artEl.src = artUrl;
+      artEl.alt = track.album || track.name;
+      artEl.classList.remove("hidden");
+      logoEl?.classList.add("hidden");
+    } else {
+      showLogo();
+    }
+
+    if (sp.isPlaying) {
+      labelEl.textContent = sp.isDemoSpotify ? "Listening · Demo" : "Listening now";
+    } else if (sp.isLiveNow) {
+      labelEl.textContent = "Paused";
+    } else {
+      const ago = sp.playedAt ? ` · ${formatRelativeTime(sp.playedAt)}` : "";
+      labelEl.textContent = `Last played${ago}`;
+    }
+
+    trackEl.textContent = track.name || "Unknown Track";
+    const safeUrl = safeExternalUrl(track.url);
+    if (safeUrl) {
+      trackEl.href = safeUrl;
+      trackEl.target = "_blank";
+    } else {
+      trackEl.setAttribute("href", "#");
+    }
+
+    const artists = Array.isArray(track.artists) ? track.artists.join(", ") : "";
+    artistEl.textContent = track.album ? `${artists} · ${track.album}` : artists;
+
+    updateSpotifyProgressVisuals(onTrackEnded);
+    syncSpotifyTicker(onTrackEnded);
+    return;
+  }
+
+  showLogo();
+  labelEl.textContent = "Spotify";
+  trackEl.textContent = "Not listening right now";
+  trackEl.setAttribute("href", "#");
+  artistEl.textContent = "Recent activity appears here";
+  updateSpotifyProgressVisuals(onTrackEnded);
+  syncSpotifyTicker(onTrackEnded);
+}
