@@ -7,10 +7,11 @@
   const CDRAGON_RANK_CREST_BASE =
     "https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-static-assets/global/default/images/ranked-mini-crests";
 
-  // Anchor relative asset paths to where app.js lives so /lolskin/<champion> URL rewrites never break fetches
   const APP_BASE = document.currentScript
     ? new URL("./", document.currentScript.src)
     : new URL("./", window.location.href);
+
+  const LOCAL_API_STORAGE_KEY = "lolskin_live_api_url";
 
   const QUEUE_LABELS = {
     400: "Normal Draft",
@@ -34,20 +35,28 @@
 
   const state = {
     patch: "",
-    championsById: new Map(), // numeric champion key -> champion object
-    championBySlug: new Map(), // normalized slug -> champion object
+    championsById: new Map(),
+    championBySlug: new Map(),
+    summonerSpellsById: new Map(), // numeric spell key -> spell.id (e.g. 4 -> "SummonerFlash")
     totalCatalogSkins: 0,
-    rarityMap: new Map(), // numeric skinId -> { rarityKey, rarityLabel, isLegacy }
+    rarityMap: new Map(),
     userData: null,
     fromShareLink: false,
-    activeTab: "skins", // "skins" | "matches"
-    activeChamp: null, // champion object when on /lolskin/<champion>
+    liveApiUrl: "",
+    isLiveHydrated: false,
+    liveGame: null,
+    liveGameLoading: false,
+    liveGameError: "",
+    liveClockTimer: null,
+    livePollTimer: null,
+    activeTab: "skins", // "skins" | "matches" | "live"
+    activeChamp: null,
     showUnownedInSpotlight: false,
-    viewMode: "grouped", // "grouped" | "gallery"
+    viewMode: "grouped",
     search: "",
     rarityFilter: "all",
     sortBy: "count-desc",
-    matchFilter: "all", // "all" | "ranked" | "wins"
+    matchFilter: "all",
     renderedSkinsFlat: [],
     modalIndex: -1,
   };
@@ -57,8 +66,13 @@
     summonerLevel: document.getElementById("summoner-level"),
     summonerName: document.getElementById("summoner-name"),
     regionBadge: document.getElementById("region-badge"),
+    liveStatusPill: document.getElementById("live-status-pill"),
     accountAge: document.getElementById("account-age"),
     syncMeta: document.getElementById("sync-meta"),
+
+    refreshLiveBtn: document.getElementById("refresh-live-btn"),
+    shareBtn: document.getElementById("share-btn"),
+    importFile: document.getElementById("import-file"),
 
     rankSoloIcon: document.getElementById("rank-solo-icon"),
     rankSoloFallback: document.getElementById("rank-solo-fallback"),
@@ -82,16 +96,20 @@
 
     tabSkins: document.getElementById("tab-skins"),
     tabMatches: document.getElementById("tab-matches"),
+    tabLive: document.getElementById("tab-live"),
+    tabLiveDot: document.getElementById("tab-live-dot"),
     tabSkinsCount: document.getElementById("tab-skins-count"),
     tabMatchesCount: document.getElementById("tab-matches-count"),
     panelSkins: document.getElementById("panel-skins"),
     panelMatches: document.getElementById("panel-matches"),
+    panelLive: document.getElementById("panel-live"),
+    liveContainer: document.getElementById("live-container"),
 
     demoBanner: document.getElementById("demo-banner"),
     sharedBanner: document.getElementById("shared-banner"),
     resetSharedBtn: document.getElementById("reset-shared-btn"),
-    shareBtn: document.getElementById("share-btn"),
-    importFile: document.getElementById("import-file"),
+    liveErrorBanner: document.getElementById("live-error-banner"),
+    liveErrorText: document.getElementById("live-error-text"),
 
     champSpotlight: document.getElementById("champ-spotlight"),
     spotlightBg: document.getElementById("spotlight-bg"),
@@ -144,6 +162,23 @@
     toastTimer = setTimeout(() => els.toast.classList.add("hidden"), 2800);
   }
 
+  function resolveLiveApiUrl() {
+    const params = new URLSearchParams(window.location.search);
+    const fromQuery = params.get("api");
+    if (fromQuery) {
+      const cleaned = fromQuery.trim().replace(/\/+$/, "");
+      try { localStorage.setItem(LOCAL_API_STORAGE_KEY, cleaned); } catch {}
+      return cleaned;
+    }
+    const fromConfig = (window.LOL_CONFIG?.liveApiUrl || "").trim().replace(/\/+$/, "");
+    if (fromConfig) return fromConfig;
+    try {
+      const fromStorage = (localStorage.getItem(LOCAL_API_STORAGE_KEY) || "").trim().replace(/\/+$/, "");
+      if (fromStorage) return fromStorage;
+    } catch {}
+    return "";
+  }
+
   function normalizeSlug(str) {
     return String(str || "")
       .toLowerCase()
@@ -165,20 +200,13 @@
 
   function normalizeRarity(rawRarity) {
     switch (rawRarity) {
-      case "kExalted":
-        return { key: "exalted", label: "Exalted" };
-      case "kTranscendent":
-        return { key: "exalted", label: "Transcendent" };
-      case "kUltimate":
-        return { key: "ultimate", label: "Ultimate" };
-      case "kMythic":
-        return { key: "mythic", label: "Mythic" };
-      case "kLegendary":
-        return { key: "legendary", label: "Legendary" };
-      case "kEpic":
-        return { key: "epic", label: "Epic" };
-      default:
-        return { key: "standard", label: "Standard" };
+      case "kExalted": return { key: "exalted", label: "Exalted" };
+      case "kTranscendent": return { key: "exalted", label: "Transcendent" };
+      case "kUltimate": return { key: "ultimate", label: "Ultimate" };
+      case "kMythic": return { key: "mythic", label: "Mythic" };
+      case "kLegendary": return { key: "legendary", label: "Legendary" };
+      case "kEpic": return { key: "epic", label: "Epic" };
+      default: return { key: "standard", label: "Standard" };
     }
   }
 
@@ -189,9 +217,7 @@
     const now = new Date();
     let years = now.getFullYear() - created.getFullYear();
     const mDiff = now.getMonth() - created.getMonth();
-    if (mDiff < 0 || (mDiff === 0 && now.getDate() < created.getDate())) {
-      years--;
-    }
+    if (mDiff < 0 || (mDiff === 0 && now.getDate() < created.getDate())) years--;
     const dateLabel = created.toLocaleDateString(undefined, {
       year: "numeric",
       month: "short",
@@ -217,10 +243,17 @@
   }
 
   function formatDuration(seconds) {
-    const s = Number(seconds) || 0;
+    const s = Math.max(0, Math.floor(Number(seconds) || 0));
     const m = Math.floor(s / 60);
     const rem = s % 60;
     return `${m}m ${String(rem).padStart(2, "0")}s`;
+  }
+
+  function formatClock(seconds) {
+    const s = Math.max(0, Math.floor(Number(seconds) || 0));
+    const m = Math.floor(s / 60);
+    const rem = s % 60;
+    return `${String(m).padStart(2, "0")}:${String(rem).padStart(2, "0")}`;
   }
 
   function formatMasteryPoints(pts) {
@@ -229,21 +262,36 @@
     return String(pts);
   }
 
+  function formatTierLabel(tier) {
+    if (!tier) return "";
+    return tier.charAt(0).toUpperCase() + tier.slice(1).toLowerCase();
+  }
+
   function getChampionMastery(champKey) {
     const raw = state.userData?.mastery?.[String(champKey)];
     if (!Array.isArray(raw) || raw.length < 2) return null;
     return { level: Number(raw[0]) || 0, points: Number(raw[1]) || 0 };
   }
 
-  // --- URL Routing (/lolskin/<champion>, ?champ=<champion>, #champ=<champion>) ---
-  function getChampSlugFromLocation() {
+  // --- URL Routing (/lolskin/, /lolskin/live, /lolskin/matches, /lolskin/<champion>) ---
+  function getRouteFromLocation() {
     const params = new URLSearchParams(window.location.search);
+    const qView = (params.get("view") || "").toLowerCase();
+    if (qView === "live" || qView === "matches") {
+      return { tab: qView, champSlug: null };
+    }
     const qChamp = params.get("champ") || params.get("champion");
-    if (qChamp) return qChamp;
+    if (qChamp) {
+      const lower = qChamp.toLowerCase();
+      if (lower === "live" || lower === "matches") return { tab: lower, champSlug: null };
+      return { tab: "skins", champSlug: qChamp };
+    }
 
     const hash = window.location.hash || "";
+    if (hash === "#live") return { tab: "live", champSlug: null };
+    if (hash === "#matches") return { tab: "matches", champSlug: null };
     if (hash.startsWith("#champ=")) {
-      return decodeURIComponent(hash.slice(7));
+      return { tab: "skins", champSlug: decodeURIComponent(hash.slice(7)) };
     }
 
     const basePath = APP_BASE.pathname.replace(/\/+$/, "");
@@ -251,10 +299,15 @@
     if (basePath && currPath.toLowerCase().startsWith(basePath.toLowerCase() + "/")) {
       const rest = currPath.slice(basePath.length + 1);
       if (rest && rest.toLowerCase() !== "index.html" && !rest.includes("/")) {
-        return decodeURIComponent(rest);
+        const decoded = decodeURIComponent(rest);
+        const lower = decoded.toLowerCase();
+        if (lower === "live" || lower === "matches") {
+          return { tab: lower, champSlug: null };
+        }
+        return { tab: "skins", champSlug: decoded };
       }
     }
-    return null;
+    return { tab: "skins", champSlug: null };
   }
 
   function buildChampionUrl(champ) {
@@ -265,11 +318,21 @@
     return new URL(slug, APP_BASE).href;
   }
 
-  function buildHomeUrl() {
+  function buildViewUrl(view) {
     if (window.location.protocol === "file:") {
-      return `${APP_BASE.href}index.html`;
+      return view === "skins" ? `${APP_BASE.href}index.html` : `${APP_BASE.href}index.html#${view}`;
     }
-    return APP_BASE.href;
+    if (view === "skins") return APP_BASE.href;
+    return new URL(view, APP_BASE).href;
+  }
+
+  function pushOrReplaceUrl(targetUrl, mode) {
+    if (window.location.protocol === "file:" || mode === "none") return;
+    if (mode === "push" && window.location.href !== targetUrl) {
+      history.pushState({}, "", targetUrl);
+    } else if (mode === "replace" && window.location.href !== targetUrl) {
+      history.replaceState({}, "", targetUrl);
+    }
   }
 
   function setActiveChampion(champ, historyMode = "push") {
@@ -278,16 +341,11 @@
     els.toggleUnowned.checked = false;
 
     if (champ) {
-      setActiveTab("skins", false);
+      setActiveTab("skins", "none");
     }
 
     if (window.location.protocol !== "file:") {
-      const targetUrl = champ ? buildChampionUrl(champ) : buildHomeUrl();
-      if (historyMode === "push" && window.location.href !== targetUrl) {
-        history.pushState({ champKey: champ ? champ.key : null }, "", targetUrl);
-      } else if (historyMode === "replace" && window.location.href !== targetUrl) {
-        history.replaceState({ champKey: champ ? champ.key : null }, "", targetUrl);
-      }
+      pushOrReplaceUrl(champ ? buildChampionUrl(champ) : buildViewUrl("skins"), historyMode);
     } else if (historyMode !== "none") {
       if (champ) {
         window.location.hash = `champ=${encodeURIComponent(canonicalChampSlug(champ))}`;
@@ -298,16 +356,59 @@
 
     updateDocumentTitle();
     renderSkins();
-
     if (champ && historyMode === "push") {
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
+  }
+
+  function setActiveTab(tab, historyMode = "push") {
+    state.activeTab = tab;
+    if (tab !== "skins") {
+      state.activeChamp = null;
+    }
+
+    const isSkins = tab === "skins";
+    const isMatches = tab === "matches";
+    const isLive = tab === "live";
+
+    els.tabSkins.classList.toggle("active", isSkins);
+    els.tabSkins.setAttribute("aria-selected", String(isSkins));
+    els.tabMatches.classList.toggle("active", isMatches);
+    els.tabMatches.setAttribute("aria-selected", String(isMatches));
+    els.tabLive.classList.toggle("active", isLive);
+    els.tabLive.setAttribute("aria-selected", String(isLive));
+
+    els.panelSkins.classList.toggle("hidden", !isSkins);
+    els.panelMatches.classList.toggle("hidden", !isMatches);
+    els.panelLive.classList.toggle("hidden", !isLive);
+
+    if (historyMode !== "none") {
+      if (window.location.protocol !== "file:") {
+        pushOrReplaceUrl(buildViewUrl(tab), historyMode);
+      } else {
+        window.location.hash = tab === "skins" ? "" : tab;
+      }
+    }
+
+    if (isLive) {
+      renderLivePanel();
+      if (state.liveApiUrl && !state.liveGame && !state.liveGameLoading) {
+        fetchLiveGameStatus(true);
+      }
+      startLivePolling();
+    } else {
+      stopLivePolling();
+    }
+
+    updateDocumentTitle();
   }
 
   function updateDocumentTitle() {
     const name = state.userData?.summoner || "LoL";
     if (state.activeChamp) {
       document.title = `${state.activeChamp.name} Skins — ${name}`;
+    } else if (state.activeTab === "live") {
+      document.title = state.liveGame?.inGame ? `LIVE GAME — ${name}` : `Live Game — ${name}`;
     } else if (state.activeTab === "matches") {
       document.title = `Match History — ${name}`;
     } else {
@@ -315,23 +416,403 @@
     }
   }
 
-  function setActiveTab(tab, updateTitle = true) {
-    state.activeTab = tab;
-    const isSkins = tab === "skins";
-    els.tabSkins.classList.toggle("active", isSkins);
-    els.tabSkins.setAttribute("aria-selected", String(isSkins));
-    els.tabMatches.classList.toggle("active", !isSkins);
-    els.tabMatches.setAttribute("aria-selected", String(!isSkins));
-    els.panelSkins.classList.toggle("hidden", !isSkins);
-    els.panelMatches.classList.toggle("hidden", isSkins);
-    if (updateTitle) updateDocumentTitle();
+  // --- Real-Time Worker Integration ---
+  async function fetchLiveProfile(showFeedback = false) {
+    if (!state.liveApiUrl || state.fromShareLink) return;
+    try {
+      const res = await fetch(`${state.liveApiUrl}/api/profile?count=15`, { cache: "no-store" });
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => ({}));
+        throw new Error(errBody.error || `Worker HTTP ${res.status}`);
+      }
+      const live = await res.json();
+      if (!live || live.error) throw new Error(live?.error || "Invalid live profile response");
+
+      state.userData = {
+        ...state.userData,
+        summoner: live.summoner || state.userData.summoner,
+        region: live.region || state.userData.region,
+        summonerLevel: live.summonerLevel || state.userData.summonerLevel,
+        profileIconId: live.profileIconId || state.userData.profileIconId,
+        ranked: live.ranked || state.userData.ranked,
+        mastery: live.mastery && Object.keys(live.mastery).length ? live.mastery : state.userData.mastery,
+        matches: Array.isArray(live.matches) ? live.matches : state.userData.matches,
+        liveFetchedAt: live.fetchedAt || new Date().toISOString(),
+      };
+      state.isLiveHydrated = true;
+      els.liveErrorBanner.classList.add("hidden");
+      renderAll();
+      if (showFeedback) showToast("Live ELO & Match History refreshed!");
+    } catch (err) {
+      els.liveErrorText.textContent = `Live API notice: ${err.message}. Showing last synced data.`;
+      els.liveErrorBanner.classList.remove("hidden");
+    }
+  }
+
+  async function fetchLiveGameStatus(rerender = true) {
+    if (!state.liveApiUrl) {
+      state.liveGame = null;
+      if (rerender) renderLivePanel();
+      return;
+    }
+    state.liveGameLoading = true;
+    state.liveGameError = "";
+    if (rerender && state.activeTab === "live") renderLivePanel();
+
+    try {
+      const res = await fetch(`${state.liveApiUrl}/api/live`, { cache: "no-store" });
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => ({}));
+        throw new Error(errBody.error || `Worker HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      state.liveGame = data;
+      state.liveGameError = "";
+      updateLiveIndicators();
+    } catch (err) {
+      state.liveGameError = err.message || "Could not reach Live API";
+    } finally {
+      state.liveGameLoading = false;
+      if (rerender) renderLivePanel();
+      updateDocumentTitle();
+    }
+  }
+
+  function updateLiveIndicators() {
+    const inGame = Boolean(state.liveGame?.inGame);
+    els.tabLiveDot.classList.toggle("hidden", !inGame);
+    els.refreshLiveBtn.classList.toggle("hidden", !state.liveApiUrl);
+
+    if (inGame) {
+      els.liveStatusPill.className = "live-status-pill is-ingame";
+      els.liveStatusPill.innerHTML = `<span class="pulse-dot"></span> In Game`;
+      els.liveStatusPill.classList.remove("hidden");
+    } else if (state.isLiveHydrated) {
+      els.liveStatusPill.className = "live-status-pill is-live";
+      els.liveStatusPill.innerHTML = `<span class="pulse-dot"></span> Live`;
+      els.liveStatusPill.classList.remove("hidden");
+    } else {
+      els.liveStatusPill.classList.add("hidden");
+    }
+  }
+
+  function startLivePolling() {
+    stopLivePolling();
+    if (!state.liveApiUrl) return;
+    state.livePollTimer = setInterval(() => {
+      if (state.activeTab === "live" && !document.hidden) {
+        fetchLiveGameStatus(true);
+      }
+    }, 30000);
+  }
+
+  function stopLivePolling() {
+    if (state.livePollTimer) {
+      clearInterval(state.livePollTimer);
+      state.livePollTimer = null;
+    }
+    if (state.liveClockTimer) {
+      clearInterval(state.liveClockTimer);
+      state.liveClockTimer = null;
+    }
+  }
+
+  function createDemoLiveGame() {
+    const myName = state.userData?.summoner || "david#papá";
+    return {
+      inGame: true,
+      isDemoLive: true,
+      checkedAt: new Date().toISOString(),
+      summoner: myName,
+      queueId: 420,
+      gameMode: "CLASSIC",
+      gameStartTime: Date.now() - 14 * 60 * 1000 - 22 * 1000,
+      gameLength: 862,
+      bannedChampions: [
+        { championId: 238, teamId: 100 },
+        { championId: 157, teamId: 100 },
+        { championId: 114, teamId: 100 },
+        { championId: 222, teamId: 200 },
+        { championId: 103, teamId: 200 },
+        { championId: 64, teamId: 200 },
+      ],
+      participants: [
+        { riotId: "TopLaner#EUW", isSelf: false, teamId: 100, championId: 266, spell1Id: 4, spell2Id: 12, rank: { tier: "GOLD", division: "I", lp: 42, wins: 88, losses: 80 } },
+        { riotId: "Jungler#EUW", isSelf: false, teamId: 100, championId: 254, spell1Id: 4, spell2Id: 11, rank: { tier: "PLATINUM", division: "IV", lp: 18, wins: 102, losses: 95 } },
+        { riotId: "MidDiff#EUW", isSelf: false, teamId: 100, championId: 103, spell1Id: 4, spell2Id: 14, rank: { tier: "GOLD", division: "II", lp: 65, wins: 61, losses: 59 } },
+        { riotId: myName, isSelf: true, teamId: 100, championId: 222, spell1Id: 4, spell2Id: 21, rank: state.userData?.ranked?.solo || { tier: "GOLD", division: "II", lp: 89, wins: 173, losses: 176 } },
+        { riotId: "ThreshMain#EUW", isSelf: false, teamId: 100, championId: 412, spell1Id: 4, spell2Id: 14, rank: { tier: "GOLD", division: "III", lp: 12, wins: 74, losses: 71 } },
+        { riotId: "RivalTop#EUW", isSelf: false, teamId: 200, championId: 122, spell1Id: 4, spell2Id: 6, rank: { tier: "GOLD", division: "II", lp: 55, wins: 90, losses: 86 } },
+        { riotId: "RivalJgl#EUW", isSelf: false, teamId: 200, championId: 64, spell1Id: 4, spell2Id: 11, rank: { tier: "GOLD", division: "I", lp: 77, wins: 115, losses: 108 } },
+        { riotId: "RivalMid#EUW", isSelf: false, teamId: 200, championId: 99, spell1Id: 4, spell2Id: 21, rank: { tier: "GOLD", division: "II", lp: 31, wins: 54, losses: 52 } },
+        { riotId: "RivalAdc#EUW", isSelf: false, teamId: 200, championId: 67, spell1Id: 4, spell2Id: 7, rank: { tier: "GOLD", division: "I", lp: 10, wins: 82, losses: 79 } },
+        { riotId: "RivalSup#EUW", isSelf: false, teamId: 200, championId: 89, spell1Id: 4, spell2Id: 14, rank: { tier: "GOLD", division: "III", lp: 84, wins: 66, losses: 68 } },
+      ],
+    };
+  }
+
+  function renderLivePanel() {
+    if (state.liveClockTimer) {
+      clearInterval(state.liveClockTimer);
+      state.liveClockTimer = null;
+    }
+
+    const container = els.liveContainer;
+    container.innerHTML = "";
+
+    // Case 1: Active game (real or demo preview)
+    if (state.liveGame && state.liveGame.inGame) {
+      const g = state.liveGame;
+      const bar = document.createElement("div");
+      bar.className = "live-header-bar";
+
+      const left = document.createElement("div");
+      left.className = "live-header-left";
+
+      const badge = document.createElement("span");
+      badge.className = "live-badge-lg";
+      badge.innerHTML = `<span class="pulse-dot"></span> ${g.isDemoLive ? "Demo Preview" : "Live In Game"}`;
+
+      const qTitle = document.createElement("div");
+      qTitle.className = "live-queue-title";
+      qTitle.textContent = QUEUE_LABELS[g.queueId] || g.gameMode || "Active Match";
+
+      const clockEl = document.createElement("div");
+      clockEl.className = "live-clock";
+
+      const updateClock = () => {
+        const elapsed =
+          g.gameStartTime > 0
+            ? Math.max(0, Math.floor((Date.now() - g.gameStartTime) / 1000))
+            : g.gameLength || 0;
+        clockEl.textContent = formatClock(elapsed);
+      };
+      updateClock();
+      state.liveClockTimer = setInterval(updateClock, 1000);
+
+      left.append(badge, qTitle, clockEl);
+
+      const right = document.createElement("div");
+      right.className = "spotlight-actions";
+      if (g.isDemoLive) {
+        const exitDemo = document.createElement("button");
+        exitDemo.className = "btn btn-sm btn-ghost";
+        exitDemo.textContent = "Exit Preview";
+        exitDemo.addEventListener("click", () => {
+          state.liveGame = null;
+          renderLivePanel();
+        });
+        right.appendChild(exitDemo);
+      } else {
+        const refreshBtn = document.createElement("button");
+        refreshBtn.className = "btn btn-sm btn-ghost";
+        refreshBtn.textContent = "↻ Refresh";
+        refreshBtn.addEventListener("click", () => fetchLiveGameStatus(true));
+        right.appendChild(refreshBtn);
+      }
+
+      bar.append(left, right);
+      container.appendChild(bar);
+
+      const teamsGrid = document.createElement("div");
+      teamsGrid.className = "live-teams-grid";
+
+      const bluePlayers = (g.participants || []).filter((p) => p.teamId === 100);
+      const redPlayers = (g.participants || []).filter((p) => p.teamId !== 100);
+      const blueBans = (g.bannedChampions || []).filter((b) => b.teamId === 100 && b.championId > 0);
+      const redBans = (g.bannedChampions || []).filter((b) => b.teamId !== 100 && b.championId > 0);
+
+      const buildTeamPanel = (label, cls, players, bans) => {
+        const panel = document.createElement("div");
+        panel.className = `team-panel ${cls}`;
+
+        const head = document.createElement("div");
+        head.className = "team-panel-head";
+        const title = document.createElement("span");
+        title.textContent = label;
+        head.appendChild(title);
+
+        if (bans.length > 0) {
+          const bansWrap = document.createElement("div");
+          bansWrap.className = "team-bans";
+          const bLabel = document.createElement("span");
+          bLabel.textContent = "Bans:";
+          bansWrap.appendChild(bLabel);
+          for (const b of bans) {
+            const c = state.championsById.get(b.championId);
+            if (!c) continue;
+            const img = document.createElement("img");
+            img.className = "ban-icon";
+            img.src = getChampIconUrl(c.id);
+            img.alt = c.name;
+            img.title = `Banned: ${c.name}`;
+            bansWrap.appendChild(img);
+          }
+          head.appendChild(bansWrap);
+        }
+        panel.appendChild(head);
+
+        for (const p of players) {
+          const champ = state.championsById.get(Number(p.championId));
+          const row = document.createElement("div");
+          row.className = `live-player-row${p.isSelf ? " is-self" : ""}`;
+
+          const cLink = document.createElement("a");
+          cLink.className = "live-champ-link";
+          if (champ) {
+            cLink.href = buildChampionUrl(champ);
+            cLink.title = `Open ${champ.name} skins`;
+            cLink.addEventListener("click", (e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+              e.preventDefault();
+              setActiveChampion(champ, "push");
+            });
+          }
+          const cImg = document.createElement("img");
+          cImg.src = champ
+            ? getChampIconUrl(champ.id)
+            : `${DDRAGON_BASE}/cdn/${state.patch}/img/profileicon/29.png`;
+          cImg.alt = champ ? champ.name : "Champion";
+          cLink.appendChild(cImg);
+
+          const spells = document.createElement("div");
+          spells.className = "live-spells";
+          for (const sid of [p.spell1Id, p.spell2Id]) {
+            const sKey = state.summonerSpellsById.get(Number(sid));
+            if (sKey) {
+              const sImg = document.createElement("img");
+              sImg.src = `${DDRAGON_BASE}/cdn/${state.patch}/img/spell/${sKey}.png`;
+              sImg.alt = sKey;
+              spells.appendChild(sImg);
+            }
+          }
+
+          const info = document.createElement("div");
+          info.style.minWidth = "0";
+          const nameEl = document.createElement("div");
+          nameEl.className = "live-player-name";
+          nameEl.textContent = p.riotId || "Summoner";
+          if (p.isSelf) {
+            const tag = document.createElement("span");
+            tag.className = "you-tag";
+            tag.textContent = "YOU";
+            nameEl.appendChild(tag);
+          }
+          const champSub = document.createElement("div");
+          champSub.className = "live-player-champ";
+          champSub.textContent = champ ? champ.name : `Champion #${p.championId}`;
+          info.append(nameEl, champSub);
+
+          const rankWrap = document.createElement("div");
+          rankWrap.className = "live-player-rank";
+          if (p.rank && p.rank.tier) {
+            const t = formatTierLabel(p.rank.tier);
+            const div = p.rank.division ? ` ${p.rank.division}` : "";
+            const total = (p.rank.wins || 0) + (p.rank.losses || 0);
+            const wr = total > 0 ? Math.round((p.rank.wins / total) * 100) : 0;
+            rankWrap.innerHTML = `${t}${div}<div class="live-player-wr">${p.rank.lp} LP · ${wr}% WR</div>`;
+          } else {
+            rankWrap.innerHTML = `<span style="color:var(--text-muted)">Unranked</span>`;
+          }
+
+          row.append(cLink, spells, info, rankWrap);
+          panel.appendChild(row);
+        }
+        return panel;
+      };
+
+      teamsGrid.append(
+        buildTeamPanel("Blue Team", "blue", bluePlayers, blueBans),
+        buildTeamPanel("Red Team", "red", redPlayers, redBans)
+      );
+      container.appendChild(teamsGrid);
+      return;
+    }
+
+    // Case 2: Worker not configured yet
+    if (!state.liveApiUrl) {
+      const card = document.createElement("div");
+      card.className = "live-empty-card";
+      card.innerHTML = `
+        <h2>Connect Real-Time Live API</h2>
+        <p>
+          To show live active games on <code>/lolskin/live</code> and real-time ELO &amp; Match History on every page load,
+          connect your free Cloudflare Worker proxy (included in <code>worker/worker.js</code>).
+        </p>
+        <div class="setup-box">
+          <strong>3-Minute Setup:</strong>
+          <ol>
+            <li>Get a Riot API Key at <strong>developer.riotgames.com</strong>.</li>
+            <li>Deploy <code>worker/worker.js</code> on <strong>dash.cloudflare.com</strong> and add secret <code>RIOT_API_KEY</code>.</li>
+            <li>Paste your Worker URL below (or into <code>config.js</code> for everyone).</li>
+          </ol>
+          <div class="setup-input-row">
+            <input id="worker-url-input" type="url" placeholder="https://lolskin-live.your-name.workers.dev" />
+            <button id="worker-url-save" class="btn btn-sm btn-gold" type="button">Connect</button>
+          </div>
+        </div>
+        <div class="live-actions-row">
+          <button id="preview-live-btn" class="btn btn-ghost" type="button">Preview Demo Live Game</button>
+          <button id="live-to-matches-btn" class="btn btn-ghost" type="button">View Synced Match History</button>
+        </div>
+      `;
+      container.appendChild(card);
+
+      card.querySelector("#worker-url-save").addEventListener("click", async () => {
+        const val = (card.querySelector("#worker-url-input").value || "").trim().replace(/\/+$/, "");
+        if (!val.startsWith("http")) {
+          showToast("Enter a valid https:// Worker URL.");
+          return;
+        }
+        state.liveApiUrl = val;
+        try { localStorage.setItem(LOCAL_API_STORAGE_KEY, val); } catch {}
+        showToast("Connecting to Worker...");
+        await Promise.all([fetchLiveProfile(true), fetchLiveGameStatus(true)]);
+        startLivePolling();
+      });
+
+      card.querySelector("#preview-live-btn").addEventListener("click", () => {
+        state.liveGame = createDemoLiveGame();
+        renderLivePanel();
+      });
+
+      card.querySelector("#live-to-matches-btn").addEventListener("click", () => {
+        setActiveTab("matches", "push");
+      });
+      return;
+    }
+
+    // Case 3: Loading live status
+    if (state.liveGameLoading && !state.liveGame) {
+      const box = document.createElement("div");
+      box.className = "state-box";
+      box.innerHTML = `<div class="spinner"></div><p>Checking live game for ${state.userData?.summoner || "Summoner"}...</p>`;
+      container.appendChild(box);
+      return;
+    }
+
+    // Case 4: Connected to Worker, currently not in a game (or error)
+    const card = document.createElement("div");
+    card.className = "live-empty-card";
+    const summ = state.userData?.summoner || "Summoner";
+    const checked = state.liveGame?.checkedAt ? `Last checked ${formatRelativeTime(state.liveGame.checkedAt)} · auto-refreshes every 30s.` : "";
+    card.innerHTML = `
+      <h2>${state.liveGameError ? "Could Not Check Live Game" : `${summ} is not currently in a game`}</h2>
+      <p>${state.liveGameError ? state.liveGameError : `As soon as a match starts, this page will show both teams, ranks, summoner spells, bans, and a live clock. ${checked}`}</p>
+      <div class="live-actions-row">
+        <button id="check-live-again" class="btn btn-gold" type="button">&#8635; Check Again</button>
+        <button id="live-to-matches-btn" class="btn btn-ghost" type="button">View Match History</button>
+      </div>
+    `;
+    container.appendChild(card);
+
+    card.querySelector("#check-live-again").addEventListener("click", () => fetchLiveGameStatus(true));
+    card.querySelector("#live-to-matches-btn").addEventListener("click", () => setActiveTab("matches", "push"));
   }
 
   // --- Compact URL Share Codec (#s=...) ---
   function encodeShareHash(data) {
-    const ids = [...new Set((data.skinIds || []).map(Number).filter(Number.isFinite))].sort(
-      (a, b) => a - b
-    );
+    const ids = [...new Set((data.skinIds || []).map(Number).filter(Number.isFinite))].sort((a, b) => a - b);
     const deltas = [];
     let prev = 0;
     for (const id of ids) {
@@ -399,12 +880,8 @@
       try {
         const dataUrl = new URL(`data/my-skins.json?t=${Date.now()}`, APP_BASE);
         const res = await fetch(dataUrl, { cache: "no-store" });
-        if (res.ok) {
-          return await res.json();
-        }
-      } catch {
-        // Fall through to window.LOL_SKINS_DATA
-      }
+        if (res.ok) return await res.json();
+      } catch {}
     }
 
     if (window.LOL_SKINS_DATA && Array.isArray(window.LOL_SKINS_DATA.skinIds)) {
@@ -430,9 +907,20 @@
     const patch = versions[0];
     state.patch = patch;
 
-    const champRes = await fetch(`${DDRAGON_BASE}/cdn/${patch}/data/en_US/championFull.json`);
+    const [champRes, spellsRes] = await Promise.all([
+      fetch(`${DDRAGON_BASE}/cdn/${patch}/data/en_US/championFull.json`),
+      fetch(`${DDRAGON_BASE}/cdn/${patch}/data/en_US/summoner.json`),
+    ]);
     if (!champRes.ok) throw new Error("Failed to fetch Data Dragon champion catalog.");
     const champJson = await champRes.json();
+
+    if (spellsRes.ok) {
+      const spellsJson = await spellsRes.json();
+      state.summonerSpellsById.clear();
+      for (const sp of Object.values(spellsJson.data || {})) {
+        state.summonerSpellsById.set(Number(sp.key), sp.id);
+      }
+    }
 
     let totalSkins = 0;
     state.championsById.clear();
@@ -458,12 +946,8 @@
       state.championsById.set(numericKey, obj);
       state.championBySlug.set(normalizeSlug(champ.name), obj);
       state.championBySlug.set(normalizeSlug(champ.id), obj);
-      if (champ.id === "Nunu") {
-        state.championBySlug.set("nunu", obj);
-      }
-      if (champ.id === "MonkeyKing") {
-        state.championBySlug.set("wukong", obj);
-      }
+      if (champ.id === "Nunu") state.championBySlug.set("nunu", obj);
+      if (champ.id === "MonkeyKing") state.championBySlug.set("wukong", obj);
     }
 
     state.totalCatalogSkins = totalSkins;
@@ -485,23 +969,18 @@
         });
       }
       renderSkins();
-    } catch {
-      // Optional enrichment
-    }
+    } catch {}
   }
 
   function getLoadingImgUrl(champId, skinNum) {
     return `${DDRAGON_BASE}/cdn/img/champion/loading/${champId}_${skinNum}.jpg`;
   }
-
   function getSplashImgUrl(champId, skinNum) {
     return `${DDRAGON_BASE}/cdn/img/champion/splash/${champId}_${skinNum}.jpg`;
   }
-
   function getChampIconUrl(champId) {
     return `${DDRAGON_BASE}/cdn/${state.patch}/img/champion/${champId}.png`;
   }
-
   function getItemImgUrl(itemId) {
     return `${DDRAGON_BASE}/cdn/${state.patch}/img/item/${itemId}.png`;
   }
@@ -513,11 +992,6 @@
         imgEl.src = `${DDRAGON_BASE}/cdn/img/champion/${kind}/FiddleSticks_${skinNum}.jpg`;
       }
     };
-  }
-
-  function formatTierLabel(tier) {
-    if (!tier) return "";
-    return tier.charAt(0).toUpperCase() + tier.slice(1).toLowerCase();
   }
 
   function renderRankCard(rankObj, iconEl, fallbackEl, tierEl, subEl, barEl, barFillEl) {
@@ -604,16 +1078,19 @@
       els.accountAge.classList.add("hidden");
     }
 
-    if (data.syncedAt) {
+    if (state.isLiveHydrated && data.liveFetchedAt) {
+      els.syncMeta.textContent = `Live Riot data (${formatRelativeTime(data.liveFetchedAt)})`;
+    } else if (data.syncedAt) {
       const d = new Date(data.syncedAt);
-      els.syncMeta.textContent = `Synced ${formatRelativeTime(data.syncedAt)} (${d.toLocaleDateString()})`;
+      els.syncMeta.textContent = `Skins synced ${formatRelativeTime(data.syncedAt)} (${d.toLocaleDateString()})`;
     } else if (state.fromShareLink) {
       els.syncMeta.textContent = "Loaded from shareable link";
     } else {
       els.syncMeta.textContent = "Run sync-and-publish.bat with League Client open to update";
     }
 
-    // Ranked cards
+    updateLiveIndicators();
+
     renderRankCard(
       data.ranked?.solo,
       els.rankSoloIcon,
@@ -633,7 +1110,6 @@
       els.rankFlexBarFill
     );
 
-    // Collection overview
     els.statSkins.textContent = matchedSkins.toLocaleString();
     const pct =
       state.totalCatalogSkins > 0
@@ -642,7 +1118,6 @@
     els.statCollectionSub.textContent = `${champsWithSkins} / ${state.championsById.size} champions · ${pct}% of catalog`;
     els.tabSkinsCount.textContent = matchedSkins.toLocaleString();
 
-    // Recent Form overview
     const matches = Array.isArray(data.matches) ? data.matches : [];
     els.tabMatchesCount.textContent = String(matches.length);
     els.formPills.innerHTML = "";
@@ -796,7 +1271,6 @@
     if (!state.userData || state.championsById.size === 0) return;
     const ownedSet = new Set((state.userData.skinIds || []).map(Number));
 
-    // Dedicated /lolskin/<champion> view
     if (state.activeChamp) {
       renderChampionSpotlight(state.activeChamp, ownedSet);
       return;
@@ -956,7 +1430,8 @@
 
     const wins = filtered.filter((m) => m.win).length;
     const wr = Math.round((wins / filtered.length) * 100);
-    els.matchesSummaryLine.textContent = `${wins}W ${filtered.length - wins}L (${wr}% WR) across ${filtered.length} game${filtered.length === 1 ? "" : "s"} — click any champion to open their skins.`;
+    const liveNote = state.isLiveHydrated ? " · Live Riot API" : "";
+    els.matchesSummaryLine.textContent = `${wins}W ${filtered.length - wins}L (${wr}% WR) across ${filtered.length} game${filtered.length === 1 ? "" : "s"}${liveNote} — click any champion to open their skins.`;
 
     const frag = document.createDocumentFragment();
     for (const m of filtered) {
@@ -964,7 +1439,6 @@
       const row = document.createElement("article");
       row.className = `match-row ${m.win ? "win" : "loss"}`;
 
-      // Col 1: Queue / Result / Time
       const colMeta = document.createElement("div");
       const queue = document.createElement("div");
       queue.className = "match-queue";
@@ -977,7 +1451,6 @@
       time.textContent = `${formatDuration(m.duration)} · ${formatRelativeTime(m.playedAt)}`;
       colMeta.append(queue, result, time);
 
-      // Col 2: Champion (clickable -> /lolskin/<champion>)
       const colChamp = document.createElement("a");
       colChamp.className = "match-champ";
       if (champ) {
@@ -1004,7 +1477,6 @@
       cInfo.append(cName, cHint);
       colChamp.append(cImg, cInfo);
 
-      // Col 3: KDA & CS
       const colStats = document.createElement("div");
       const kda = document.createElement("div");
       kda.className = "match-kda";
@@ -1018,7 +1490,6 @@
       kdaSub.textContent = `${ratio} KDA · ${m.cs || 0} CS (${csMin}/m)`;
       colStats.append(kda, kdaSub);
 
-      // Col 4: Items
       const colItems = document.createElement("div");
       colItems.className = "match-items";
       const items = Array.isArray(m.items) ? m.items.slice(0, 6) : [];
@@ -1048,6 +1519,7 @@
     renderHeaderAndOverview();
     renderSkins();
     renderMatches();
+    if (state.activeTab === "live") renderLivePanel();
     updateDocumentTitle();
   }
 
@@ -1102,33 +1574,50 @@
   }
 
   function applyRouteFromUrl(historyMode = "replace") {
-    const slug = getChampSlugFromLocation();
-    if (!slug) {
-      state.activeChamp = null;
+    const route = getRouteFromLocation();
+    if (route.tab === "live" || route.tab === "matches") {
+      setActiveTab(route.tab, historyMode);
       return;
     }
-    const champ = state.championBySlug.get(normalizeSlug(slug));
-    if (champ) {
-      setActiveChampion(champ, historyMode);
-    } else {
-      state.activeChamp = null;
-      showToast(`Champion "${slug}" not found — showing all skins.`);
-      if (window.location.protocol !== "file:") {
-        history.replaceState(null, "", buildHomeUrl());
+    if (route.champSlug) {
+      const champ = state.championBySlug.get(normalizeSlug(route.champSlug));
+      if (champ) {
+        setActiveChampion(champ, historyMode);
+      } else {
+        state.activeChamp = null;
+        setActiveTab("skins", "none");
+        showToast(`Champion "${route.champSlug}" not found — showing all skins.`);
+        if (window.location.protocol !== "file:") {
+          history.replaceState(null, "", buildViewUrl("skins"));
+        }
       }
+      return;
     }
+    state.activeChamp = null;
+    setActiveTab("skins", "none");
   }
 
   // --- Events ---
-  els.tabSkins.addEventListener("click", () => setActiveTab("skins"));
-  els.tabMatches.addEventListener("click", () => setActiveTab("matches"));
+  els.tabSkins.addEventListener("click", () => {
+    state.activeChamp = null;
+    setActiveTab("skins", "push");
+    renderSkins();
+  });
+  els.tabMatches.addEventListener("click", () => setActiveTab("matches", "push"));
+  els.tabLive.addEventListener("click", () => setActiveTab("live", "push"));
 
-  els.recentFormCard.addEventListener("click", () => setActiveTab("matches"));
+  els.recentFormCard.addEventListener("click", () => setActiveTab("matches", "push"));
   els.recentFormCard.addEventListener("keydown", (e) => {
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
-      setActiveTab("matches");
+      setActiveTab("matches", "push");
     }
+  });
+
+  els.refreshLiveBtn.addEventListener("click", async () => {
+    els.refreshLiveBtn.disabled = true;
+    await Promise.all([fetchLiveProfile(true), fetchLiveGameStatus(true)]);
+    els.refreshLiveBtn.disabled = false;
   });
 
   els.spotlightBack.addEventListener("click", () => setActiveChampion(null, "push"));
@@ -1194,7 +1683,7 @@
       return;
     }
     const encoded = encodeShareHash(state.userData);
-    const url = `${buildHomeUrl()}#s=${encoded}`;
+    const url = `${buildViewUrl("skins")}#s=${encoded}`;
     try {
       await navigator.clipboard.writeText(url);
       showToast("Share link copied to clipboard!");
@@ -1217,7 +1706,7 @@
       state.fromShareLink = false;
       state.activeChamp = null;
       if (window.location.protocol !== "file:") {
-        history.replaceState(null, "", buildHomeUrl());
+        history.replaceState(null, "", buildViewUrl("skins"));
       }
       renderAll();
       showToast(`Loaded ${parsed.skinIds.length} skins for ${parsed.summoner || "Summoner"}!`);
@@ -1229,7 +1718,7 @@
   });
 
   els.resetSharedBtn.addEventListener("click", async () => {
-    history.replaceState(null, "", buildHomeUrl());
+    history.replaceState(null, "", buildViewUrl("skins"));
     state.userData = await loadLocalSkinData();
     state.activeChamp = null;
     renderAll();
@@ -1258,22 +1747,29 @@
       state.userData = await loadLocalSkinData();
       state.activeChamp = null;
       renderAll();
-    } else if (window.location.hash.startsWith("#champ=")) {
+    } else {
       applyRouteFromUrl("none");
       renderSkins();
-      updateDocumentTitle();
     }
   });
 
   // --- Init ---
   async function init() {
+    state.liveApiUrl = resolveLiveApiUrl();
+
     try {
       const [userData] = await Promise.all([loadLocalSkinData(), fetchDDragonCatalog()]);
       state.userData = userData;
       els.loadingState.classList.add("hidden");
       applyRouteFromUrl("replace");
       renderAll();
+
+      // Background enrichments: skin rarities + real-time Worker data (ELO, matches, active game)
       fetchCDragonRarities();
+      if (state.liveApiUrl) {
+        fetchLiveProfile(false);
+        fetchLiveGameStatus(true);
+      }
     } catch (err) {
       els.loadingState.classList.add("hidden");
       els.errorState.textContent = `Failed to load League catalog: ${err.message}`;

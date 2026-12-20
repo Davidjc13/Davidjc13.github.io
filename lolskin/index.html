@@ -23,6 +23,7 @@
           <div class="name-row">
             <h1 id="summoner-name">Loading...</h1>
             <span id="region-badge" class="region-badge hidden"></span>
+            <span id="live-status-pill" class="live-status-pill hidden"></span>
           </div>
           <div class="submeta-row">
             <span id="account-age" class="account-age hidden"></span>
@@ -32,6 +33,9 @@
       </div>
 
       <div class="hero-actions">
+        <button id="refresh-live-btn" class="btn btn-ghost hidden" title="Fetch fresh live ELO, matches & active game">
+          &#8635; Refresh Live
+        </button>
         <button id="share-btn" class="btn btn-gold" title="Copy a shareable URL containing this skin list">
           Copy Share Link
         </button>
@@ -94,6 +98,10 @@
       <button id="tab-matches" class="nav-tab" role="tab" aria-selected="false" type="button">
         Match History <span class="tab-count" id="tab-matches-count">0</span>
       </button>
+      <button id="tab-live" class="nav-tab" role="tab" aria-selected="false" type="button">
+        <span id="tab-live-dot" class="pulse-dot hidden"></span>
+        Live Game
+      </button>
     </div>
   </header>
 
@@ -109,6 +117,10 @@
       <strong>Shared Collection:</strong> Viewing a collection loaded from a share link.
     </div>
     <button id="reset-shared-btn" class="btn btn-sm btn-ghost">Load Local Data</button>
+  </div>
+
+  <div id="live-error-banner" class="container banner banner-warn hidden">
+    <div id="live-error-text"></div>
   </div>
 
   <main class="container">
@@ -206,10 +218,15 @@
       </div>
 
       <div id="matches-empty" class="state-box hidden">
-        <p>No recent matches synced yet. Run <code>sync-and-publish.bat</code> with League open to pull your match history.</p>
+        <p>No recent matches yet. Connect your Cloudflare Worker or run <code>sync-and-publish.bat</code> to load match history.</p>
       </div>
 
       <div id="matches-list" class="matches-list"></div>
+    </section>
+
+    <!-- LIVE GAME PANEL (/lolskin/live) -->
+    <section id="panel-live" class="hidden">
+      <div id="live-container"></div>
     </section>
   </main>
 
@@ -240,6 +257,8 @@
 
   <div id="toast" class="toast hidden"></div>
 
+  <!-- Optional real-time Cloudflare Worker URL -->
+  <script src="config.js"></script>
   <!-- Local fallback data so index.html works when opened directly via file:// -->
   <script src="data/my-skins.js"></script>
   <script src="app.js"></script>

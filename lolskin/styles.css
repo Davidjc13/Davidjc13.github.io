@@ -147,6 +147,47 @@ body {
   border: 1px solid rgba(10, 200, 185, 0.35);
 }
 
+.live-status-pill {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.live-status-pill.is-live {
+  background: rgba(34, 197, 94, 0.15);
+  color: #4ade80;
+  border: 1px solid rgba(74, 222, 128, 0.45);
+}
+
+.live-status-pill.is-ingame {
+  background: rgba(10, 200, 185, 0.2);
+  color: var(--teal);
+  border: 1px solid var(--teal);
+  box-shadow: 0 0 12px rgba(10, 200, 185, 0.3);
+}
+
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7);
+  animation: pulseDot 1.6s infinite;
+  display: inline-block;
+}
+
+@keyframes pulseDot {
+  0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7); }
+  70% { box-shadow: 0 0 0 8px rgba(74, 222, 128, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }
+}
+
 .submeta-row {
   display: flex;
   align-items: center;
@@ -439,6 +480,12 @@ body {
 .banner-info {
   background: rgba(10, 200, 185, 0.1);
   border-color: rgba(10, 200, 185, 0.35);
+}
+
+.banner-warn {
+  background: rgba(242, 84, 91, 0.12);
+  border-color: rgba(242, 84, 91, 0.4);
+  color: #ffc5c8;
 }
 
 /* Champion Spotlight (/lolskin/<champion>) */
@@ -1023,6 +1070,272 @@ select:focus {
   height: 100%;
   object-fit: cover;
   display: block;
+}
+
+/* Live Game View (/lolskin/live) */
+.live-header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin: 22px 0 18px;
+  padding: 16px 20px;
+  border-radius: 12px;
+  background: linear-gradient(90deg, rgba(10, 200, 185, 0.14), rgba(15, 25, 36, 0.92));
+  border: 1px solid rgba(10, 200, 185, 0.38);
+}
+
+.live-header-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.live-badge-lg {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(74, 222, 128, 0.16);
+  border: 1px solid rgba(74, 222, 128, 0.5);
+  color: #4ade80;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.live-queue-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--gold-bright);
+}
+
+.live-clock {
+  font-variant-numeric: tabular-nums;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--teal);
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgba(9, 16, 24, 0.7);
+  border: 1px solid var(--border);
+}
+
+.live-teams-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.team-panel {
+  background: rgba(15, 25, 36, 0.85);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.team-panel.blue {
+  border-top: 3px solid var(--win);
+}
+
+.team-panel.red {
+  border-top: 3px solid var(--loss);
+}
+
+.team-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-weight: 700;
+}
+
+.team-panel.blue .team-panel-head { color: var(--win); }
+.team-panel.red .team-panel-head { color: var(--loss); }
+
+.team-bans {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.ban-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  filter: grayscale(70%);
+  opacity: 0.85;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.live-player-row {
+  display: grid;
+  grid-template-columns: auto auto minmax(120px, 1fr) auto;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.live-player-row:last-child {
+  border-bottom: 0;
+}
+
+.live-player-row.is-self {
+  background: rgba(200, 170, 110, 0.14);
+  box-shadow: inset 3px 0 0 var(--gold);
+}
+
+.live-champ-link {
+  display: block;
+  width: 44px;
+  height: 44px;
+  border-radius: 9px;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  flex-shrink: 0;
+}
+
+.live-champ-link img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.live-spells {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.live-spells img {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  display: block;
+}
+
+.live-player-name {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--gold-bright);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.you-tag {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--gold);
+  color: #0d141c;
+  vertical-align: middle;
+}
+
+.live-player-champ {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.live-player-rank {
+  text-align: right;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--gold-bright);
+  white-space: nowrap;
+}
+
+.live-player-wr {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.live-empty-card {
+  margin-top: 22px;
+  padding: 36px 26px;
+  border-radius: 14px;
+  background: rgba(15, 25, 36, 0.78);
+  border: 1px solid var(--border);
+  text-align: center;
+}
+
+.live-empty-card h2 {
+  margin: 0 0 8px;
+  color: var(--gold-bright);
+  font-size: 1.4rem;
+}
+
+.live-empty-card p {
+  margin: 0 auto 18px;
+  max-width: 620px;
+  color: var(--text-muted);
+}
+
+.setup-box {
+  margin: 22px auto 0;
+  max-width: 620px;
+  text-align: left;
+  padding: 18px 20px;
+  border-radius: 11px;
+  background: rgba(9, 16, 24, 0.75);
+  border: 1px solid var(--border);
+}
+
+.setup-box ol {
+  margin: 8px 0 14px 18px;
+  padding: 0;
+  color: var(--text);
+  font-size: 0.88rem;
+}
+
+.setup-box li {
+  margin-bottom: 6px;
+}
+
+.setup-input-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.setup-input-row input {
+  flex: 1 1 260px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--text);
+  font-size: 0.88rem;
+}
+
+.live-actions-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+@media (max-width: 900px) {
+  .live-teams-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* States */

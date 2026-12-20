@@ -11,7 +11,13 @@
       if (match && match[1]) {
         var slug = match[1];
         try { slug = decodeURIComponent(slug); } catch (e) {}
-        var target = "/lolskin/?champ=" + encodeURIComponent(slug) + (window.location.hash || "");
+        var lower = slug.toLowerCase();
+        var target;
+        if (lower === "live" || lower === "matches") {
+          target = "/lolskin/?view=" + encodeURIComponent(lower) + (window.location.hash || "");
+        } else {
+          target = "/lolskin/?champ=" + encodeURIComponent(slug) + (window.location.hash || "");
+        }
         window.location.replace(target);
       }
     })();
@@ -59,6 +65,7 @@
     <div class="links">
       <a href="/">Go Home</a>
       <a href="/lolskin/">LoL Skin Collection</a>
+      <a href="/lolskin/live">Live Game</a>
     </div>
   </div>
 </body>
