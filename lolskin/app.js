@@ -130,6 +130,7 @@
     spotifyBarElapsed: document.getElementById("spotify-bar-elapsed"),
     spotifyBarProgressFill: document.getElementById("spotify-bar-progress-fill"),
     spotifyBarDuration: document.getElementById("spotify-bar-duration"),
+    spotifyBarProfile: document.getElementById("spotify-bar-profile"),
     spotifyBarOpenTab: document.getElementById("spotify-bar-open-tab"),
 
     demoBanner: document.getElementById("demo-banner"),
@@ -1051,6 +1052,12 @@
       isDemoSpotify: true,
       fetchedAt: new Date(now).toISOString(),
       range: state.spotifyRange,
+      profile: {
+        id: "demo",
+        displayName: "David",
+        url: "https://open.spotify.com/",
+        image: "",
+      },
       isPlaying: true,
       isLiveNow: true,
       progressMs: 92000,
@@ -1169,6 +1176,7 @@
       if (state.spotifyDetails && data.configured) {
         state.spotifyDetails = {
           ...state.spotifyDetails,
+          profile: data.profile || state.spotifyDetails.profile || null,
           isPlaying: data.isPlaying,
           isLiveNow: data.isLiveNow,
           progressMs: data.progressMs,
@@ -1212,6 +1220,7 @@
         configured: data.configured,
         clientReady: data.clientReady,
         fetchedAt: data.fetchedAt,
+        profile: data.profile || state.spotifyNow?.profile || null,
         isPlaying: data.isPlaying,
         isLiveNow: data.isLiveNow,
         progressMs: data.progressMs,
@@ -1230,9 +1239,32 @@
     }
   }
 
+  function getSpotifyProfileInfo() {
+    const p = state.spotifyDetails?.profile || state.spotifyNow?.profile || null;
+    const url = safeExternalUrl(p?.url || window.LOL_CONFIG?.spotifyProfileUrl || "");
+    if (!url) return null;
+    return {
+      url,
+      displayName: p?.displayName || "",
+      image: p?.image || "",
+    };
+  }
+
   function renderSpotifyBar() {
     const sp = state.spotifyNow;
     const playing = Boolean(sp && sp.configured && sp.isPlaying && sp.track);
+
+    const profile = getSpotifyProfileInfo();
+    if (profile && els.spotifyBarProfile) {
+      els.spotifyBarProfile.href = profile.url;
+      els.spotifyBarProfile.textContent = "Spotify Profile ↗";
+      els.spotifyBarProfile.title = profile.displayName
+        ? `Open ${profile.displayName}'s Spotify Profile`
+        : "Open Spotify Profile";
+      els.spotifyBarProfile.classList.remove("hidden");
+    } else if (els.spotifyBarProfile) {
+      els.spotifyBarProfile.classList.add("hidden");
+    }
 
     els.tabSpotifyDot.classList.toggle("hidden", !playing);
     els.spotifyMainBar.classList.toggle("is-playing", playing);
@@ -1590,8 +1622,21 @@
       openBtn.href = safeTrackUrl;
       openBtn.target = "_blank";
       openBtn.rel = "noopener";
-      openBtn.textContent = "Open in Spotify ↗";
+      openBtn.textContent = "Open Track in Spotify ↗";
       actions.appendChild(openBtn);
+    }
+
+    const profileInfo = getSpotifyProfileInfo();
+    if (profileInfo) {
+      const profBtn = document.createElement("a");
+      profBtn.className = "btn btn-sm btn-spotify";
+      profBtn.href = profileInfo.url;
+      profBtn.target = "_blank";
+      profBtn.rel = "noopener";
+      profBtn.textContent = profileInfo.displayName
+        ? `${profileInfo.displayName}'s Spotify Profile ↗`
+        : "Spotify Profile ↗";
+      actions.appendChild(profBtn);
     }
 
     if (state.spotifyDemoMode) {

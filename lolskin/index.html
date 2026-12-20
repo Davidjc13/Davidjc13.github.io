@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>LoL Skin Collection</title>
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body>
   <div class="bg-glow"></div>
@@ -120,9 +120,14 @@
             </div>
             <span id="spotify-bar-duration" class="spotify-time">0:00</span>
           </div>
-          <button id="spotify-bar-open-tab" class="btn btn-sm btn-spotify" type="button">
-            Spotify Stats &#8599;
-          </button>
+          <div class="spotify-bar-actions">
+            <a id="spotify-bar-profile" class="btn btn-sm btn-ghost hidden" href="#" target="_blank" rel="noopener">
+              Spotify Profile &#8599;
+            </a>
+            <button id="spotify-bar-open-tab" class="btn btn-sm btn-spotify" type="button">
+              Spotify Stats &#8599;
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -307,6 +312,6 @@
   <script src="config.js"></script>
   <!-- Local fallback data so index.html works when opened directly via file:// -->
   <script src="data/my-skins.js"></script>
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>
