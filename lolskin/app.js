@@ -428,15 +428,20 @@
       const live = await res.json();
       if (!live || live.error) throw new Error(live?.error || "Invalid live profile response");
 
+      const mergedRanked = {
+        solo: live.ranked?.solo || state.userData.ranked?.solo || null,
+        flex: live.ranked?.flex || state.userData.ranked?.flex || null,
+      };
+
       state.userData = {
         ...state.userData,
         summoner: live.summoner || state.userData.summoner,
         region: live.region || state.userData.region,
         summonerLevel: live.summonerLevel || state.userData.summonerLevel,
         profileIconId: live.profileIconId || state.userData.profileIconId,
-        ranked: live.ranked || state.userData.ranked,
+        ranked: mergedRanked,
         mastery: live.mastery && Object.keys(live.mastery).length ? live.mastery : state.userData.mastery,
-        matches: Array.isArray(live.matches) ? live.matches : state.userData.matches,
+        matches: Array.isArray(live.matches) && live.matches.length ? live.matches : state.userData.matches,
         liveFetchedAt: live.fetchedAt || new Date().toISOString(),
       };
       state.isLiveHydrated = true;
