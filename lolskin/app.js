@@ -51,7 +51,7 @@
     livePollTimer: null,
     spotifyNow: null,
     spotifyDetails: null,
-    spotifyRange: "short_term",
+    spotifyRange: "this_week", // "this_week" | "short_term" (4 weeks)
     spotifyLoading: false,
     spotifyError: "",
     spotifyFetchedAtMs: 0,
@@ -1464,7 +1464,7 @@
     hero.appendChild(inner);
     container.appendChild(hero);
 
-    // 2. Top Artists Section + Range Switcher
+    // 2. Top Artists Section + Range Switcher (This Week & Last 4 Weeks only)
     const toolbar = document.createElement("div");
     toolbar.className = "spotify-toolbar";
 
@@ -1475,11 +1475,13 @@
     const secSub = document.createElement("p");
     secSub.className = "spotify-section-sub";
     const rangeLabels = {
+      this_week: "This Week",
       short_term: "Last 4 Weeks",
-      medium_term: "Last 6 Months",
-      long_term: "All Time",
     };
-    secSub.textContent = `Most listened artists & tracks (${rangeLabels[state.spotifyRange] || "Last 4 Weeks"})`;
+    secSub.textContent =
+      state.spotifyRange === "this_week"
+        ? "Most played artists & tracks from the last 7 days"
+        : "Most listened artists & tracks over the last 4 weeks";
     headText.append(secTitle, secSub);
 
     const rangeSeg = document.createElement("div");
@@ -1507,7 +1509,56 @@
     toolbar.append(headText, rangeSeg);
     container.appendChild(toolbar);
 
-    const topArtists = Array.isArray(data.topArtists) ? data.topArtists : [];
+    // If "This Week" is selected and Worker hasn't been updated to aggregate this_week yet,
+    // gracefully derive this week's top artists & tracks from recentTracks (last 7 days).
+    const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+    const recentTracks = (Array.isArray(data.recentTracks) ? data.recentTracks : []).filter((t) => {
+      if (!t.playedAt) return true;
+      const ts = Date.parse(t.playedAt);
+      return Number.isNaN(ts) || ts >= sevenDaysAgo;
+    });
+
+    let topArtists = Array.isArray(data.topArtists) ? data.topArtists : [];
+    let topTracks = Array.isArray(data.topTracks) ? data.topTracks : [];
+
+    if (state.spotifyRange === "this_week" && data.range !== "this_week" && !state.spotifyDemoMode) {
+      const knownArtists = new Map();
+      for (const a of topArtists) {
+        if (a.name) knownArtists.set(a.name.toLowerCase(), a);
+      }
+      const tMap = new Map();
+      const aMap = new Map();
+      for (const t of recentTracks) {
+        const tid = t.id || `${t.name}:${(t.artists || []).join(",")}`;
+        if (tMap.has(tid)) {
+          tMap.get(tid).playCount += 1;
+        } else {
+          tMap.set(tid, { ...t, playCount: 1 });
+        }
+        for (const aName of Array.isArray(t.artists) ? t.artists : []) {
+          const key = aName.toLowerCase();
+          if (aMap.has(key)) {
+            aMap.get(key).playCount += 1;
+          } else {
+            const known = knownArtists.get(key);
+            aMap.set(key, {
+              name: aName,
+              image: known?.image || t.albumArtSmall || t.albumArt || "",
+              genres: known?.genres || [],
+              url: known?.url || t.url || "",
+              playCount: 1,
+            });
+          }
+        }
+      }
+      topTracks = Array.from(tMap.values())
+        .sort((a, b) => b.playCount - a.playCount)
+        .slice(0, 10);
+      topArtists = Array.from(aMap.values())
+        .sort((a, b) => b.playCount - a.playCount)
+        .slice(0, 10);
+    }
+
     if (topArtists.length > 0) {
       const artistsGrid = document.createElement("div");
       artistsGrid.className = "spotify-artists-grid";
@@ -1538,9 +1589,13 @@
 
         const genresEl = document.createElement("div");
         genresEl.className = "spotify-artist-genres";
-        genresEl.textContent = Array.isArray(artist.genres) && artist.genres.length
-          ? artist.genres.join(" · ")
-          : "Artist";
+        if (state.spotifyRange === "this_week" && artist.playCount) {
+          genresEl.textContent = `${artist.playCount} play${artist.playCount === 1 ? "" : "s"} this week`;
+        } else {
+          genresEl.textContent = Array.isArray(artist.genres) && artist.genres.length
+            ? artist.genres.join(" · ")
+            : "Artist";
+        }
 
         aCard.append(rank, img, nameEl, genresEl);
         artistsGrid.appendChild(aCard);
@@ -1570,12 +1625,15 @@
     ttHead.append(ttTitle, ttSub);
     topTracksCard.appendChild(ttHead);
 
-    const topTracks = Array.isArray(data.topTracks) ? data.topTracks : [];
     const ttList = document.createElement("div");
     ttList.className = "spotify-track-list";
     if (topTracks.length > 0) {
       topTracks.forEach((t, idx) => {
-        ttList.appendChild(buildSpotifyTrackRow(t, String(idx + 1), formatTrackMs(t.durationMs)));
+        const rightLbl =
+          state.spotifyRange === "this_week" && t.playCount
+            ? `${t.playCount} play${t.playCount === 1 ? "" : "s"}`
+            : formatTrackMs(t.durationMs);
+        ttList.appendChild(buildSpotifyTrackRow(t, String(idx + 1), rightLbl));
       });
     } else {
       const p = document.createElement("p");
@@ -1594,8 +1652,7 @@
     rcTitle.textContent = "Recently Played";
     const rcSub = document.createElement("span");
     rcSub.className = "spotify-section-sub";
-    const recentTracks = Array.isArray(data.recentTracks) ? data.recentTracks : [];
-    rcSub.textContent = recentTracks.length ? `Last ${recentTracks.length} plays` : "";
+    rcSub.textContent = recentTracks.length ? `This week · ${recentTracks.length} plays` : "";
     rcHead.append(rcTitle, rcSub);
     recentCard.appendChild(rcHead);
 
