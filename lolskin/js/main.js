@@ -1,4 +1,4 @@
-import { LANYARD_WS_URL, resolveDiscordConfig, resolveLiveApiUrl, state } from "./state.js";
+import { LANYARD_WS_URL, resolveDiscordConfig, resolveLiveApiUrl, state } from "./state.js?v=8";
 import {
   fetchCDragonInventoryCatalogs,
   fetchCDragonRarities,
@@ -8,40 +8,41 @@ import {
   fetchWorkerProfile,
   fetchWorkerSpotifyDetails,
   fetchWorkerSpotifyNow,
+  hydrateDDragonFromCache,
   loadLocalInventoryData,
   loadLocalSkinData,
-} from "./api.js";
+} from "./api.js?v=8";
 import {
   buildChampionUrl,
   buildViewUrl,
   getRouteFromLocation,
   pushOrReplaceUrl,
   updateDocumentTitle,
-} from "./router.js";
+} from "./router.js?v=8";
 import {
   encodeShareHash,
   normalizeSlug,
   showToast,
-} from "./utils.js";
+} from "./utils.js?v=8";
 import {
   getDiscordHandle,
   renderCompactDiscord,
   renderCompactSpotify,
   renderHeaderAndKpi,
   renderLiveIndicators,
-} from "./views/header.js";
+} from "./views/header.js?v=8";
 import {
   closeModal,
   renderSkins,
   stepModal,
-} from "./views/skins.js";
-import { renderInventory } from "./views/inventory.js";
-import { renderMatches } from "./views/matches.js";
-import { renderLivePanel } from "./views/live.js";
+} from "./views/skins.js?v=8";
+import { renderInventory } from "./views/inventory.js?v=8";
+import { renderMatches } from "./views/matches.js?v=8";
+import { renderLivePanel } from "./views/live.js?v=8";
 import {
   createDemoSpotifyData,
   renderSpotifyPanel,
-} from "./views/spotify.js";
+} from "./views/spotify.js?v=8";
 
 // --- Navigation & View Orchestration ---
 function renderLive() {
@@ -351,6 +352,28 @@ function startSpotifyPolling() {
 }
 
 // --- Discord Live Presence (Lanyard REST + WebSocket) ---
+const DISCORD_CACHE_KEY = "lolskin_discord_presence_v1";
+
+function loadCachedDiscordPresence(userId) {
+  if (!userId) return null;
+  try {
+    const raw = localStorage.getItem(DISCORD_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && parsed.userId === userId && parsed.data && parsed.data.discord_user) {
+      return parsed.data;
+    }
+  } catch {}
+  return null;
+}
+
+function saveCachedDiscordPresence(userId, data) {
+  if (!userId || !data || !data.discord_user) return;
+  try {
+    localStorage.setItem(DISCORD_CACHE_KEY, JSON.stringify({ userId, savedAt: Date.now(), data }));
+  } catch {}
+}
+
 async function refreshDiscordPresence() {
   if (!state.discordUserId) {
     renderCompactDiscord();
@@ -362,6 +385,7 @@ async function refreshDiscordPresence() {
       state.discordPresence = res.data;
       state.discordNotMonitored = false;
       state.discordError = "";
+      saveCachedDiscordPresence(state.discordUserId, res.data);
     } else if (res.notMonitored) {
       state.discordPresence = null;
       state.discordNotMonitored = true;
@@ -425,6 +449,7 @@ function connectDiscordSocket() {
           state.discordPresence = msg.d;
           state.discordNotMonitored = false;
           state.discordError = "";
+          saveCachedDiscordPresence(state.discordUserId, msg.d);
           renderCompactDiscord();
         }
       }
@@ -686,22 +711,97 @@ async function init() {
   const discordCfg = resolveDiscordConfig();
   state.discordUserId = discordCfg.userId;
   state.discordUsername = discordCfg.username;
+  state.discordPresence = loadCachedDiscordPresence(state.discordUserId);
   bindEvents();
   renderCompactDiscord();
 
+  // Start independent live widgets immediately (don't wait for 3MB DDragon catalog)
   if (state.discordUserId) {
     refreshDiscordPresence();
     connectDiscordSocket();
+  }
+  if (state.liveApiUrl) {
+    refreshSpotifyNow(true, false);
+    startSpotifyPolling();
+    refreshLiveGame(true);
+  } else {
+    renderCompactSpotify(handleTrackEnded);
   }
 
   const loadingEl = document.getElementById("loading-state");
   const errorEl = document.getElementById("error-state");
 
+  // Warm-start immediately when cached DDragon catalog + inline skin snapshot are available
+  const hasCachedCatalog = hydrateDDragonFromCache();
+  const isShareHash = (window.location.hash || "").startsWith("#s=");
+  const hasInlineSkins =
+    !isShareHash && window.LOL_SKINS_DATA && Array.isArray(window.LOL_SKINS_DATA.skinIds);
+
+  if (hasCachedCatalog && hasInlineSkins) {
+    state.userData = window.LOL_SKINS_DATA;
+    if (window.LOL_INVENTORY_DATA && typeof window.LOL_INVENTORY_DATA === "object") {
+      state.inventoryData = window.LOL_INVENTORY_DATA;
+    }
+    loadingEl.classList.add("hidden");
+    applyRouteFromUrl("replace");
+    renderAll();
+
+    // Background refreshes (keep data fresh without blocking initial paint)
+    fetchCDragonRarities(() => {
+      renderSkins(setActiveChampion);
+      if (state.activeTab === "inventory") renderInventory(setActiveChampion);
+    });
+    if (state.liveApiUrl) {
+      refreshProfile(false);
+    }
+    fetchDDragonCatalog(true)
+      .then((updated) => {
+        if (updated) renderAll();
+      })
+      .catch(() => {});
+    loadLocalSkinData()
+      .then((fresh) => {
+        if (!fresh || state.fromShareLink) return;
+        const changed =
+          fresh.syncedAt !== state.userData?.syncedAt ||
+          (fresh.skinIds?.length || 0) !== (state.userData?.skinIds?.length || 0);
+        if (changed) {
+          if (state.isLiveHydrated && state.userData) {
+            state.userData = {
+              ...fresh,
+              summoner: state.userData.summoner || fresh.summoner,
+              region: state.userData.region || fresh.region,
+              summonerLevel: state.userData.summonerLevel || fresh.summonerLevel,
+              profileIconId: state.userData.profileIconId || fresh.profileIconId,
+              ranked: state.userData.ranked || fresh.ranked,
+              mastery: state.userData.mastery || fresh.mastery,
+              matches: state.userData.matches || fresh.matches,
+              liveFetchedAt: state.userData.liveFetchedAt,
+            };
+          } else {
+            state.userData = fresh;
+          }
+          renderAll();
+        }
+      })
+      .catch(() => {});
+    loadLocalInventoryData()
+      .then((freshInv) => {
+        if (freshInv && freshInv.syncedAt !== state.inventoryData?.syncedAt) {
+          state.inventoryData = freshInv;
+          renderHeaderAndKpi();
+          if (state.activeTab === "inventory") renderInventory(setActiveChampion);
+        }
+      })
+      .catch(() => {});
+    return;
+  }
+
   try {
     const [userData, inventoryData] = await Promise.all([
       loadLocalSkinData(),
       loadLocalInventoryData(),
-      fetchDDragonCatalog(),
+      hasCachedCatalog ? Promise.resolve(false) : fetchDDragonCatalog(false),
     ]);
     state.userData = userData;
     state.inventoryData = inventoryData;
@@ -716,11 +816,13 @@ async function init() {
     });
     if (state.liveApiUrl) {
       refreshProfile(false);
-      refreshLiveGame(true);
-      refreshSpotifyNow(true, false);
-      startSpotifyPolling();
-    } else {
-      renderCompactSpotify(handleTrackEnded);
+    }
+    if (hasCachedCatalog) {
+      fetchDDragonCatalog(true)
+        .then((updated) => {
+          if (updated) renderAll();
+        })
+        .catch(() => {});
     }
   } catch (err) {
     loadingEl.classList.add("hidden");

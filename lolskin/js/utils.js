@@ -1,4 +1,4 @@
-import { CDRAGON_GAME_DATA_BASE, DDRAGON_BASE, state } from "./state.js";
+import { CDRAGON_GAME_DATA_BASE, DDRAGON_BASE, state } from "./state.js?v=8";
 
 let toastTimer = null;
 

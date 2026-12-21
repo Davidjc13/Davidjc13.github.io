@@ -1,4 +1,4 @@
-import { getChampionMastery, state } from "../state.js";
+import { getChampionMastery, state } from "../state.js?v=8";
 import {
   formatMasteryPoints,
   formatRelativeTime,
@@ -6,7 +6,7 @@ import {
   getChampIconUrl,
   getLoadingImgUrl,
   getProfileIconUrl,
-} from "../utils.js";
+} from "../utils.js?v=8";
 
 const SUB_TABS = [
   { id: "loot", label: "Hextech Loot" },

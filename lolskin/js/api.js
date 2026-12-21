@@ -7,8 +7,8 @@ import {
   DDRAGON_BASE,
   LANYARD_API_BASE,
   state,
-} from "./state.js";
-import { getShareHashFromUrl, normalizeRarity, normalizeSlug } from "./utils.js";
+} from "./state.js?v=8";
+import { getShareHashFromUrl, normalizeRarity, normalizeSlug } from "./utils.js?v=8";
 
 export async function loadLocalSkinData() {
   const shared = getShareHashFromUrl();
@@ -58,12 +58,55 @@ export async function loadLocalInventoryData() {
   return null;
 }
 
-export async function fetchDDragonCatalog() {
+const DDRAGON_CACHE_KEY = "lolskin_ddragon_catalog_v1";
+
+function applyDDragonCatalog(patch, championsList, spellsEntries) {
+  state.patch = patch;
+  state.summonerSpellsById.clear();
+  for (const [key, id] of spellsEntries || []) {
+    state.summonerSpellsById.set(Number(key), id);
+  }
+
+  let totalSkins = 0;
+  state.championsById.clear();
+  state.championBySlug.clear();
+
+  for (const obj of championsList || []) {
+    totalSkins += Array.isArray(obj.skins) ? obj.skins.length : 0;
+    state.championsById.set(obj.key, obj);
+    state.championBySlug.set(normalizeSlug(obj.name), obj);
+    state.championBySlug.set(normalizeSlug(obj.id), obj);
+    if (obj.id === "Nunu") state.championBySlug.set("nunu", obj);
+    if (obj.id === "MonkeyKing") state.championBySlug.set("wukong", obj);
+  }
+
+  state.totalCatalogSkins = totalSkins;
+}
+
+export function hydrateDDragonFromCache() {
+  try {
+    const raw = localStorage.getItem(DDRAGON_CACHE_KEY);
+    if (!raw) return false;
+    const parsed = JSON.parse(raw);
+    if (!parsed?.patch || !Array.isArray(parsed.champions) || parsed.champions.length < 100) {
+      return false;
+    }
+    applyDDragonCatalog(parsed.patch, parsed.champions, parsed.spells || []);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function fetchDDragonCatalog(skipIfSamePatch = false) {
   const versionsRes = await fetch(`${DDRAGON_BASE}/api/versions.json`);
   if (!versionsRes.ok) throw new Error("Failed to fetch Data Dragon versions.");
   const versions = await versionsRes.json();
   const patch = versions[0];
-  state.patch = patch;
+
+  if (skipIfSamePatch && state.patch === patch && state.championsById.size > 0) {
+    return false;
+  }
 
   const [champRes, spellsRes] = await Promise.all([
     fetch(`${DDRAGON_BASE}/cdn/${patch}/data/en_US/championFull.json`),
@@ -72,27 +115,22 @@ export async function fetchDDragonCatalog() {
   if (!champRes.ok) throw new Error("Failed to fetch Data Dragon champion catalog.");
   const champJson = await champRes.json();
 
+  const spellsEntries = [];
   if (spellsRes.ok) {
     const spellsJson = await spellsRes.json();
-    state.summonerSpellsById.clear();
     for (const sp of Object.values(spellsJson.data || {})) {
-      state.summonerSpellsById.set(Number(sp.key), sp.id);
+      spellsEntries.push([Number(sp.key), sp.id]);
     }
   }
 
-  let totalSkins = 0;
-  state.championsById.clear();
-  state.championBySlug.clear();
-
+  const championsList = [];
   for (const champ of Object.values(champJson.data)) {
     const numericKey = Number(champ.key);
     // Exclude base skin (num 0) and chroma variants (which carry parentSkin in newer Data Dragon patches)
     const nonBaseSkins = (champ.skins || []).filter(
       (s) => Number(s.num) !== 0 && s.parentSkin == null
     );
-    totalSkins += nonBaseSkins.length;
-
-    const obj = {
+    championsList.push({
       key: numericKey,
       id: champ.id,
       name: champ.name,
@@ -103,16 +141,19 @@ export async function fetchDDragonCatalog() {
         num: Number(s.num),
         name: s.name,
       })),
-    };
-
-    state.championsById.set(numericKey, obj);
-    state.championBySlug.set(normalizeSlug(champ.name), obj);
-    state.championBySlug.set(normalizeSlug(champ.id), obj);
-    if (champ.id === "Nunu") state.championBySlug.set("nunu", obj);
-    if (champ.id === "MonkeyKing") state.championBySlug.set("wukong", obj);
+    });
   }
 
-  state.totalCatalogSkins = totalSkins;
+  applyDDragonCatalog(patch, championsList, spellsEntries);
+
+  try {
+    localStorage.setItem(
+      DDRAGON_CACHE_KEY,
+      JSON.stringify({ patch, champions: championsList, spells: spellsEntries })
+    );
+  } catch {}
+
+  return true;
 }
 
 export async function fetchCDragonRarities(onReady) {

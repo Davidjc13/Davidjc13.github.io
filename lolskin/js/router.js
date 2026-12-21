@@ -1,5 +1,5 @@
-import { APP_BASE, state } from "./state.js";
-import { canonicalChampSlug } from "./utils.js";
+import { APP_BASE, state } from "./state.js?v=8";
+import { canonicalChampSlug } from "./utils.js?v=8";
 
 const VALID_TABS = new Set(["inventory", "live", "matches", "spotify"]);
 

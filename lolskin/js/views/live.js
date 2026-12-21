@@ -1,6 +1,6 @@
-import { DDRAGON_BASE, LOCAL_API_STORAGE_KEY, QUEUE_LABELS, state } from "../state.js";
-import { LIVE_ROLE_META, orderTeamByPosition } from "../roles.js";
-import { buildChampionUrl } from "../router.js";
+import { DDRAGON_BASE, LOCAL_API_STORAGE_KEY, QUEUE_LABELS, state } from "../state.js?v=8";
+import { LIVE_ROLE_META, orderTeamByPosition } from "../roles.js?v=8";
+import { buildChampionUrl } from "../router.js?v=8";
 import {
   createIcon,
   formatClock,
@@ -9,7 +9,7 @@ import {
   getChampIconUrl,
   getProfileIconUrl,
   showToast,
-} from "../utils.js";
+} from "../utils.js?v=8";
 
 export function createDemoLiveGame() {
   const myName = state.userData?.summoner || "david#papá";
