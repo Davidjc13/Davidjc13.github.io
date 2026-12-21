@@ -4,7 +4,7 @@ window.LOL_SKINS_DATA = {
     "region":  "EUW",
     "profileIconId":  3787,
     "accountCreatedAt":  "2013-08-03T10:53:49Z",
-    "syncedAt":  "2026-12-20T21:00:48Z",
+    "syncedAt":  "2026-12-21T09:34:33Z",
     "ownedChampionsCount":  173,
     "ranked":  {
                    "solo":  {
@@ -1008,6 +1008,7 @@ window.LOL_SKINS_DATA = {
                     1012,
                     1031,
                     2016,
+                    2035,
                     2044,
                     3003,
                     3040,
@@ -1104,6 +1105,7 @@ window.LOL_SKINS_DATA = {
                     29012,
                     29055,
                     30001,
+                    30004,
                     31003,
                     31005,
                     31023,
@@ -1124,6 +1126,7 @@ window.LOL_SKINS_DATA = {
                     36006,
                     37003,
                     37009,
+                    37026,
                     37035,
                     37075,
                     38006,
