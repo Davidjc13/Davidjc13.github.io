@@ -289,21 +289,6 @@ export async function fetchWorkerSpotifyNow(bust = false) {
   return res.json();
 }
 
-export async function fetchDiscordPresence(userId) {
-  if (!userId) return { ok: false, notMonitored: false, data: null };
-  const res = await fetch(`${LANYARD_API_BASE}/${encodeURIComponent(userId)}`, {
-    cache: "no-store",
-  });
-  const body = await res.json().catch(() => null);
-  if (res.status === 404 || body?.error?.code === "user_not_monitored") {
-    return { ok: false, notMonitored: true, data: null };
-  }
-  if (!res.ok || !body?.success || !body.data) {
-    throw new Error(body?.error?.message || `Lanyard HTTP ${res.status}`);
-  }
-  return { ok: true, notMonitored: false, data: body.data };
-}
-
 export async function fetchWorkerSpotifyDetails(range = "this_week", bust = false) {
   const safeRange = range === "short_term" ? "short_term" : "this_week";
   const qs = `?range=${encodeURIComponent(safeRange)}${bust ? "&bust=1" : ""}`;

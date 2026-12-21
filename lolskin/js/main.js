@@ -11,7 +11,7 @@ import {
   hydrateDDragonFromCache,
   loadLocalInventoryData,
   loadLocalSkinData,
-} from "./api.js?v=8";
+} from "./api.js?v=9";
 import {
   buildChampionUrl,
   buildViewUrl,
