@@ -31,6 +31,14 @@
   --spotify-bright: #22c55e;
   --spotify-soft: rgba(29, 185, 84, 0.12);
 
+  --discord: #5865f2;
+  --discord-bright: #7984f5;
+  --discord-soft: rgba(88, 101, 242, 0.14);
+  --discord-online: #23a55a;
+  --discord-idle: #f0b232;
+  --discord-dnd: #f23f43;
+  --discord-offline: #80848e;
+
   --live: #10b981;
   --live-soft: rgba(16, 185, 129, 0.12);
 

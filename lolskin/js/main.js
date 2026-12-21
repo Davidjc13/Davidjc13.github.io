@@ -1,8 +1,9 @@
-import { resolveLiveApiUrl, state } from "./state.js";
+import { LANYARD_WS_URL, resolveDiscordConfig, resolveLiveApiUrl, state } from "./state.js";
 import {
   fetchCDragonInventoryCatalogs,
   fetchCDragonRarities,
   fetchDDragonCatalog,
+  fetchDiscordPresence,
   fetchWorkerLiveGame,
   fetchWorkerProfile,
   fetchWorkerSpotifyDetails,
@@ -23,6 +24,8 @@ import {
   showToast,
 } from "./utils.js";
 import {
+  getDiscordHandle,
+  renderCompactDiscord,
   renderCompactSpotify,
   renderHeaderAndKpi,
   renderLiveIndicators,
@@ -78,6 +81,7 @@ function renderSpotify() {
 
 function renderAll() {
   renderHeaderAndKpi();
+  renderCompactDiscord();
   renderCompactSpotify(handleTrackEnded);
   renderSkins(setActiveChampion);
   renderMatches(setActiveChampion);
@@ -346,6 +350,116 @@ function startSpotifyPolling() {
   }, 20000);
 }
 
+// --- Discord Live Presence (Lanyard REST + WebSocket) ---
+async function refreshDiscordPresence() {
+  if (!state.discordUserId) {
+    renderCompactDiscord();
+    return;
+  }
+  try {
+    const res = await fetchDiscordPresence(state.discordUserId);
+    if (res.ok && res.data) {
+      state.discordPresence = res.data;
+      state.discordNotMonitored = false;
+      state.discordError = "";
+    } else if (res.notMonitored) {
+      state.discordPresence = null;
+      state.discordNotMonitored = true;
+      state.discordError = "";
+    }
+  } catch (err) {
+    state.discordError = err.message || "Discord status unavailable";
+  } finally {
+    renderCompactDiscord();
+  }
+}
+
+function startDiscordPollingFallback() {
+  if (state.discordPollTimer || !state.discordUserId) return;
+  state.discordPollTimer = setInterval(() => {
+    if (document.hidden || state.discordNotMonitored) return;
+    refreshDiscordPresence();
+  }, 45000);
+}
+
+function stopDiscordPollingFallback() {
+  if (state.discordPollTimer) {
+    clearInterval(state.discordPollTimer);
+    state.discordPollTimer = null;
+  }
+}
+
+function connectDiscordSocket() {
+  if (!state.discordUserId || typeof WebSocket === "undefined") return;
+  if (state.discordWs && (state.discordWs.readyState === WebSocket.OPEN || state.discordWs.readyState === WebSocket.CONNECTING)) {
+    return;
+  }
+
+  try {
+    const ws = new WebSocket(LANYARD_WS_URL);
+    state.discordWs = ws;
+
+    ws.addEventListener("message", (event) => {
+      let msg;
+      try {
+        msg = JSON.parse(event.data);
+      } catch {
+        return;
+      }
+
+      if (msg.op === 1) {
+        const intervalMs = Number(msg.d?.heartbeat_interval) || 30000;
+        ws.send(JSON.stringify({ op: 2, d: { subscribe_to_id: state.discordUserId } }));
+        clearInterval(state.discordWsHeartbeat);
+        state.discordWsHeartbeat = setInterval(() => {
+          if (ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify({ op: 3 }));
+          }
+        }, intervalMs);
+        stopDiscordPollingFallback();
+        return;
+      }
+
+      if (msg.op === 0 && (msg.t === "INIT_STATE" || msg.t === "PRESENCE_UPDATE")) {
+        if (msg.d && msg.d.discord_user) {
+          state.discordPresence = msg.d;
+          state.discordNotMonitored = false;
+          state.discordError = "";
+          renderCompactDiscord();
+        }
+      }
+    });
+
+    ws.addEventListener("close", () => {
+      clearInterval(state.discordWsHeartbeat);
+      state.discordWsHeartbeat = null;
+      if (state.discordWs === ws) state.discordWs = null;
+      if (!state.discordNotMonitored) {
+        startDiscordPollingFallback();
+      }
+    });
+
+    ws.addEventListener("error", () => {
+      try {
+        ws.close();
+      } catch {}
+    });
+  } catch {
+    startDiscordPollingFallback();
+  }
+}
+
+async function copyDiscordUsername() {
+  const handle = getDiscordHandle();
+  if (!handle) return;
+  try {
+    await navigator.clipboard.writeText(handle);
+    showToast(`Copied Discord username: ${handle}`);
+  } catch {
+    showToast(`Discord: @${handle}`);
+  }
+}
+
 // --- Event Binding ---
 function bindEvents() {
   // Tabs
@@ -361,6 +475,14 @@ function bindEvents() {
 
   // Header shortcuts
   document.getElementById("live-status-pill").addEventListener("click", () => setActiveTab("live", "push"));
+  document.getElementById("dc-copy-btn")?.addEventListener("click", copyDiscordUsername);
+  document.getElementById("dc-name")?.addEventListener("click", (e) => {
+    const href = e.currentTarget.getAttribute("href");
+    if (!href || href === "#") {
+      e.preventDefault();
+      copyDiscordUsername();
+    }
+  });
   document.getElementById("sp-compact-stats").addEventListener("click", () => setActiveTab("spotify", "push"));
   document.getElementById("sp-compact-track").addEventListener("click", (e) => {
     const href = e.currentTarget.getAttribute("href");
@@ -384,13 +506,19 @@ function bindEvents() {
   const refreshBtn = document.getElementById("refresh-live-btn");
   refreshBtn.addEventListener("click", async () => {
     refreshBtn.disabled = true;
-    const jobs = [refreshProfile(true, true), refreshLiveGame(true, true)];
-    if (!state.spotifyDemoMode) {
-      jobs.push(
-        state.activeTab === "spotify"
-          ? refreshSpotifyDetails(state.spotifyRange, true)
-          : refreshSpotifyNow(true, true)
-      );
+    const jobs = [];
+    if (state.liveApiUrl) {
+      jobs.push(refreshProfile(true, true), refreshLiveGame(true, true));
+      if (!state.spotifyDemoMode) {
+        jobs.push(
+          state.activeTab === "spotify"
+            ? refreshSpotifyDetails(state.spotifyRange, true)
+            : refreshSpotifyNow(true, true)
+        );
+      }
+    }
+    if (state.discordUserId) {
+      jobs.push(refreshDiscordPresence());
     }
     await Promise.all(jobs);
     refreshBtn.disabled = false;
@@ -555,7 +683,16 @@ function bindEvents() {
 // --- Bootstrap ---
 async function init() {
   state.liveApiUrl = resolveLiveApiUrl();
+  const discordCfg = resolveDiscordConfig();
+  state.discordUserId = discordCfg.userId;
+  state.discordUsername = discordCfg.username;
   bindEvents();
+  renderCompactDiscord();
+
+  if (state.discordUserId) {
+    refreshDiscordPresence();
+    connectDiscordSocket();
+  }
 
   const loadingEl = document.getElementById("loading-state");
   const errorEl = document.getElementById("error-state");

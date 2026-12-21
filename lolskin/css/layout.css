@@ -148,16 +148,208 @@
   color: var(--text-tertiary);
 }
 
-/* Right: Compact Spotify Now Playing Banner Module */
+/* Right: Compact Discord & Spotify Banner Modules */
+.header-widgets {
+  display: flex;
+  align-items: stretch;
+  justify-content: flex-end;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.discord-compact {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 0 1 235px;
+  max-width: 260px;
+  padding: 6px 8px 6px 10px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.discord-compact:hover {
+  border-color: var(--border-default);
+}
+
+.discord-compact.is-online {
+  border-color: rgba(35, 165, 90, 0.28);
+}
+
+.discord-compact.is-idle {
+  border-color: rgba(240, 178, 50, 0.28);
+}
+
+.discord-compact.is-dnd {
+  border-color: rgba(242, 63, 67, 0.28);
+}
+
+.discord-avatar-wrap {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+}
+
+.discord-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+}
+
+.discord-decoration {
+  position: absolute;
+  inset: -4px;
+  width: 42px;
+  height: 42px;
+  pointer-events: none;
+  object-fit: contain;
+}
+
+.discord-logo-fallback {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--discord-soft);
+  border: 1px solid rgba(88, 101, 242, 0.28);
+  color: var(--discord-bright);
+  display: grid;
+  place-items: center;
+}
+
+.discord-status-dot {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--bg-surface);
+  background: var(--discord-offline);
+  z-index: 2;
+}
+
+.discord-status-dot.is-online {
+  background: var(--discord-online);
+}
+
+.discord-status-dot.is-idle {
+  background: var(--discord-idle);
+}
+
+.discord-status-dot.is-dnd {
+  background: var(--discord-dnd);
+}
+
+.discord-status-dot.is-dnd::after {
+  content: "";
+  position: absolute;
+  left: 1.5px;
+  right: 1.5px;
+  top: 50%;
+  height: 1.75px;
+  margin-top: -0.875px;
+  border-radius: 1px;
+  background: var(--bg-surface);
+}
+
+.discord-status-dot.is-offline::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  background: var(--bg-surface);
+}
+
+.discord-compact-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.discord-compact-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--text-tertiary);
+  line-height: 1.2;
+}
+
+.discord-compact-tag {
+  color: var(--discord-bright);
+  font-weight: 500;
+}
+
+.discord-status-label {
+  margin-left: auto;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--text-tertiary);
+  white-space: nowrap;
+}
+
+.discord-compact.is-online .discord-status-label {
+  color: var(--discord-online);
+}
+
+.discord-compact.is-idle .discord-status-label {
+  color: var(--discord-idle);
+}
+
+.discord-compact.is-dnd .discord-status-label {
+  color: var(--discord-dnd);
+}
+
+.discord-compact-name {
+  display: block;
+  margin-top: 1px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.discord-compact-name:hover {
+  color: #ffffff;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.discord-compact-activity {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.discord-compact-actions {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+/* Compact Spotify Now Playing Banner Module */
 .spotify-compact {
   position: relative;
   display: flex;
   align-items: center;
   gap: 10px;
   min-width: 0;
-  max-width: 420px;
+  max-width: 380px;
   width: 100%;
-  flex: 0 1 390px;
+  flex: 0 1 350px;
   padding: 6px 10px 8px;
   border-radius: var(--radius-md);
   background: var(--bg-surface);
@@ -539,17 +731,26 @@
 }
 
 /* Responsive */
-@media (max-width: 960px) {
+@media (max-width: 1040px) {
   .header-banner {
     flex-direction: column;
     align-items: stretch;
     gap: 10px;
   }
-  .spotify-compact {
-    max-width: 100%;
-    width: 100%;
-    flex: 0 0 auto;
+  .header-widgets {
+    justify-content: stretch;
   }
+  .discord-compact {
+    flex: 1 1 220px;
+    max-width: none;
+  }
+  .spotify-compact {
+    flex: 1.5 1 280px;
+    max-width: none;
+  }
+}
+
+@media (max-width: 960px) {
   .kpi-strip {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -559,6 +760,18 @@
   .kpi-cell:nth-child(1),
   .kpi-cell:nth-child(2) {
     border-bottom: 1px solid var(--border-subtle);
+  }
+}
+
+@media (max-width: 640px) {
+  .header-widgets {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .discord-compact,
+  .spotify-compact {
+    flex: 0 0 auto;
+    width: 100%;
   }
 }
 

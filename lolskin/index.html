@@ -10,13 +10,13 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="css/tokens.css?v=6" />
-  <link rel="stylesheet" href="css/base.css?v=6" />
-  <link rel="stylesheet" href="css/layout.css?v=6" />
-  <link rel="stylesheet" href="css/components.css?v=6" />
+  <link rel="stylesheet" href="css/tokens.css?v=7" />
+  <link rel="stylesheet" href="css/base.css?v=7" />
+  <link rel="stylesheet" href="css/layout.css?v=7" />
+  <link rel="stylesheet" href="css/components.css?v=7" />
 </head>
 <body>
-  <!-- Compact Sticky Header Banner: LoL Profile (left) + Spotify Now Playing (right) -->
+  <!-- Compact Sticky Header Banner: LoL Profile (left) + Discord & Spotify (right) -->
   <header class="app-header">
     <div class="container">
       <div class="header-banner">
@@ -42,55 +42,95 @@
           </div>
         </div>
 
-        <!-- Compact Spotify Listening Widget -->
-        <div id="spotify-compact" class="spotify-compact" role="region" aria-label="Spotify status">
-          <div class="spotify-compact-art">
-            <img id="sp-compact-art" class="hidden" alt="Album cover" />
-            <svg id="sp-compact-logo" class="icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path fill="currentColor" d="M12 1.5C6.2 1.5 1.5 6.2 1.5 12S6.2 22.5 12 22.5 22.5 17.8 22.5 12 17.8 1.5 12 1.5zm4.81 15.14a.75.75 0 0 1-1.03.25c-2.83-1.73-6.39-2.12-10.58-1.16a.75.75 0 1 1-.33-1.46c4.59-1.05 8.53-.6 11.69 1.34a.75.75 0 0 1 .25 1.03zm1.47-3.27a.94.94 0 0 1-1.29.31c-3.24-1.99-8.18-2.57-12.01-1.41a.94.94 0 0 1-.54-1.8c4.37-1.33 9.81-.68 13.53 1.61a.94.94 0 0 1 .31 1.29zm.13-3.4c-3.88-2.3-10.29-2.51-14-1.39a1.12 1.12 0 1 1-.65-2.15c4.26-1.29 11.33-1.04 15.79 1.61a1.12 1.12 0 0 1-1.14 1.93z"/>
-            </svg>
-          </div>
-          <div class="spotify-compact-body">
-            <div class="spotify-compact-top">
-              <span id="sp-compact-dot" class="status-dot is-spotify hidden"></span>
-              <span id="sp-compact-label" class="spotify-compact-label">Spotify</span>
-              <span id="sp-compact-time" class="spotify-compact-time hidden"></span>
+        <div class="header-widgets">
+          <!-- Compact Discord Profile & Live Presence Badge -->
+          <div id="discord-compact" class="discord-compact" role="region" aria-label="Discord status">
+            <div class="discord-avatar-wrap">
+              <img id="dc-avatar" class="discord-avatar hidden" alt="Discord avatar" />
+              <img id="dc-decoration" class="discord-decoration hidden" alt="" aria-hidden="true" />
+              <span id="dc-logo-fallback" class="discord-logo-fallback" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.865-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.74 19.74 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.11 13.11 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+                </svg>
+              </span>
+              <span id="dc-status-dot" class="discord-status-dot is-offline hidden" title="Offline"></span>
             </div>
-            <a id="sp-compact-track" class="spotify-compact-track" href="#" target="_blank" rel="noopener">
-              Checking Spotify…
-            </a>
-            <div id="sp-compact-artist" class="spotify-compact-artist">Connecting to live tracker</div>
+            <div class="discord-compact-body">
+              <div class="discord-compact-top">
+                <span class="discord-compact-tag">Discord</span>
+                <span id="dc-status-label" class="discord-status-label hidden">Offline</span>
+              </div>
+              <a id="dc-name" class="discord-compact-name" href="#" target="_blank" rel="noopener">
+                @davidjc13_
+              </a>
+              <div id="dc-activity" class="discord-compact-activity">Copy Discord handle</div>
+            </div>
+            <div class="discord-compact-actions">
+              <button
+                id="dc-copy-btn"
+                class="btn btn-ghost btn-icon"
+                type="button"
+                title="Copy Discord username"
+                aria-label="Copy Discord username"
+              >
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+              </button>
+            </div>
           </div>
-          <div class="spotify-compact-actions">
-            <a
-              id="sp-compact-profile"
-              class="btn btn-ghost btn-icon hidden"
-              href="#"
-              target="_blank"
-              rel="noopener"
-              title="Open Spotify Profile"
-              aria-label="Open Spotify Profile"
-            >
-              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
-                <circle cx="12" cy="7" r="4"/>
+
+          <!-- Compact Spotify Listening Widget -->
+          <div id="spotify-compact" class="spotify-compact" role="region" aria-label="Spotify status">
+            <div class="spotify-compact-art">
+              <img id="sp-compact-art" class="hidden" alt="Album cover" />
+              <svg id="sp-compact-logo" class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="currentColor" d="M12 1.5C6.2 1.5 1.5 6.2 1.5 12S6.2 22.5 12 22.5 22.5 17.8 22.5 12 17.8 1.5 12 1.5zm4.81 15.14a.75.75 0 0 1-1.03.25c-2.83-1.73-6.39-2.12-10.58-1.16a.75.75 0 1 1-.33-1.46c4.59-1.05 8.53-.6 11.69 1.34a.75.75 0 0 1 .25 1.03zm1.47-3.27a.94.94 0 0 1-1.29.31c-3.24-1.99-8.18-2.57-12.01-1.41a.94.94 0 0 1-.54-1.8c4.37-1.33 9.81-.68 13.53 1.61a.94.94 0 0 1 .31 1.29zm.13-3.4c-3.88-2.3-10.29-2.51-14-1.39a1.12 1.12 0 1 1-.65-2.15c4.26-1.29 11.33-1.04 15.79 1.61a1.12 1.12 0 0 1-1.14 1.93z"/>
               </svg>
-            </a>
-            <button
-              id="sp-compact-stats"
-              class="btn btn-ghost btn-icon"
-              type="button"
-              title="Open Spotify Stats"
-              aria-label="Open Spotify Stats"
-            >
-              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M7 17 17 7"/>
-                <path d="M7 7h10v10"/>
-              </svg>
-            </button>
-          </div>
-          <div id="sp-compact-progress" class="spotify-hairline-track hidden">
-            <div id="sp-compact-progress-fill" class="spotify-hairline-fill"></div>
+            </div>
+            <div class="spotify-compact-body">
+              <div class="spotify-compact-top">
+                <span id="sp-compact-dot" class="status-dot is-spotify hidden"></span>
+                <span id="sp-compact-label" class="spotify-compact-label">Spotify</span>
+                <span id="sp-compact-time" class="spotify-compact-time hidden"></span>
+              </div>
+              <a id="sp-compact-track" class="spotify-compact-track" href="#" target="_blank" rel="noopener">
+                Checking Spotify…
+              </a>
+              <div id="sp-compact-artist" class="spotify-compact-artist">Connecting to live tracker</div>
+            </div>
+            <div class="spotify-compact-actions">
+              <a
+                id="sp-compact-profile"
+                class="btn btn-ghost btn-icon hidden"
+                href="#"
+                target="_blank"
+                rel="noopener"
+                title="Open Spotify Profile"
+                aria-label="Open Spotify Profile"
+              >
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+                  <circle cx="12" cy="7" r="4"/>
+                </svg>
+              </a>
+              <button
+                id="sp-compact-stats"
+                class="btn btn-ghost btn-icon"
+                type="button"
+                title="Open Spotify Stats"
+                aria-label="Open Spotify Stats"
+              >
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M7 17 17 7"/>
+                  <path d="M7 7h10v10"/>
+                </svg>
+              </button>
+            </div>
+            <div id="sp-compact-progress" class="spotify-hairline-track hidden">
+              <div id="sp-compact-progress-fill" class="spotify-hairline-fill"></div>
+            </div>
           </div>
         </div>
       </div>
@@ -349,8 +389,8 @@
   </main>
 
   <footer class="container app-footer">
-    <span>Data from Riot Data Dragon, CommunityDragon &amp; Spotify Web API. <span id="footer-patch"></span></span>
-    <span>Not endorsed by Riot Games or Spotify.</span>
+    <span>Data from Riot Data Dragon, CommunityDragon, Spotify &amp; Lanyard. <span id="footer-patch"></span></span>
+    <span>Not endorsed by Riot Games, Spotify, or Discord.</span>
   </footer>
 
   <!-- Lightbox Modal -->
@@ -388,9 +428,9 @@
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="config.js?v=6"></script>
+  <script src="config.js?v=7"></script>
   <script src="data/my-skins.js"></script>
   <script src="data/my-inventory.js"></script>
-  <script type="module" src="js/main.js?v=6"></script>
+  <script type="module" src="js/main.js?v=7"></script>
 </body>
 </html>

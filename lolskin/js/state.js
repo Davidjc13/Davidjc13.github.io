@@ -7,6 +7,8 @@ export const CDRAGON_ICONS_URL = `${CDRAGON_GAME_DATA_BASE}/v1/summoner-icons.js
 export const CDRAGON_EMOTES_URL = `${CDRAGON_GAME_DATA_BASE}/v1/summoner-emotes.json`;
 export const CDRAGON_RANK_CREST_BASE =
   "https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-static-assets/global/default/images/ranked-mini-crests";
+export const LANYARD_API_BASE = "https://api.lanyard.rest/v1/users";
+export const LANYARD_WS_URL = "wss://api.lanyard.rest/socket";
 
 export const LOCAL_API_STORAGE_KEY = "lolskin_live_api_url";
 
@@ -70,6 +72,15 @@ export const state = {
   spotifyAutoRefreshPending: false,
   spotifyDemoMode: false,
 
+  discordUserId: "",
+  discordUsername: "",
+  discordPresence: null,
+  discordError: "",
+  discordNotMonitored: false,
+  discordPollTimer: null,
+  discordWs: null,
+  discordWsHeartbeat: null,
+
   activeTab: "skins",
   activeChamp: null,
   showUnownedInSpotlight: false,
@@ -106,6 +117,14 @@ export function resolveLiveApiUrl() {
     if (fromStorage) return fromStorage;
   } catch {}
   return "";
+}
+
+export function resolveDiscordConfig() {
+  const params = new URLSearchParams(window.location.search);
+  const rawId = (params.get("discord") || window.LOL_CONFIG?.discordUserId || "").trim();
+  const userId = /^\d{15,22}$/.test(rawId) ? rawId : "";
+  const rawName = (window.LOL_CONFIG?.discordUsername || "").trim().replace(/^@+/, "");
+  return { userId, username: rawName };
 }
 
 export function getChampionMastery(champKey) {

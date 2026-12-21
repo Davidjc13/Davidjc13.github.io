@@ -108,7 +108,7 @@ export function renderLiveIndicators() {
   const livePill = document.getElementById("live-status-pill");
 
   tabLiveDot?.classList.toggle("hidden", !inGame);
-  refreshBtn?.classList.toggle("hidden", !state.liveApiUrl);
+  refreshBtn?.classList.toggle("hidden", !state.liveApiUrl && !state.discordUserId);
 
   if (livePill) {
     if (inGame) {
@@ -384,4 +384,208 @@ export function renderCompactSpotify(onTrackEnded) {
   artistEl.textContent = "Recent activity appears here";
   updateSpotifyProgressVisuals(onTrackEnded);
   syncSpotifyTicker(onTrackEnded);
+}
+
+const DISCORD_STATUS_META = {
+  online: { label: "Online", cls: "is-online" },
+  idle: { label: "Idle", cls: "is-idle" },
+  dnd: { label: "Do Not Disturb", cls: "is-dnd" },
+  offline: { label: "Offline", cls: "is-offline" },
+};
+
+function getDiscordAvatarUrl(user, forcePng = false) {
+  if (!user?.id) return "";
+  if (user.avatar) {
+    const animated = user.avatar.startsWith("a_");
+    const ext = animated ? "gif" : forcePng ? "png" : "webp";
+    return `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.${ext}?size=128`;
+  }
+  let idx = 0;
+  try {
+    if (!user.discriminator || user.discriminator === "0") {
+      idx = Number((BigInt(user.id) >> 22n) % 6n);
+    } else {
+      idx = Number(user.discriminator) % 5;
+    }
+  } catch {
+    idx = 0;
+  }
+  return `https://cdn.discordapp.com/embed/avatars/${idx}.png`;
+}
+
+function getDiscordActivityText(presence) {
+  const activities = Array.isArray(presence?.activities) ? presence.activities : [];
+  // Prefer active non-Spotify game/stream/watching activity (Spotify has its own adjacent widget)
+  const mainAct = activities.find((a) => a && a.type !== 2 && a.type !== 4 && a.name);
+  if (mainAct) {
+    switch (mainAct.type) {
+      case 0:
+        return `Playing ${mainAct.name}`;
+      case 1:
+        return `Streaming ${mainAct.details || mainAct.name}`;
+      case 3:
+        return `Watching ${mainAct.name}`;
+      case 5:
+        return `Competing in ${mainAct.name}`;
+      default:
+        return mainAct.name;
+    }
+  }
+
+  // Otherwise show custom status if present
+  const custom = activities.find((a) => a && a.type === 4);
+  if (custom) {
+    const emoji = custom.emoji && !custom.emoji.id && custom.emoji.name ? `${custom.emoji.name} ` : "";
+    const text = (custom.state || "").trim();
+    if (text || emoji) return `${emoji}${text}`.trim();
+  }
+
+  return "";
+}
+
+export function getDiscordHandle() {
+  const liveUser = state.discordPresence?.discord_user;
+  return (liveUser?.username || state.discordUsername || "").trim();
+}
+
+export function renderCompactDiscord() {
+  const box = document.getElementById("discord-compact");
+  if (!box) return;
+
+  const userId = state.discordUserId;
+  const fallbackUsername = state.discordUsername;
+
+  if (!userId && !fallbackUsername) {
+    box.classList.add("hidden");
+    return;
+  }
+  box.classList.remove("hidden");
+
+  const avatarEl = document.getElementById("dc-avatar");
+  const decoEl = document.getElementById("dc-decoration");
+  const fallbackEl = document.getElementById("dc-logo-fallback");
+  const dotEl = document.getElementById("dc-status-dot");
+  const statusLabelEl = document.getElementById("dc-status-label");
+  const nameEl = document.getElementById("dc-name");
+  const activityEl = document.getElementById("dc-activity");
+  const copyBtn = document.getElementById("dc-copy-btn");
+
+  const showFallbackLogo = () => {
+    avatarEl?.classList.add("hidden");
+    decoEl?.classList.add("hidden");
+    fallbackEl?.classList.remove("hidden");
+  };
+
+  box.classList.remove("is-online", "is-idle", "is-dnd", "is-offline");
+  dotEl?.classList.remove("is-online", "is-idle", "is-dnd", "is-offline");
+
+  const presence = state.discordPresence;
+  const user = presence?.discord_user;
+  const handle = getDiscordHandle();
+
+  if (copyBtn) {
+    copyBtn.classList.toggle("hidden", !handle);
+    if (handle) {
+      copyBtn.title = `Copy @${handle}`;
+      copyBtn.setAttribute("aria-label", `Copy Discord username ${handle}`);
+    }
+  }
+
+  if (presence && user) {
+    const statusKey = DISCORD_STATUS_META[presence.discord_status]
+      ? presence.discord_status
+      : "offline";
+    const meta = DISCORD_STATUS_META[statusKey];
+
+    box.classList.add(meta.cls);
+    dotEl?.classList.add(meta.cls);
+    dotEl?.classList.remove("hidden");
+    if (dotEl) dotEl.title = meta.label;
+
+    if (statusLabelEl) {
+      statusLabelEl.textContent = meta.label;
+      statusLabelEl.classList.remove("hidden");
+    }
+
+    const avatarUrl = getDiscordAvatarUrl(user, false);
+    if (avatarUrl && avatarEl) {
+      if (avatarEl.dataset.dcSrc !== avatarUrl) {
+        avatarEl.dataset.dcSrc = avatarUrl;
+        avatarEl.dataset.pngTried = "";
+        avatarEl.src = avatarUrl;
+      }
+      avatarEl.alt = `${user.global_name || user.username || "Discord"} avatar`;
+      avatarEl.onerror = () => {
+        if (!avatarEl.dataset.pngTried && user.avatar && !user.avatar.startsWith("a_")) {
+          avatarEl.dataset.pngTried = "1";
+          avatarEl.src = getDiscordAvatarUrl(user, true);
+        } else {
+          showFallbackLogo();
+        }
+      };
+      avatarEl.classList.remove("hidden");
+      fallbackEl?.classList.add("hidden");
+    } else {
+      showFallbackLogo();
+    }
+
+    const decoAsset = user.avatar_decoration_data?.asset;
+    if (decoAsset && decoEl) {
+      const decoUrl = `https://cdn.discordapp.com/avatar-decoration-presets/${decoAsset}.png?size=64&passthrough=true`;
+      if (decoEl.dataset.dcDeco !== decoUrl) {
+        decoEl.dataset.dcDeco = decoUrl;
+        decoEl.src = decoUrl;
+      }
+      decoEl.onerror = () => decoEl.classList.add("hidden");
+      decoEl.classList.remove("hidden");
+    } else {
+      decoEl?.classList.add("hidden");
+    }
+
+    const displayName = user.global_name || user.display_name || user.username || fallbackUsername;
+    const profileUrl = `https://discord.com/users/${encodeURIComponent(user.id || userId)}`;
+    nameEl.textContent = displayName;
+    nameEl.href = profileUrl;
+    nameEl.target = "_blank";
+    nameEl.title = handle ? `Open @${handle} on Discord` : "Open Discord Profile";
+
+    const actText = getDiscordActivityText(presence);
+    activityEl.textContent = actText || (handle ? `@${handle}` : meta.label);
+    activityEl.title = activityEl.textContent;
+    return;
+  }
+
+  // Fallback when User ID is not yet set, still connecting, or not monitored by Lanyard yet
+  showFallbackLogo();
+  dotEl?.classList.add("hidden");
+  statusLabelEl?.classList.add("hidden");
+
+  if (userId) {
+    nameEl.textContent = handle ? `@${handle}` : "Discord Profile";
+    nameEl.href = `https://discord.com/users/${encodeURIComponent(userId)}`;
+    nameEl.target = "_blank";
+    nameEl.title = state.discordNotMonitored
+      ? "Join discord.gg/lanyard to enable live avatar & status"
+      : "Open Discord Profile";
+
+    if (state.discordNotMonitored) {
+      activityEl.textContent = "Open Discord profile";
+      activityEl.title = "Join discord.gg/lanyard once to activate live avatar & status";
+    } else if (state.discordError) {
+      activityEl.textContent = "Open Discord profile";
+      activityEl.title = state.discordError;
+    } else {
+      activityEl.textContent = "Connecting live status…";
+      activityEl.title = "";
+    }
+    return;
+  }
+
+  // Static handle mode (username configured, numeric User ID pending)
+  nameEl.textContent = `@${handle}`;
+  nameEl.setAttribute("href", "#");
+  nameEl.removeAttribute("target");
+  nameEl.title = `Copy @${handle} (add discordUserId in config.js for live avatar & status)`;
+  activityEl.textContent = "Click to copy handle";
+  activityEl.title = "Add discordUserId in config.js and join discord.gg/lanyard for live avatar & status";
 }
