@@ -1,4 +1,4 @@
-import { DDRAGON_BASE, state } from "./state.js";
+import { CDRAGON_GAME_DATA_BASE, DDRAGON_BASE, state } from "./state.js";
 
 let toastTimer = null;
 
@@ -132,6 +132,17 @@ export function getItemImgUrl(itemId) {
 
 export function getProfileIconUrl(iconId) {
   return `${DDRAGON_BASE}/cdn/${state.patch || "15.1.1"}/img/profileicon/${iconId || 29}.png`;
+}
+
+export function getCDragonAssetUrl(rawPath) {
+  if (!rawPath || typeof rawPath !== "string") return "";
+  const trimmed = rawPath.trim();
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  const prefix = "/lol-game-data/assets/";
+  if (trimmed.toLowerCase().startsWith(prefix)) {
+    return `${CDRAGON_GAME_DATA_BASE}/${trimmed.slice(prefix.length).toLowerCase()}`;
+  }
+  return "";
 }
 
 export function attachFiddleFallback(imgEl, kind, champId, skinNum) {

@@ -1,7 +1,7 @@
 import { APP_BASE, state } from "./state.js";
 import { canonicalChampSlug } from "./utils.js";
 
-const VALID_TABS = new Set(["live", "matches", "spotify"]);
+const VALID_TABS = new Set(["inventory", "live", "matches", "spotify"]);
 
 export function getRouteFromLocation() {
   const params = new URLSearchParams(window.location.search);
@@ -18,6 +18,7 @@ export function getRouteFromLocation() {
   }
 
   const hash = window.location.hash || "";
+  if (hash === "#inventory") return { tab: "inventory", champSlug: null };
   if (hash === "#live") return { tab: "live", champSlug: null };
   if (hash === "#matches") return { tab: "matches", champSlug: null };
   if (hash === "#spotify") return { tab: "spotify", champSlug: null };
@@ -69,6 +70,8 @@ export function updateDocumentTitle() {
   const name = state.userData?.summoner || "LoL";
   if (state.activeChamp) {
     document.title = `${state.activeChamp.name} Skins — ${name}`;
+  } else if (state.activeTab === "inventory") {
+    document.title = `Inventory — ${name}`;
   } else if (state.activeTab === "live") {
     document.title = state.liveGame?.inGame ? `Live Match — ${name}` : `Live — ${name}`;
   } else if (state.activeTab === "matches") {

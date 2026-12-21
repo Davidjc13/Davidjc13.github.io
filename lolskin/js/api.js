@@ -1,4 +1,12 @@
-import { APP_BASE, CDRAGON_SKINS_URL, DDRAGON_BASE, state } from "./state.js";
+import {
+  APP_BASE,
+  CDRAGON_EMOTES_URL,
+  CDRAGON_ICONS_URL,
+  CDRAGON_SKINS_URL,
+  CDRAGON_WARD_SKINS_URL,
+  DDRAGON_BASE,
+  state,
+} from "./state.js";
 import { getShareHashFromUrl, normalizeRarity, normalizeSlug } from "./utils.js";
 
 export async function loadLocalSkinData() {
@@ -31,6 +39,22 @@ export async function loadLocalSkinData() {
     mastery: {},
     isDemo: true,
   };
+}
+
+export async function loadLocalInventoryData() {
+  if (window.location.protocol !== "file:") {
+    try {
+      const dataUrl = new URL(`data/my-inventory.json?t=${Date.now()}`, APP_BASE);
+      const res = await fetch(dataUrl, { cache: "no-store" });
+      if (res.ok) return await res.json();
+    } catch {}
+  }
+
+  if (window.LOL_INVENTORY_DATA && typeof window.LOL_INVENTORY_DATA === "object") {
+    return window.LOL_INVENTORY_DATA;
+  }
+
+  return null;
 }
 
 export async function fetchDDragonCatalog() {
@@ -95,6 +119,8 @@ export async function fetchCDragonRarities(onReady) {
     const res = await fetch(CDRAGON_SKINS_URL);
     if (!res.ok) return;
     const data = await res.json();
+    state.chromasById.clear();
+    state.chromasBySkinId.clear();
     for (const [idStr, info] of Object.entries(data)) {
       const id = Number(idStr);
       if (!Number.isFinite(id)) continue;
@@ -104,9 +130,89 @@ export async function fetchCDragonRarities(onReady) {
         rarityLabel: rarity.label,
         isLegacy: Boolean(info.isLegacy),
       });
+      if (Array.isArray(info.chromas) && info.chromas.length > 0) {
+        const list = [];
+        for (const ch of info.chromas) {
+          const cid = Number(ch.id);
+          if (!Number.isFinite(cid)) continue;
+          const entry = {
+            id: cid,
+            skinId: id,
+            name: ch.name || `Chroma #${cid}`,
+            colors: Array.isArray(ch.colors) ? ch.colors : [],
+            chromaPath: ch.chromaPath || "",
+          };
+          state.chromasById.set(cid, entry);
+          list.push(entry);
+        }
+        if (list.length) state.chromasBySkinId.set(id, list);
+      }
     }
     if (onReady) onReady();
   } catch {}
+}
+
+export async function fetchCDragonInventoryCatalogs(onReady) {
+  if (state.inventoryCatalogsLoaded || state.inventoryCatalogsLoading) return;
+  state.inventoryCatalogsLoading = true;
+  try {
+    const [wardsRes, iconsRes, emotesRes] = await Promise.allSettled([
+      fetch(CDRAGON_WARD_SKINS_URL).then((r) => (r.ok ? r.json() : null)),
+      fetch(CDRAGON_ICONS_URL).then((r) => (r.ok ? r.json() : null)),
+      fetch(CDRAGON_EMOTES_URL).then((r) => (r.ok ? r.json() : null)),
+    ]);
+
+    if (wardsRes.status === "fulfilled" && Array.isArray(wardsRes.value)) {
+      state.wardSkinsCatalog.clear();
+      for (const w of wardsRes.value) {
+        const id = Number(w.id);
+        if (!Number.isFinite(id)) continue;
+        state.wardSkinsCatalog.set(id, {
+          id,
+          name: w.name || `Ward #${id}`,
+          description: w.description || "",
+          isLegacy: Boolean(w.isLegacy),
+          imagePath: w.wardImagePath || "",
+        });
+      }
+    }
+
+    if (iconsRes.status === "fulfilled" && Array.isArray(iconsRes.value)) {
+      state.iconsCatalog.clear();
+      for (const ic of iconsRes.value) {
+        const id = Number(ic.id);
+        if (!Number.isFinite(id)) continue;
+        state.iconsCatalog.set(id, {
+          id,
+          title: ic.title || `Icon #${id}`,
+          yearReleased: Number(ic.yearReleased) || 0,
+          isLegacy: Boolean(ic.isLegacy),
+          imagePath: ic.imagePath || "",
+        });
+      }
+    }
+
+    if (emotesRes.status === "fulfilled" && Array.isArray(emotesRes.value)) {
+      state.emotesCatalog.clear();
+      for (const em of emotesRes.value) {
+        const id = Number(em.id);
+        if (!Number.isFinite(id)) continue;
+        state.emotesCatalog.set(id, {
+          id,
+          name: em.name || `Emote #${id}`,
+          description: em.description || "",
+          inventoryIcon: em.inventoryIcon || "",
+        });
+      }
+    }
+
+    state.inventoryCatalogsLoaded = true;
+  } catch {
+    // Non-fatal: inventory still renders with IDs / fallback DDragon URLs
+  } finally {
+    state.inventoryCatalogsLoading = false;
+    if (onReady) onReady();
+  }
 }
 
 export async function fetchWorkerProfile(count = 15, bust = false) {

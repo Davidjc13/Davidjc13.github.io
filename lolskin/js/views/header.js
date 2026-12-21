@@ -216,6 +216,24 @@ export function renderHeaderAndKpi() {
 
   document.getElementById("tab-skins-count").textContent = matchedSkins.toLocaleString();
 
+  const invCountEl = document.getElementById("tab-inventory-count");
+  if (invCountEl) {
+    const inv = state.inventoryData;
+    if (inv) {
+      const invTotal =
+        (inv.chromas?.length || 0) +
+        (inv.wardSkins?.length || 0) +
+        (inv.summonerIcons?.length || 0) +
+        (inv.emotes?.length || 0) +
+        (inv.eternals?.length || 0) +
+        (inv.loot?.length || 0);
+      invCountEl.textContent = invTotal.toLocaleString();
+      invCountEl.classList.remove("hidden");
+    } else {
+      invCountEl.classList.add("hidden");
+    }
+  }
+
   const matches = Array.isArray(data.matches) ? data.matches : [];
   document.getElementById("tab-matches-count").textContent = String(matches.length);
 

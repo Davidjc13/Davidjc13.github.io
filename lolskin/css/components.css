@@ -1255,3 +1255,494 @@
     gap: 10px;
   }
 }
+
+/* ==========================================================================
+   Inventory View & Chroma Swatches
+   ========================================================================== */
+.chroma-swatches {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  vertical-align: middle;
+}
+
+.chroma-swatches.is-overlay {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  padding: 4px 6px;
+  border-radius: var(--radius-xs);
+  background: rgba(11, 13, 18, 0.8);
+  border: 1px solid var(--border-default);
+}
+
+.chroma-swatch {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  flex-shrink: 0;
+}
+
+.skin-chroma-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.skin-chroma-count {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.inv-summary-strip {
+  margin-top: 8px;
+}
+
+.inv-kpi-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.inv-currency-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.inv-currency-dot.is-be    { background: var(--rarity-epic); }
+.inv-currency-dot.is-oe    { background: var(--rarity-ultimate); }
+.inv-currency-dot.is-me    { background: var(--rarity-mythic); }
+.inv-currency-dot.is-total { background: var(--accent); }
+
+.inv-subtabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.inv-subtab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.inv-subtab:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+  border-color: var(--border-default);
+}
+
+.inv-subtab.active {
+  background: var(--accent-soft);
+  color: var(--text-primary);
+  border-color: var(--accent-border);
+}
+
+.inv-pill {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 7px;
+  border-radius: var(--radius-xs);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+}
+
+.inv-pill.is-owned {
+  background: var(--live-soft);
+  border-color: rgba(16, 185, 129, 0.28);
+  color: var(--live);
+}
+
+.inv-pill.is-warn {
+  background: rgba(229, 154, 60, 0.12);
+  border-color: rgba(229, 154, 60, 0.35);
+  color: #e59a3c;
+}
+
+.inv-inline-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition: color 0.14s ease;
+}
+
+.inv-inline-link:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+/* Loot Grid */
+.inv-loot-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+}
+
+.inv-loot-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.inv-loot-card:hover {
+  border-color: var(--border-default);
+  background: var(--bg-hover);
+}
+
+.inv-loot-thumb {
+  position: relative;
+  width: 54px;
+  height: 54px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  flex-shrink: 0;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-default);
+}
+
+.inv-loot-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.inv-loot-thumb.is-placeholder::after {
+  content: "LOOT";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--text-tertiary);
+}
+
+.inv-qty-badge {
+  position: absolute;
+  bottom: 2px;
+  right: 2px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 2px 4px;
+  border-radius: var(--radius-xs);
+  background: rgba(11, 13, 18, 0.88);
+  color: var(--text-primary);
+  border: 1px solid var(--border-default);
+}
+
+.inv-loot-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.inv-loot-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.inv-loot-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.inv-loot-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.inv-loot-values {
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+
+/* Chromas & Ward Skins Grid */
+.inv-cosmetics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+  gap: 12px;
+}
+
+.inv-cosmetic-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  transition: border-color 0.14s ease, transform 0.14s ease;
+}
+
+.inv-cosmetic-card:hover {
+  border-color: var(--border-default);
+  transform: translateY(-1px);
+}
+
+.inv-cosmetic-media {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  background: var(--bg-subtle);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.inv-cosmetic-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.inv-cosmetic-media.is-ward img,
+.inv-cosmetic-media.is-chroma img {
+  object-fit: contain;
+  padding: 8px;
+}
+
+.inv-corner-tag {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+}
+
+.inv-cosmetic-body {
+  padding: 9px 10px 10px;
+}
+
+.inv-cosmetic-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.inv-cosmetic-sub {
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Champions Grid */
+.inv-champs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 8px;
+}
+
+.inv-champ-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.inv-champ-card:hover {
+  background: var(--bg-hover);
+  border-color: var(--border-default);
+}
+
+.inv-champ-card.is-unowned {
+  opacity: 0.52;
+}
+
+.inv-champ-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-default);
+  flex-shrink: 0;
+}
+
+.inv-champ-info {
+  min-width: 0;
+}
+
+.inv-champ-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.inv-champ-sub {
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+/* Icons & Emotes Grids */
+.inv-icons-grid,
+.inv-emotes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 10px;
+}
+
+.inv-icon-card,
+.inv-emote-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 8px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  text-align: center;
+}
+
+.inv-icon-img {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-default);
+  object-fit: cover;
+  background: var(--bg-subtle);
+}
+
+.inv-emote-media {
+  width: 72px;
+  height: 72px;
+  display: grid;
+  place-items: center;
+}
+
+.inv-emote-media img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.inv-icon-caption {
+  margin-top: 7px;
+  width: 100%;
+  font-size: 11px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.inv-load-more {
+  display: flex;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+/* Eternals List */
+.inv-eternals-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 10px;
+}
+
+.inv-eternal-card {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+}
+
+.inv-eternal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.inv-eternal-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.inv-eternal-champ-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-default);
+}
+
+.inv-eternal-champ {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.inv-eternal-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.inv-eternal-stat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+}
+
+.inv-eternal-stat-name {
+  color: var(--text-secondary);
+}
+
+.inv-eternal-stat-val {
+  color: var(--text-primary);
+}

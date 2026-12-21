@@ -1,11 +1,13 @@
 import { resolveLiveApiUrl, state } from "./state.js";
 import {
+  fetchCDragonInventoryCatalogs,
   fetchCDragonRarities,
   fetchDDragonCatalog,
   fetchWorkerLiveGame,
   fetchWorkerProfile,
   fetchWorkerSpotifyDetails,
   fetchWorkerSpotifyNow,
+  loadLocalInventoryData,
   loadLocalSkinData,
 } from "./api.js";
 import {
@@ -30,6 +32,7 @@ import {
   renderSkins,
   stepModal,
 } from "./views/skins.js";
+import { renderInventory } from "./views/inventory.js";
 import { renderMatches } from "./views/matches.js";
 import { renderLivePanel } from "./views/live.js";
 import {
@@ -78,6 +81,7 @@ function renderAll() {
   renderCompactSpotify(handleTrackEnded);
   renderSkins(setActiveChampion);
   renderMatches(setActiveChampion);
+  if (state.activeTab === "inventory") renderInventory(setActiveChampion);
   if (state.activeTab === "live") renderLive();
   if (state.activeTab === "spotify") renderSpotify();
   updateDocumentTitle();
@@ -108,7 +112,7 @@ function setActiveTab(tab, historyMode = "push") {
     state.activeChamp = null;
   }
 
-  const tabs = ["skins", "matches", "live", "spotify"];
+  const tabs = ["skins", "inventory", "matches", "live", "spotify"];
   for (const t of tabs) {
     const active = tab === t;
     const btn = document.getElementById(`tab-${t}`);
@@ -120,6 +124,15 @@ function setActiveTab(tab, historyMode = "push") {
 
   pushOrReplaceUrl(buildViewUrl(tab), historyMode);
   renderHeaderAndKpi();
+
+  if (tab === "inventory") {
+    renderInventory(setActiveChampion);
+    if (!state.inventoryCatalogsLoaded && !state.inventoryCatalogsLoading) {
+      fetchCDragonInventoryCatalogs(() => {
+        if (state.activeTab === "inventory") renderInventory(setActiveChampion);
+      });
+    }
+  }
 
   if (tab === "live") {
     renderLive();
@@ -143,7 +156,12 @@ function setActiveTab(tab, historyMode = "push") {
 
 function applyRouteFromUrl(historyMode = "replace") {
   const route = getRouteFromLocation();
-  if (route.tab === "live" || route.tab === "matches" || route.tab === "spotify") {
+  if (
+    route.tab === "inventory" ||
+    route.tab === "live" ||
+    route.tab === "matches" ||
+    route.tab === "spotify"
+  ) {
     setActiveTab(route.tab, historyMode);
     return;
   }
@@ -336,6 +354,7 @@ function bindEvents() {
     setActiveTab("skins", "push");
     renderSkins(setActiveChampion);
   });
+  document.getElementById("tab-inventory").addEventListener("click", () => setActiveTab("inventory", "push"));
   document.getElementById("tab-matches").addEventListener("click", () => setActiveTab("matches", "push"));
   document.getElementById("tab-live").addEventListener("click", () => setActiveTab("live", "push"));
   document.getElementById("tab-spotify").addEventListener("click", () => setActiveTab("spotify", "push"));
@@ -542,14 +561,22 @@ async function init() {
   const errorEl = document.getElementById("error-state");
 
   try {
-    const [userData] = await Promise.all([loadLocalSkinData(), fetchDDragonCatalog()]);
+    const [userData, inventoryData] = await Promise.all([
+      loadLocalSkinData(),
+      loadLocalInventoryData(),
+      fetchDDragonCatalog(),
+    ]);
     state.userData = userData;
+    state.inventoryData = inventoryData;
     loadingEl.classList.add("hidden");
     applyRouteFromUrl("replace");
     renderAll();
 
     // Background enrichments
-    fetchCDragonRarities(() => renderSkins(setActiveChampion));
+    fetchCDragonRarities(() => {
+      renderSkins(setActiveChampion);
+      if (state.activeTab === "inventory") renderInventory(setActiveChampion);
+    });
     if (state.liveApiUrl) {
       refreshProfile(false);
       refreshLiveGame(true);

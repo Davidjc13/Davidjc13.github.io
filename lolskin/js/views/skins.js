@@ -1,4 +1,4 @@
-import { getChampionMastery, state } from "../state.js";
+import { getChampionMastery, getOwnedChromasForSkin, state } from "../state.js";
 import { buildChampionUrl } from "../router.js";
 import {
   attachFiddleFallback,
@@ -79,6 +79,29 @@ function createSkinCard(skin, flatIndex, showChampLabel) {
   nameEl.className = "skin-name";
   nameEl.textContent = skin.name;
   caption.appendChild(nameEl);
+
+  const ownedChromas = getOwnedChromasForSkin(skin.id);
+  if (ownedChromas.length > 0) {
+    const chromaRow = document.createElement("div");
+    chromaRow.className = "skin-chroma-row";
+    const dots = document.createElement("span");
+    dots.className = "chroma-swatches";
+    for (const ch of ownedChromas.slice(0, 4)) {
+      const meta = state.chromasById.get(Number(ch.id));
+      const hex = (meta?.colors?.[0] || ch.colors?.[0] || "#c9a86a");
+      if (/^#[0-9a-fA-F]{3,8}$/.test(String(hex))) {
+        const dot = document.createElement("span");
+        dot.className = "chroma-swatch";
+        dot.style.backgroundColor = hex;
+        dots.appendChild(dot);
+      }
+    }
+    const lbl = document.createElement("span");
+    lbl.className = "skin-chroma-count";
+    lbl.textContent = `${ownedChromas.length} chroma${ownedChromas.length === 1 ? "" : "s"}`;
+    chromaRow.append(dots, lbl);
+    caption.appendChild(chromaRow);
+  }
   card.appendChild(caption);
 
   const open = () => openModal(flatIndex);
@@ -322,6 +345,26 @@ export function openModal(index) {
     tag.className = "skin-tag";
     tag.textContent = "Legacy";
     badges.appendChild(tag);
+  }
+
+  const ownedChromas = getOwnedChromasForSkin(skin.id);
+  if (ownedChromas.length > 0) {
+    const cTag = document.createElement("span");
+    cTag.className = "skin-tag";
+    const dots = document.createElement("span");
+    dots.className = "chroma-swatches";
+    for (const ch of ownedChromas.slice(0, 5)) {
+      const meta = state.chromasById.get(Number(ch.id));
+      const hex = (meta?.colors?.[0] || ch.colors?.[0] || "#c9a86a");
+      if (/^#[0-9a-fA-F]{3,8}$/.test(String(hex))) {
+        const dot = document.createElement("span");
+        dot.className = "chroma-swatch";
+        dot.style.backgroundColor = hex;
+        dots.appendChild(dot);
+      }
+    }
+    cTag.append(dots, document.createTextNode(`${ownedChromas.length} Chroma${ownedChromas.length === 1 ? "" : "s"}`));
+    badges.appendChild(cTag);
   }
 
   document.getElementById("modal").classList.remove("hidden");

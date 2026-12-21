@@ -1,6 +1,10 @@
 export const DDRAGON_BASE = "https://ddragon.leagueoflegends.com";
-export const CDRAGON_SKINS_URL =
-  "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/skins.json";
+export const CDRAGON_GAME_DATA_BASE =
+  "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default";
+export const CDRAGON_SKINS_URL = `${CDRAGON_GAME_DATA_BASE}/v1/skins.json`;
+export const CDRAGON_WARD_SKINS_URL = `${CDRAGON_GAME_DATA_BASE}/v1/ward-skins.json`;
+export const CDRAGON_ICONS_URL = `${CDRAGON_GAME_DATA_BASE}/v1/summoner-icons.json`;
+export const CDRAGON_EMOTES_URL = `${CDRAGON_GAME_DATA_BASE}/v1/summoner-emotes.json`;
 export const CDRAGON_RANK_CREST_BASE =
   "https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-static-assets/global/default/images/ranked-mini-crests";
 
@@ -35,8 +39,16 @@ export const state = {
   summonerSpellsById: new Map(),
   totalCatalogSkins: 0,
   rarityMap: new Map(),
+  chromasById: new Map(),
+  chromasBySkinId: new Map(),
+  wardSkinsCatalog: new Map(),
+  iconsCatalog: new Map(),
+  emotesCatalog: new Map(),
+  inventoryCatalogsLoading: false,
+  inventoryCatalogsLoaded: false,
 
   userData: null,
+  inventoryData: null,
   fromShareLink: false,
   liveApiUrl: "",
   isLiveHydrated: false,
@@ -67,6 +79,12 @@ export const state = {
   sortBy: "count-desc",
   matchFilter: "all",
 
+  inventorySubTab: "loot",
+  inventorySearch: "",
+  inventoryLootFilter: "all",
+  inventoryChampsFilter: "owned",
+  inventoryIconsLimit: 60,
+
   renderedSkinsFlat: [],
   modalIndex: -1,
 };
@@ -94,6 +112,13 @@ export function getChampionMastery(champKey) {
   const raw = state.userData?.mastery?.[String(champKey)];
   if (!Array.isArray(raw) || raw.length < 2) return null;
   return { level: Number(raw[0]) || 0, points: Number(raw[1]) || 0 };
+}
+
+export function getOwnedChromasForSkin(skinId) {
+  const list = state.inventoryData?.chromas;
+  if (!Array.isArray(list) || !list.length) return [];
+  const target = Number(skinId);
+  return list.filter((c) => Number(c.skinId) === target);
 }
 
 export function getSpotifyProfileInfo() {

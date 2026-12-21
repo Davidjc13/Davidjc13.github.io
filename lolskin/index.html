@@ -10,10 +10,10 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="css/tokens.css?v=5" />
-  <link rel="stylesheet" href="css/base.css?v=5" />
-  <link rel="stylesheet" href="css/layout.css?v=5" />
-  <link rel="stylesheet" href="css/components.css?v=5" />
+  <link rel="stylesheet" href="css/tokens.css?v=6" />
+  <link rel="stylesheet" href="css/base.css?v=6" />
+  <link rel="stylesheet" href="css/layout.css?v=6" />
+  <link rel="stylesheet" href="css/components.css?v=6" />
 </head>
 <body>
   <!-- Compact Sticky Header Banner: LoL Profile (left) + Spotify Now Playing (right) -->
@@ -100,6 +100,9 @@
         <nav class="nav-tabs" role="tablist" aria-label="Primary sections">
           <button id="tab-skins" class="nav-tab active" role="tab" aria-selected="true" type="button">
             Skins <span id="tab-skins-count" class="tab-count">0</span>
+          </button>
+          <button id="tab-inventory" class="nav-tab" role="tab" aria-selected="false" type="button">
+            Inventory <span id="tab-inventory-count" class="tab-count hidden">0</span>
           </button>
           <button id="tab-matches" class="nav-tab" role="tab" aria-selected="false" type="button">
             Matches <span id="tab-matches-count" class="tab-count">0</span>
@@ -308,6 +311,11 @@
       <div id="content"></div>
     </section>
 
+    <!-- INVENTORY PANEL (/lolskin/inventory) -->
+    <section id="panel-inventory" class="hidden">
+      <div id="inventory-container"></div>
+    </section>
+
     <!-- MATCH HISTORY PANEL -->
     <section id="panel-matches" class="hidden">
       <div class="section-bar">
@@ -380,8 +388,9 @@
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="config.js?v=5"></script>
+  <script src="config.js?v=6"></script>
   <script src="data/my-skins.js"></script>
-  <script type="module" src="js/main.js?v=5"></script>
+  <script src="data/my-inventory.js"></script>
+  <script type="module" src="js/main.js?v=6"></script>
 </body>
 </html>
