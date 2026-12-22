@@ -4,7 +4,7 @@ window.LOL_SKINS_DATA = {
     "region":  "EUW",
     "profileIconId":  6934,
     "accountCreatedAt":  "2013-08-03T10:53:49Z",
-    "syncedAt":  "2026-12-22T15:03:46Z",
+    "syncedAt":  "2026-12-22T19:44:55Z",
     "ownedChampionsCount":  173,
     "ranked":  {
                    "solo":  {
@@ -27,6 +27,46 @@ window.LOL_SKINS_DATA = {
                             }
                },
     "matches":  [
+                    {
+                        "championId":  101,
+                        "win":  true,
+                        "kills":  8,
+                        "deaths":  7,
+                        "assists":  13,
+                        "cs":  269,
+                        "duration":  2172,
+                        "queueId":  400,
+                        "gameMode":  "CLASSIC",
+                        "playedAt":  "2026-12-22T18:51:30.272Z",
+                        "items":  [
+                                      3089,
+                                      6655,
+                                      4645,
+                                      3175,
+                                      3135,
+                                      1052
+                                  ]
+                    },
+                    {
+                        "championId":  222,
+                        "win":  true,
+                        "kills":  0,
+                        "deaths":  0,
+                        "assists":  0,
+                        "cs":  0,
+                        "duration":  71,
+                        "queueId":  400,
+                        "gameMode":  "CLASSIC",
+                        "playedAt":  "2026-12-22T15:22:37.908Z",
+                        "items":  [
+                                      1086,
+                                      2003,
+                                      0,
+                                      0,
+                                      0,
+                                      0
+                                  ]
+                    },
                     {
                         "championId":  222,
                         "win":  true,
@@ -286,52 +326,12 @@ window.LOL_SKINS_DATA = {
                                       6655,
                                       0
                                   ]
-                    },
-                    {
-                        "championId":  3,
-                        "win":  false,
-                        "kills":  11,
-                        "deaths":  14,
-                        "assists":  27,
-                        "cs":  57,
-                        "duration":  1389,
-                        "queueId":  2400,
-                        "gameMode":  "KIWI",
-                        "playedAt":  "2026-12-21T11:19:41.452Z",
-                        "items":  [
-                                      3084,
-                                      3121,
-                                      3083,
-                                      3075,
-                                      6664,
-                                      4633
-                                  ]
-                    },
-                    {
-                        "championId":  222,
-                        "win":  false,
-                        "kills":  0,
-                        "deaths":  10,
-                        "assists":  5,
-                        "cs":  207,
-                        "duration":  1972,
-                        "queueId":  440,
-                        "gameMode":  "CLASSIC",
-                        "playedAt":  "2026-12-20T19:53:13.245Z",
-                        "items":  [
-                                      1055,
-                                      2523,
-                                      3085,
-                                      3031,
-                                      0,
-                                      0
-                                  ]
                     }
                 ],
     "mastery":  {
                     "222":  [
                                 55,
-                                577011
+                                578877
                             ],
                     "67":  [
                                26,
@@ -351,11 +351,11 @@ window.LOL_SKINS_DATA = {
                             ],
                     "800":  [
                                 14,
-                                119694
+                                121007
                             ],
                     "498":  [
                                 13,
-                                115630
+                                116544
                             ],
                     "15":  [
                                12,
@@ -379,7 +379,7 @@ window.LOL_SKINS_DATA = {
                            ],
                     "101":  [
                                 9,
-                                66574
+                                68327
                             ],
                     "21":  [
                                8,
@@ -1066,6 +1066,7 @@ window.LOL_SKINS_DATA = {
                     19001,
                     19003,
                     19008,
+                    19035,
                     19045,
                     20004,
                     20016,
@@ -1104,6 +1105,7 @@ window.LOL_SKINS_DATA = {
                     29003,
                     29012,
                     29055,
+                    29064,
                     30001,
                     30004,
                     31003,
@@ -1116,6 +1118,7 @@ window.LOL_SKINS_DATA = {
                     32004,
                     33004,
                     34006,
+                    35001,
                     35002,
                     35003,
                     35015,
@@ -1126,6 +1129,7 @@ window.LOL_SKINS_DATA = {
                     36006,
                     37003,
                     37009,
+                    37017,
                     37026,
                     37035,
                     37075,
@@ -1223,6 +1227,7 @@ window.LOL_SKINS_DATA = {
                     74006,
                     75001,
                     75002,
+                    75004,
                     75005,
                     75045,
                     76001,
@@ -1326,6 +1331,7 @@ window.LOL_SKINS_DATA = {
                     114005,
                     114060,
                     114098,
+                    115033,
                     117004,
                     117005,
                     117055,
@@ -1391,6 +1397,7 @@ window.LOL_SKINS_DATA = {
                     202005,
                     202055,
                     203034,
+                    221028,
                     222001,
                     222002,
                     222003,
@@ -1407,6 +1414,7 @@ window.LOL_SKINS_DATA = {
                     236018,
                     236025,
                     236040,
+                    238013,
                     238031,
                     238049,
                     240009,
