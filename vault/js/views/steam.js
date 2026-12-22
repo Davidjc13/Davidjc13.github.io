@@ -1,5 +1,5 @@
-import { state } from "../state.js?v=8";
-import { buildSteamUrl } from "../router.js?v=8";
+import { state } from "../state.js?v=14";
+import { buildSteamUrl } from "../router.js?v=14";
 import {
   createIcon,
   formatPlaytimeHours,
@@ -7,7 +7,7 @@ import {
   formatShortDate,
   safeExternalUrl,
   showToast,
-} from "../utils.js?v=8";
+} from "../utils.js?v=14";
 
 export function createDemoSteamData() {
   const now = Date.now();

@@ -1,12 +1,12 @@
-import { QUEUE_LABELS, state } from "../state.js?v=8";
-import { buildChampionUrl } from "../router.js?v=8";
+import { QUEUE_LABELS, state } from "../state.js?v=14";
+import { buildChampionUrl } from "../router.js?v=14";
 import {
   formatDuration,
   formatRelativeTime,
   getChampIconUrl,
   getItemImgUrl,
   getProfileIconUrl,
-} from "../utils.js?v=8";
+} from "../utils.js?v=14";
 
 export function renderMatches(onSelectChampion) {
   const allMatches = Array.isArray(state.userData?.matches) ? state.userData.matches : [];

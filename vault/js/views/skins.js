@@ -1,5 +1,5 @@
-import { getChampionMastery, getOwnedChromasForSkin, state } from "../state.js?v=8";
-import { buildChampionUrl } from "../router.js?v=8";
+import { getChampionMastery, getOwnedChromasForSkin, state } from "../state.js?v=14";
+import { buildChampionUrl } from "../router.js?v=14";
 import {
   attachFiddleFallback,
   createIcon,
@@ -7,7 +7,7 @@ import {
   getChampIconUrl,
   getLoadingImgUrl,
   getSplashImgUrl,
-} from "../utils.js?v=8";
+} from "../utils.js?v=14";
 
 function enrichSkin(champ, skin, ownedSet) {
   const meta = state.rarityMap.get(skin.id) || {

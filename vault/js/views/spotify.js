@@ -1,12 +1,12 @@
-import { DDRAGON_BASE, getSpotifyProfileInfo, state } from "../state.js?v=8";
-import { getSpotifyLiveProgressMs } from "./header.js?v=8";
+import { DDRAGON_BASE, getSpotifyProfileInfo, state } from "../state.js?v=14";
+import { getSpotifyLiveProgressMs } from "./header.js?v=14";
 import {
   createIcon,
   formatRelativeTime,
   formatTrackMs,
   getProfileIconUrl,
   safeExternalUrl,
-} from "../utils.js?v=8";
+} from "../utils.js?v=14";
 
 export function createDemoSpotifyData() {
   const now = Date.now();

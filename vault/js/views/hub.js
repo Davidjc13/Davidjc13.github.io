@@ -1,4 +1,4 @@
-import { state } from "../state.js?v=8";
+import { state } from "../state.js?v=14";
 import {
   createIcon,
   formatPlaytimeHours,
@@ -6,7 +6,7 @@ import {
   formatTierLabel,
   getProfileIconUrl,
   isGenuineXboxGame,
-} from "../utils.js?v=8";
+} from "../utils.js?v=14";
 
 function getLoLSkinCount() {
   const ownedSet = new Set((state.userData?.skinIds || []).map(Number));

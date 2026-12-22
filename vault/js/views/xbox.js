@@ -1,12 +1,12 @@
-import { state } from "../state.js?v=8";
-import { buildXboxUrl } from "../router.js?v=8";
+import { state } from "../state.js?v=14";
+import { buildXboxUrl } from "../router.js?v=14";
 import {
   createIcon,
   formatRelativeTime,
   formatShortDate,
   isGenuineXboxGame,
   showToast,
-} from "../utils.js?v=8";
+} from "../utils.js?v=14";
 
 export function createDemoXboxData() {
   const now = Date.now();

@@ -1,4 +1,4 @@
-import { CDRAGON_RANK_CREST_BASE, getSpotifyProfileInfo, state } from "../state.js?v=8";
+import { CDRAGON_RANK_CREST_BASE, getSpotifyProfileInfo, state } from "../state.js?v=14";
 import {
   formatAccountAgeCompact,
   formatPlaytimeHours,
@@ -8,7 +8,7 @@ import {
   getProfileIconUrl,
   isGenuineXboxGame,
   safeExternalUrl,
-} from "../utils.js?v=8";
+} from "../utils.js?v=14";
 
 function formatRankSummary(rankObj) {
   if (!rankObj || !rankObj.tier) {

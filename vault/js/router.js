@@ -1,5 +1,5 @@
-import { APP_BASE, state } from "./state.js?v=8";
-import { canonicalChampSlug } from "./utils.js?v=8";
+import { APP_BASE, state } from "./state.js?v=14";
+import { canonicalChampSlug } from "./utils.js?v=14";
 
 const LOL_SUBTABS = new Set(["inventory", "live", "matches"]);
 
