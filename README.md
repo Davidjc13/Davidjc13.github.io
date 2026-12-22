@@ -22,5 +22,3 @@ Cómo añadir iconos de instituciones
 - Coloca los SVGs o PNGs de los logos en `assets/icons/`.
 - En cada `timeline-item` o `study-item` sustituye el `src` del `img.item-icon` por la ruta a tu icono.
 - Los iconos deben ser cuadrados preferiblemente; el CSS los ajusta a `56x56`.
-
-
