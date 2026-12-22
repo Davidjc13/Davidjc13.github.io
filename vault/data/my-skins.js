@@ -1,10 +1,10 @@
 window.LOL_SKINS_DATA = {
     "summoner":  "david#papá",
-    "summonerLevel":  385,
+    "summonerLevel":  386,
     "region":  "EUW",
     "profileIconId":  6934,
     "accountCreatedAt":  "2013-08-03T10:53:49Z",
-    "syncedAt":  "2026-12-22T19:44:55Z",
+    "syncedAt":  "2026-12-22T22:28:33Z",
     "ownedChampionsCount":  173,
     "ranked":  {
                    "solo":  {
@@ -27,6 +27,26 @@ window.LOL_SKINS_DATA = {
                             }
                },
     "matches":  [
+                    {
+                        "championId":  110,
+                        "win":  true,
+                        "kills":  16,
+                        "deaths":  18,
+                        "assists":  36,
+                        "cs":  82,
+                        "duration":  1474,
+                        "queueId":  2400,
+                        "gameMode":  "KIWI",
+                        "playedAt":  "2026-12-22T21:55:28.098Z",
+                        "items":  [
+                                      6676,
+                                      3036,
+                                      2510,
+                                      3124,
+                                      3153,
+                                      3085
+                                  ]
+                    },
                     {
                         "championId":  101,
                         "win":  true,
@@ -305,26 +325,6 @@ window.LOL_SKINS_DATA = {
                                       6673,
                                       6672,
                                       3153
-                                  ]
-                    },
-                    {
-                        "championId":  20,
-                        "win":  true,
-                        "kills":  19,
-                        "deaths":  13,
-                        "assists":  21,
-                        "cs":  33,
-                        "duration":  1023,
-                        "queueId":  2400,
-                        "gameMode":  "KIWI",
-                        "playedAt":  "2026-12-21T11:48:19.354Z",
-                        "items":  [
-                                      4646,
-                                      3135,
-                                      3089,
-                                      4645,
-                                      6655,
-                                      0
                                   ]
                     }
                 ],
@@ -1108,6 +1108,7 @@ window.LOL_SKINS_DATA = {
                     29064,
                     30001,
                     30004,
+                    30017,
                     31003,
                     31005,
                     31023,
