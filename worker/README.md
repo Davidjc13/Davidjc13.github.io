@@ -11,6 +11,13 @@ This Cloudflare Worker keeps all API keys and tokens secret while serving live d
 
 ## Deploying / Updating the Worker
 
+### Option A — GitHub Auto-Deploy (Cloudflare Workers Builds)
+Connect `Davidjc13/Davidjc13.github.io` (`main` branch) under **Settings → Build** with:
+- **Root directory:** `/worker`
+- **Deploy command:** `npx wrangler deploy`
+- **Build watch paths (Include):** `worker/**`
+
+### Option B — Manual Dashboard Edit
 1. Open [dash.cloudflare.com](https://dash.cloudflare.com/) → **Workers & Pages** → select your worker (`lolskin-track`).
 2. Click **Edit Code**, replace all code with the contents of `worker/worker.js`, and click **Deploy**.
 3. Add the Secrets below under **Settings → Variables and Secrets**.
