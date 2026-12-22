@@ -1,4 +1,4 @@
-import { CDRAGON_RANK_CREST_BASE, getSpotifyProfileInfo, state } from "../state.js?v=14";
+import { CDRAGON_RANK_CREST_BASE, getSpotifyProfileInfo, state } from "../state.js?v=15";
 import {
   formatAccountAgeCompact,
   formatPlaytimeHours,
@@ -8,7 +8,7 @@ import {
   getProfileIconUrl,
   isGenuineXboxGame,
   safeExternalUrl,
-} from "../utils.js?v=14";
+} from "../utils.js?v=15";
 
 function formatRankSummary(rankObj) {
   if (!rankObj || !rankObj.tier) {
@@ -24,8 +24,8 @@ function formatRankSummary(rankObj) {
   const wr = total > 0 ? Math.round((wins / total) * 100) : 0;
 
   return {
-    tierText: `${tierNice}${divStr} · ${rankObj.lp} LP`,
-    subText: total > 0 ? `${wins}W ${losses}L · ${wr}% WR` : "Placements",
+    tierText: `${tierNice}${divStr} Â· ${rankObj.lp} LP`,
+    subText: total > 0 ? `${wins}W ${losses}L Â· ${wr}% WR` : "Placements",
     crestUrl: `${CDRAGON_RANK_CREST_BASE}/${tierLower}.svg`,
   };
 }
@@ -140,7 +140,7 @@ export function renderVaultIdentityAndNav() {
     const xboxGs = state.xboxData?.configured ? state.xboxData.summary?.gamerscore || 0 : 0;
     if (steamGames) bits.push(`${steamGames} Steam games`);
     if (xboxGames) bits.push(`${xboxGs.toLocaleString()} G Xbox`);
-    hubSub.textContent = bits.length ? bits.join(" · ") : "Games, skins & trophies across platforms";
+    hubSub.textContent = bits.length ? bits.join(" Â· ") : "Games, skins & trophies across platforms";
   }
 
   // Update Steam compact header
@@ -193,7 +193,7 @@ export function renderVaultIdentityAndNav() {
   }
   if (steamMeta) {
     steamMeta.textContent = steamReady
-      ? `${state.steamData.games.length} games · ${formatPlaytimeHours(state.steamData.summary?.totalPlaytimeMinutes || 0)} played`
+      ? `${state.steamData.games.length} games Â· ${formatPlaytimeHours(state.steamData.summary?.totalPlaytimeMinutes || 0)} played`
       : "Steam library & achievements";
   }
   if (steamLink) {
@@ -251,7 +251,7 @@ export function renderVaultIdentityAndNav() {
     : 0;
   if (xboxMeta) {
     xboxMeta.textContent = xboxReady
-      ? `${genuineXboxCount} games · ${(state.xboxData.summary?.totalAchievementsUnlocked || 0).toLocaleString()} achievements`
+      ? `${genuineXboxCount} games Â· ${(state.xboxData.summary?.totalAchievementsUnlocked || 0).toLocaleString()} achievements`
       : "Xbox games & achievements";
   }
 
@@ -339,7 +339,7 @@ export function renderHeaderAndKpi() {
   // Tools menu sync metadata
   const syncMeta = document.getElementById("sync-meta");
   if (state.isLiveHydrated && data.liveFetchedAt) {
-    syncMeta.textContent = `Live Riot data · ${formatRelativeTime(data.liveFetchedAt)}`;
+    syncMeta.textContent = `Live Riot data Â· ${formatRelativeTime(data.liveFetchedAt)}`;
   } else if (data.syncedAt) {
     syncMeta.textContent = `Skins synced ${formatRelativeTime(data.syncedAt)}`;
   } else if (state.fromShareLink) {
@@ -369,7 +369,7 @@ export function renderHeaderAndKpi() {
     state.totalCatalogSkins > 0
       ? ((matchedSkins / state.totalCatalogSkins) * 100).toFixed(1)
       : "0.0";
-  document.getElementById("stat-collection-sub").textContent = `${champsWithSkins}/${state.championsById.size} champs · ${pct}%`;
+  document.getElementById("stat-collection-sub").textContent = `${champsWithSkins}/${state.championsById.size} champs Â· ${pct}%`;
 
   document.getElementById("tab-skins-count").textContent = matchedSkins.toLocaleString();
 
@@ -410,7 +410,7 @@ export function renderHeaderAndKpi() {
     const wins = matches.filter((m) => m.win).length;
     const losses = matches.length - wins;
     const wr = Math.round((wins / matches.length) * 100);
-    formSummary.textContent = `${wins}W ${losses}L · ${wr}%`;
+    formSummary.textContent = `${wins}W ${losses}L Â· ${wr}%`;
     for (const m of matches.slice(0, 10)) {
       const dot = document.createElement("span");
       dot.className = `form-dot ${m.win ? "win" : "loss"}`;
@@ -474,7 +474,7 @@ export function renderCompactSpotify(onTrackEnded) {
   if (!sp && !state.spotifyError) {
     showLogo();
     labelEl.textContent = "Spotify";
-    trackEl.textContent = "Checking Spotify…";
+    trackEl.textContent = "Checking Spotifyâ€¦";
     trackEl.setAttribute("href", "#");
     artistEl.textContent = "Connecting to live tracker";
     updateSpotifyProgressVisuals(onTrackEnded);
@@ -484,7 +484,7 @@ export function renderCompactSpotify(onTrackEnded) {
 
   if (sp && sp.configured === false) {
     showLogo();
-    labelEl.textContent = "Spotify · Setup";
+    labelEl.textContent = "Spotify Â· Setup";
     trackEl.textContent = sp.clientReady ? "Finish Spotify authorization" : "Connect Spotify account";
     trackEl.setAttribute("href", "#");
     artistEl.textContent = "Click to configure live listening";
@@ -517,11 +517,11 @@ export function renderCompactSpotify(onTrackEnded) {
     }
 
     if (sp.isPlaying) {
-      labelEl.textContent = sp.isDemoSpotify ? "Listening · Demo" : "Listening now";
+      labelEl.textContent = sp.isDemoSpotify ? "Listening Â· Demo" : "Listening now";
     } else if (sp.isLiveNow) {
       labelEl.textContent = "Paused";
     } else {
-      const ago = sp.playedAt ? ` · ${formatRelativeTime(sp.playedAt)}` : "";
+      const ago = sp.playedAt ? ` Â· ${formatRelativeTime(sp.playedAt)}` : "";
       labelEl.textContent = `Last played${ago}`;
     }
 
@@ -535,7 +535,7 @@ export function renderCompactSpotify(onTrackEnded) {
     }
 
     const artists = Array.isArray(track.artists) ? track.artists.join(", ") : "";
-    artistEl.textContent = track.album ? `${artists} · ${track.album}` : artists;
+    artistEl.textContent = track.album ? `${artists} Â· ${track.album}` : artists;
 
     updateSpotifyProgressVisuals(onTrackEnded);
     syncSpotifyTicker(onTrackEnded);
@@ -740,7 +740,7 @@ export function renderCompactDiscord() {
       activityEl.textContent = "Open Discord profile";
       activityEl.title = state.discordError;
     } else {
-      activityEl.textContent = "Connecting live status…";
+      activityEl.textContent = "Connecting live statusâ€¦";
       activityEl.title = "";
     }
     return;

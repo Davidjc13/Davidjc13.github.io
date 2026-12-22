@@ -1,4 +1,4 @@
-import { state } from "../state.js?v=14";
+import { state } from "../state.js?v=15";
 import {
   createIcon,
   formatPlaytimeHours,
@@ -6,7 +6,7 @@ import {
   formatTierLabel,
   getProfileIconUrl,
   isGenuineXboxGame,
-} from "../utils.js?v=14";
+} from "../utils.js?v=15";
 
 function getLoLSkinCount() {
   const ownedSet = new Set((state.userData?.skinIds || []).map(Number));
@@ -25,7 +25,7 @@ function getLoLRankLabel() {
   if (!r) return "Unranked";
   const tier = formatTierLabel(r.tier);
   const high = ["master", "grandmaster", "challenger"].includes(r.tier.toLowerCase());
-  return `${tier}${!high && r.division ? ` ${r.division}` : ""} · ${r.lp} LP`;
+  return `${tier}${!high && r.division ? ` ${r.division}` : ""} Â· ${r.lp} LP`;
 }
 
 function makeKpiCell(label, value, sub, onClick = null) {
@@ -159,13 +159,15 @@ const STEAM_SVG = `<svg class="icon" viewBox="0 0 24 24" fill="currentColor" ari
 
 const XBOX_SVG = `<svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm5.67 3.81A8.47 8.47 0 0 1 20.5 12a8.38 8.38 0 0 1-1.45 4.74c-.3-2.55-2.16-5.22-4.63-7.66 1.25-1.36 2.4-2.42 3.25-3.27zM12 3.5a8.42 8.42 0 0 1 4.1 1.07c-.87.64-2.18 1.72-4.1 3.36-1.92-1.64-3.23-2.72-4.1-3.36A8.42 8.42 0 0 1 12 3.5zM6.33 5.81c.85.85 2 1.91 3.25 3.27-2.47 2.44-4.33 5.11-4.63 7.66A8.38 8.38 0 0 1 3.5 12a8.47 8.47 0 0 1 2.83-6.19zM12 20.5a8.44 8.44 0 0 1-5.65-2.17c.5-2.15 2.44-4.76 5.65-7.41 3.21 2.65 5.15 5.26 5.65 7.41A8.44 8.44 0 0 1 12 20.5z"/></svg>`;
 
+const SPOTIFY_SVG = `<svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.5C6.2 1.5 1.5 6.2 1.5 12S6.2 22.5 12 22.5 22.5 17.8 22.5 12 17.8 1.5 12 1.5zm4.81 15.14a.75.75 0 0 1-1.03.25c-2.83-1.73-6.39-2.12-10.58-1.16a.75.75 0 1 1-.33-1.46c4.59-1.05 8.53-.6 11.69 1.34a.75.75 0 0 1 .25 1.03zm1.47-3.27a.94.94 0 0 1-1.29.31c-3.24-1.99-8.18-2.57-12.01-1.41a.94.94 0 0 1-.54-1.8c4.37-1.33 9.81-.68 13.53 1.61a.94.94 0 0 1 .31 1.29zm.13-3.4c-3.88-2.3-10.29-2.51-14-1.39a1.12 1.12 0 1 1-.65-2.15c4.26-1.29 11.33-1.04 15.79 1.61a1.12 1.12 0 0 1-1.14 1.93z"/></svg>`;
+
 export function renderHubPanel({ onOpenVault, onSelectSteamGame, onSelectXboxGame }) {
   const container = document.getElementById("hub-container");
   if (!container) return;
   container.innerHTML = "";
 
   const lolSkins = getLoLSkinCount();
-  const lolName = state.userData?.summoner || "david#papá";
+  const lolName = state.userData?.summoner || "david#papÃ¡";
   const lolRank = getLoLRankLabel();
   const lolMatches = Array.isArray(state.userData?.matches) ? state.userData.matches : [];
   const lolWins = lolMatches.filter((m) => m.win).length;
@@ -196,7 +198,7 @@ export function renderHubPanel({ onOpenVault, onSelectSteamGame, onSelectXboxGam
   title.textContent = "Personal Game Vault";
   const sub = document.createElement("p");
   sub.className = "hub-subtitle";
-  sub.textContent = "Unified archive of League of Legends cosmetics, Steam library & achievements, and Xbox games & Gamerscore.";
+  sub.textContent = "Unified archive of League of Legends cosmetics, Steam & Xbox achievements, and live Spotify Wrapped.";
   heroLeft.append(title, sub);
   hero.appendChild(heroLeft);
   container.appendChild(hero);
@@ -209,11 +211,11 @@ export function renderHubPanel({ onOpenVault, onSelectSteamGame, onSelectXboxGam
   const totalLibraryGames = (steamReady ? steamGames.length : 0) + (xboxReady ? xboxGames.length : 0);
   const gamesSub =
     steamReady && xboxReady
-      ? `${steamGames.length} Steam · ${xboxGames.length} Xbox`
+      ? `${steamGames.length} Steam Â· ${xboxGames.length} Xbox`
       : steamReady
-        ? `${steamGames.length} Steam · Xbox pending`
+        ? `${steamGames.length} Steam Â· Xbox pending`
         : xboxReady
-          ? `Steam pending · ${xboxGames.length} Xbox`
+          ? `Steam pending Â· ${xboxGames.length} Xbox`
           : "Connect Steam & Xbox API keys";
 
   kpi.append(
@@ -225,24 +227,24 @@ export function renderHubPanel({ onOpenVault, onSelectSteamGame, onSelectXboxGam
     ),
     makeKpiCell(
       "Xbox Gamerscore",
-      xboxReady ? `${xboxGs.toLocaleString()} G` : "—",
+      xboxReady ? `${xboxGs.toLocaleString()} G` : "â€”",
       xboxReady
-        ? `${xboxTrophies.toLocaleString()} achievements · ${state.xboxData.summary?.completedGames || 0} completed`
+        ? `${xboxTrophies.toLocaleString()} achievements Â· ${state.xboxData.summary?.completedGames || 0} completed`
         : `Gamertag: ${state.xboxGamertag}`,
       () => onOpenVault("xbox")
     ),
     makeKpiCell(
       "Steam Playtime",
-      steamReady ? formatPlaytimeHours(steamPlaytime) : "—",
+      steamReady ? formatPlaytimeHours(steamPlaytime) : "â€”",
       steamReady
-        ? `${state.steamData.summary?.playedGames || 0} played · ${formatPlaytimeHours(state.steamData.summary?.recent2WeeksMinutes || 0)} last 2w`
+        ? `${state.steamData.summary?.playedGames || 0} played Â· ${formatPlaytimeHours(state.steamData.summary?.recent2WeeksMinutes || 0)} last 2w`
         : `Profile: ${state.steamVanity}`,
       () => onOpenVault("steam")
     ),
     makeKpiCell(
       "LoL Collection",
       `${lolSkins.toLocaleString()} skins`,
-      lolMatches.length ? `${lolRank} · ${lolWins}W ${lolMatches.length - lolWins}L recent` : lolRank,
+      lolMatches.length ? `${lolRank} Â· ${lolWins}W ${lolMatches.length - lolWins}L recent` : lolRank,
       () => onOpenVault("lol")
     )
   );
@@ -267,8 +269,8 @@ export function renderHubPanel({ onOpenVault, onSelectSteamGame, onSelectXboxGam
       stats: [
         ["Skins Owned", lolSkins.toLocaleString()],
         ["Rank", lolRank],
-        ["Chromas", lolChromas ? lolChromas.toLocaleString() : "—"],
-        ["Recent Form", lolMatches.length ? `${lolWins}W ${lolMatches.length - lolWins}L` : "—"],
+        ["Chromas", lolChromas ? lolChromas.toLocaleString() : "â€”"],
+        ["Recent Form", lolMatches.length ? `${lolWins}W ${lolMatches.length - lolWins}L` : "â€”"],
       ],
       footerLeft: state.userData?.syncedAt
         ? `Synced ${formatRelativeTime(state.userData.syncedAt)}`
@@ -287,7 +289,7 @@ export function renderHubPanel({ onOpenVault, onSelectSteamGame, onSelectXboxGam
           ? "Demo"
           : "Live"
     : state.steamLoading
-      ? "Loading…"
+      ? "Loadingâ€¦"
       : "Setup";
 
   grid.appendChild(
@@ -301,11 +303,11 @@ export function renderHubPanel({ onOpenVault, onSelectSteamGame, onSelectXboxGam
       statusPillText: steamStatusText,
       statusPillCls: steamProfile?.currentGame ? "is-live" : "is-steam",
       stats: [
-        ["Owned Games", steamReady ? steamGames.length.toLocaleString() : "—"],
-        ["Total Playtime", steamReady ? formatPlaytimeHours(steamPlaytime) : "—"],
+        ["Owned Games", steamReady ? steamGames.length.toLocaleString() : "â€”"],
+        ["Total Playtime", steamReady ? formatPlaytimeHours(steamPlaytime) : "â€”"],
         [
           "Last 2 Weeks",
-          steamReady ? formatPlaytimeHours(state.steamData.summary?.recent2WeeksMinutes || 0) : "—",
+          steamReady ? formatPlaytimeHours(state.steamData.summary?.recent2WeeksMinutes || 0) : "â€”",
         ],
         [
           "Top Game",
@@ -329,7 +331,7 @@ export function renderHubPanel({ onOpenVault, onSelectSteamGame, onSelectXboxGam
         ? "Demo"
         : `${xboxGs.toLocaleString()} G`
     : state.xboxLoading
-      ? "Loading…"
+      ? "Loadingâ€¦"
       : "Setup";
 
   grid.appendChild(
@@ -343,12 +345,12 @@ export function renderHubPanel({ onOpenVault, onSelectSteamGame, onSelectXboxGam
       statusPillText: xboxStatusText,
       statusPillCls: xboxProfile?.currentGame ? "is-live" : "is-xbox",
       stats: [
-        ["Gamerscore", xboxReady ? `${xboxGs.toLocaleString()} G` : "—"],
-        ["Games Played", xboxReady ? xboxGames.length.toLocaleString() : "—"],
-        ["Achievements", xboxReady ? xboxTrophies.toLocaleString() : "—"],
+        ["Gamerscore", xboxReady ? `${xboxGs.toLocaleString()} G` : "â€”"],
+        ["Games Played", xboxReady ? xboxGames.length.toLocaleString() : "â€”"],
+        ["Achievements", xboxReady ? xboxTrophies.toLocaleString() : "â€”"],
         [
           "100% Completed",
-          xboxReady ? String(state.xboxData.summary?.completedGames || 0) : "—",
+          xboxReady ? String(state.xboxData.summary?.completedGames || 0) : "â€”",
         ],
       ],
       footerLeft: xboxReady
@@ -357,6 +359,64 @@ export function renderHubPanel({ onOpenVault, onSelectSteamGame, onSelectXboxGam
           : `Updated ${formatRelativeTime(state.xboxData.fetchedAt)}`
         : "Add OPENXBL_API_KEY or preview demo",
       onOpen: () => onOpenVault("xbox"),
+    })
+  );
+
+  // 4. Spotify Wrapped Card
+  const spData = state.spotifyDetails || state.spotifyNow;
+  const spReady = Boolean(spData?.configured);
+  const spTrack = spData?.track || null;
+  const spProfile = spData?.profile || null;
+  const spTopArtist = state.spotifyDetails?.topArtists?.[0]?.name || "";
+  const spTopSong = state.spotifyDetails?.topTracks?.[0]?.name || "";
+  const spStatusText = spReady
+    ? spData.isPlaying
+      ? "Listening"
+      : state.spotifyDemoMode
+        ? "Demo"
+        : "Wrapped"
+    : state.spotifyLoading
+      ? "Loadingâ€¦"
+      : "Setup";
+
+  grid.appendChild(
+    makeVaultCard({
+      cls: "is-spotify",
+      title: "Spotify Wrapped",
+      handle: spProfile?.displayName || "Today Â· Week Â· Month Â· 6M Â· All Time",
+      avatarUrl: spTrack?.albumArtSmall || spTrack?.albumArt || spProfile?.image || "",
+      fallbackSvg: SPOTIFY_SVG,
+      emblemCls: "is-spotify",
+      statusPillText: spStatusText,
+      statusPillCls: spData?.isPlaying ? "is-live" : "is-spotify",
+      stats: [
+        [
+          spData?.isPlaying ? "Now Playing" : "Last Played",
+          spReady && spTrack ? spTrack.name : "â€”",
+        ],
+        [
+          "Artist",
+          spReady && spTrack?.artists?.length ? spTrack.artists[0] : spTopArtist || "â€”",
+        ],
+        [
+          "Top Artist",
+          spTopArtist || (spReady ? "Open Wrapped" : "â€”"),
+        ],
+        [
+          spTopSong ? "Top Song" : "Wrapped Periods",
+          spTopSong || "Today Â· 1W Â· 1M Â· 6M Â· All",
+        ],
+      ],
+      footerLeft: spReady
+        ? state.spotifyDemoMode
+          ? "Viewing demo preview"
+          : spData.isPlaying
+            ? "Live on Spotify"
+            : spData.playedAt
+              ? `Last played ${formatRelativeTime(spData.playedAt)}`
+              : "Today, Week, Month, 6M & All Time"
+        : "Connect Spotify to unlock Wrapped",
+      onOpen: () => onOpenVault("spotify"),
     })
   );
 
@@ -394,7 +454,7 @@ export function renderHubPanel({ onOpenVault, onSelectSteamGame, onSelectXboxGam
         image: g.displayImage,
         badge: `${g.currentGamerscore}/${g.maxGamerscore} G`,
         metaLeft: g.lastTimePlayed ? formatRelativeTime(g.lastTimePlayed) : g.devices[0] || "Xbox",
-        metaRight: `${g.earnedAchievements} trophies · ${g.progressPercentage}%`,
+        metaRight: `${g.earnedAchievements} trophies Â· ${g.progressPercentage}%`,
         pct: g.progressPercentage,
         onClick: () => onSelectXboxGame(g.titleId),
       });

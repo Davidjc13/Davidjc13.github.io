@@ -598,6 +598,12 @@
   color: var(--xbox);
 }
 
+.vault-emblem.is-spotify {
+  background: var(--spotify-soft);
+  border-color: var(--spotify-border);
+  color: var(--spotify);
+}
+
 .vault-ext-link {
   display: inline-flex;
   align-items: center;
@@ -638,6 +644,12 @@
   background: var(--xbox-soft);
   border-color: var(--xbox-border);
   color: var(--xbox);
+}
+
+.vault-pill.is-spotify {
+  background: var(--spotify-soft);
+  border-color: var(--spotify-border);
+  color: var(--spotify-bright);
 }
 
 .vault-pill.is-live {

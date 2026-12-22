@@ -7,8 +7,8 @@ import {
   DDRAGON_BASE,
   LANYARD_API_BASE,
   state,
-} from "./state.js?v=14";
-import { getShareHashFromUrl, normalizeRarity, normalizeSlug } from "./utils.js?v=14";
+} from "./state.js?v=15";
+import { getShareHashFromUrl, normalizeRarity, normalizeSlug } from "./utils.js?v=15";
 
 export async function loadLocalSkinData() {
   const shared = getShareHashFromUrl();
@@ -289,9 +289,12 @@ export async function fetchWorkerSpotifyNow(bust = false) {
   return res.json();
 }
 
+const SPOTIFY_VALID_RANGES = new Set(["today", "this_week", "short_term", "medium_term", "long_term"]);
+
 export async function fetchWorkerSpotifyDetails(range = "this_week", bust = false) {
-  const safeRange = range === "short_term" ? "short_term" : "this_week";
-  const qs = `?range=${encodeURIComponent(safeRange)}${bust ? "&bust=1" : ""}`;
+  const safeRange = SPOTIFY_VALID_RANGES.has(range) ? range : "this_week";
+  const tzOffset = new Date().getTimezoneOffset();
+  const qs = `?range=${encodeURIComponent(safeRange)}&tzOffset=${encodeURIComponent(tzOffset)}${bust ? "&bust=1" : ""}`;
   const res = await fetch(`${state.liveApiUrl}/api/spotify/details${qs}`, { cache: "no-store" });
   if (!res.ok) {
     const errBody = await res.json().catch(() => ({}));

@@ -1,5 +1,5 @@
-import { APP_BASE, state } from "./state.js?v=14";
-import { canonicalChampSlug } from "./utils.js?v=14";
+import { APP_BASE, state } from "./state.js?v=15";
+import { canonicalChampSlug } from "./utils.js?v=15";
 
 const LOL_SUBTABS = new Set(["inventory", "live", "matches"]);
 
@@ -190,10 +190,10 @@ export function updateDocumentTitle() {
       );
       const cached = state.steamAchievementsByApp.get(String(state.steamSelectedAppId));
       const gameName = game?.name || cached?.gameName || `App ${state.steamSelectedAppId}`;
-      document.title = `${gameName} Trophies — ${profileName} (Steam)`;
+      document.title = `${gameName} Trophies â€” ${profileName} (Steam)`;
       return;
     }
-    document.title = `Steam Vault — ${profileName}`;
+    document.title = `Steam Vault â€” ${profileName}`;
     return;
   }
 
@@ -204,31 +204,31 @@ export function updateDocumentTitle() {
         (g) => String(g.titleId) === String(state.xboxSelectedTitleId)
       );
       const gameName = game?.name || `Title ${state.xboxSelectedTitleId}`;
-      document.title = `${gameName} Achievements — ${gamertag} (Xbox)`;
+      document.title = `${gameName} Achievements â€” ${gamertag} (Xbox)`;
       return;
     }
-    document.title = `Xbox Vault — ${gamertag}`;
+    document.title = `Xbox Vault â€” ${gamertag}`;
     return;
   }
 
   if (state.activeVault === "spotify") {
     const sp = state.spotifyNow;
     document.title =
-      sp?.isPlaying && sp.track ? `${sp.track.name} — Spotify Vault` : "Spotify — Game Vault";
+      sp?.isPlaying && sp.track ? `${sp.track.name} â€” Spotify Vault` : "Spotify â€” Game Vault";
     return;
   }
 
   // LoL Vault
   const name = state.userData?.summoner || "LoL";
   if (state.activeChamp) {
-    document.title = `${state.activeChamp.name} Skins — ${name}`;
+    document.title = `${state.activeChamp.name} Skins â€” ${name}`;
   } else if (state.activeTab === "inventory") {
-    document.title = `Inventory — ${name}`;
+    document.title = `Inventory â€” ${name}`;
   } else if (state.activeTab === "live") {
-    document.title = state.liveGame?.inGame ? `Live Match — ${name}` : `Live — ${name}`;
+    document.title = state.liveGame?.inGame ? `Live Match â€” ${name}` : `Live â€” ${name}`;
   } else if (state.activeTab === "matches") {
-    document.title = `Matches — ${name}`;
+    document.title = `Matches â€” ${name}`;
   } else {
-    document.title = `${name} — LoL Vault`;
+    document.title = `${name} â€” LoL Vault`;
   }
 }

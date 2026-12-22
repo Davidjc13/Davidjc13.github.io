@@ -1,6 +1,6 @@
-import { DDRAGON_BASE, LOCAL_API_STORAGE_KEY, QUEUE_LABELS, state } from "../state.js?v=14";
-import { LIVE_ROLE_META, orderTeamByPosition } from "../roles.js?v=14";
-import { buildChampionUrl } from "../router.js?v=14";
+import { DDRAGON_BASE, LOCAL_API_STORAGE_KEY, QUEUE_LABELS, state } from "../state.js?v=15";
+import { LIVE_ROLE_META, orderTeamByPosition } from "../roles.js?v=15";
+import { buildChampionUrl } from "../router.js?v=15";
 import {
   createIcon,
   formatClock,
@@ -9,10 +9,10 @@ import {
   getChampIconUrl,
   getProfileIconUrl,
   showToast,
-} from "../utils.js?v=14";
+} from "../utils.js?v=15";
 
 export function createDemoLiveGame() {
-  const myName = state.userData?.summoner || "david#papá";
+  const myName = state.userData?.summoner || "david#papÃ¡";
   return {
     inGame: true,
     isDemoLive: true,
@@ -225,7 +225,7 @@ export function renderLivePanel({ onSelectChampion, onSwitchTab, onRefreshLive, 
           rankWrap.textContent = `${t}${div}`;
           const sub = document.createElement("div");
           sub.className = "live-rank-sub";
-          sub.textContent = `${p.rank.lp} LP · ${wr}%`;
+          sub.textContent = `${p.rank.lp} LP Â· ${wr}%`;
           rankWrap.appendChild(sub);
         } else {
           const sub = document.createElement("span");
@@ -285,7 +285,7 @@ export function renderLivePanel({ onSelectChampion, onSwitchTab, onRefreshLive, 
       try {
         localStorage.setItem(LOCAL_API_STORAGE_KEY, val);
       } catch {}
-      showToast("Connecting to Worker…");
+      showToast("Connecting to Workerâ€¦");
       await onConnectWorker();
     });
 
@@ -304,7 +304,7 @@ export function renderLivePanel({ onSelectChampion, onSwitchTab, onRefreshLive, 
   if (state.liveGameLoading && !state.liveGame) {
     const panel = document.createElement("div");
     panel.className = "state-panel";
-    panel.innerHTML = `<div class="spinner"></div><p>Checking live game status…</p>`;
+    panel.innerHTML = `<div class="spinner"></div><p>Checking live game statusâ€¦</p>`;
     container.appendChild(panel);
     return;
   }
@@ -314,7 +314,7 @@ export function renderLivePanel({ onSelectChampion, onSwitchTab, onRefreshLive, 
   panel.className = "state-panel";
   const summ = state.userData?.summoner || "Summoner";
   const checked = state.liveGame?.checkedAt
-    ? ` Last checked ${formatRelativeTime(state.liveGame.checkedAt)} · auto-refreshes every 30s.`
+    ? ` Last checked ${formatRelativeTime(state.liveGame.checkedAt)} Â· auto-refreshes every 30s.`
     : "";
 
   const h2 = document.createElement("h2");

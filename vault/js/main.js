@@ -4,7 +4,7 @@ import {
   resolveLiveApiUrl,
   resolveVaultConfig,
   state,
-} from "./state.js?v=14";
+} from "./state.js?v=15";
 import {
   fetchCDragonInventoryCatalogs,
   fetchCDragonRarities,
@@ -23,7 +23,7 @@ import {
   loadLocalSkinData,
   loadLocalSteamData,
   loadLocalXboxData,
-} from "./api.js?v=14";
+} from "./api.js?v=15";
 import {
   buildChampionUrl,
   buildHubUrl,
@@ -34,12 +34,12 @@ import {
   getRouteFromLocation,
   pushOrReplaceUrl,
   updateDocumentTitle,
-} from "./router.js?v=14";
+} from "./router.js?v=15";
 import {
   encodeShareHash,
   normalizeSlug,
   showToast,
-} from "./utils.js?v=14";
+} from "./utils.js?v=15";
 import {
   getDiscordHandle,
   renderCompactDiscord,
@@ -47,30 +47,30 @@ import {
   renderHeaderAndKpi,
   renderLiveIndicators,
   renderVaultIdentityAndNav,
-} from "./views/header.js?v=14";
+} from "./views/header.js?v=15";
 import {
   closeModal,
   renderSkins,
   stepModal,
-} from "./views/skins.js?v=14";
-import { renderInventory } from "./views/inventory.js?v=14";
-import { renderMatches } from "./views/matches.js?v=14";
-import { renderLivePanel } from "./views/live.js?v=14";
+} from "./views/skins.js?v=15";
+import { renderInventory } from "./views/inventory.js?v=15";
+import { renderMatches } from "./views/matches.js?v=15";
+import { renderLivePanel } from "./views/live.js?v=15";
 import {
   createDemoSpotifyData,
   renderSpotifyPanel,
-} from "./views/spotify.js?v=14";
-import { renderHubPanel } from "./views/hub.js?v=14";
+} from "./views/spotify.js?v=15";
+import { renderHubPanel } from "./views/hub.js?v=15";
 import {
   createDemoSteamAchievements,
   createDemoSteamData,
   renderSteamPanel,
-} from "./views/steam.js?v=14";
+} from "./views/steam.js?v=15";
 import {
   createDemoXboxAchievements,
   createDemoXboxData,
   renderXboxPanel,
-} from "./views/xbox.js?v=14";
+} from "./views/xbox.js?v=15";
 
 // --- View Render Helpers ---
 function renderHub() {
@@ -118,6 +118,7 @@ function renderSpotify() {
     onExitDemo: () => {
       state.spotifyDemoMode = false;
       state.spotifyDetails = null;
+      state.spotifyDetailsByRange.clear();
       state.spotifyNow = null;
       refreshSpotifyNow(true, false);
       refreshSpotifyDetails(state.spotifyRange, false);
@@ -729,6 +730,7 @@ async function refreshSpotifyNow(rerender = true, bust = false) {
     if (rerender) {
       renderCompactSpotify(handleTrackEnded);
       if (state.activeVault === "spotify") renderSpotify();
+      if (state.activeVault === "hub") renderHub();
     }
     updateDocumentTitle();
   } catch (err) {
@@ -743,12 +745,40 @@ async function refreshSpotifyDetails(range = state.spotifyRange, bust = false) {
     return;
   }
   state.spotifyRange = range;
+  if (bust) {
+    state.spotifyDetailsByRange.delete(range);
+  } else {
+    const cached = state.spotifyDetailsByRange.get(range);
+    if (cached && Date.now() - cached.cachedAt < 120000) {
+      state.spotifyDetails = {
+        ...cached.data,
+        ...(state.spotifyNow?.configured
+          ? {
+              isPlaying: state.spotifyNow.isPlaying,
+              isLiveNow: state.spotifyNow.isLiveNow,
+              progressMs: state.spotifyNow.progressMs,
+              playedAt: state.spotifyNow.playedAt,
+              track: state.spotifyNow.track,
+              profile: state.spotifyNow.profile || cached.data.profile || null,
+            }
+          : {}),
+      };
+      state.spotifyError = "";
+      if (state.activeVault === "spotify") renderSpotify();
+      if (state.activeVault === "hub") renderHub();
+      return;
+    }
+  }
+
   state.spotifyLoading = true;
   state.spotifyError = "";
   if (state.activeVault === "spotify") renderSpotify();
 
   try {
     const data = await fetchWorkerSpotifyDetails(range, bust);
+    if (data && data.configured) {
+      state.spotifyDetailsByRange.set(range, { data, cachedAt: Date.now() });
+    }
     state.spotifyDetails = data;
     state.spotifyNow = {
       configured: data.configured,
@@ -769,6 +799,7 @@ async function refreshSpotifyDetails(range = state.spotifyRange, bust = false) {
   } finally {
     state.spotifyLoading = false;
     if (state.activeVault === "spotify") renderSpotify();
+    if (state.activeVault === "hub") renderHub();
     updateDocumentTitle();
   }
 }

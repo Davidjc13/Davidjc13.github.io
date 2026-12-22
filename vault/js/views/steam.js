@@ -1,5 +1,5 @@
-import { state } from "../state.js?v=14";
-import { buildSteamUrl } from "../router.js?v=14";
+import { state } from "../state.js?v=15";
+import { buildSteamUrl } from "../router.js?v=15";
 import {
   createIcon,
   formatPlaytimeHours,
@@ -7,7 +7,7 @@ import {
   formatShortDate,
   safeExternalUrl,
   showToast,
-} from "../utils.js?v=14";
+} from "../utils.js?v=15";
 
 export function createDemoSteamData() {
   const now = Date.now();
@@ -365,9 +365,9 @@ function renderTrophySpotlight(container, game, { onBack, onReloadTrophies }) {
     const pHead = document.createElement("div");
     pHead.className = "game-progress-head";
     const leftTxt = document.createElement("span");
-    leftTxt.textContent = `${sum.unlocked} / ${sum.total} achievements unlocked${sum.rareUnlocked ? ` · ${sum.rareUnlocked} rare (<10%)` : ""}`;
+    leftTxt.textContent = `${sum.unlocked} / ${sum.total} achievements unlocked${sum.rareUnlocked ? ` Â· ${sum.rareUnlocked} rare (<10%)` : ""}`;
     const rightTxt = document.createElement("span");
-    rightTxt.textContent = sum.isPerfect ? "100% ★ Perfect" : `${sum.pct}%`;
+    rightTxt.textContent = sum.isPerfect ? "100% â˜… Perfect" : `${sum.pct}%`;
     pHead.append(leftTxt, rightTxt);
 
     const track = document.createElement("div");
@@ -389,7 +389,7 @@ function renderTrophySpotlight(container, game, { onBack, onReloadTrophies }) {
   if (state.steamAchievementsLoading && !achData) {
     const panel = document.createElement("div");
     panel.className = "state-panel";
-    panel.innerHTML = `<div class="spinner"></div><p>Loading Steam achievements &amp; global rarity…</p>`;
+    panel.innerHTML = `<div class="spinner"></div><p>Loading Steam achievements &amp; global rarityâ€¦</p>`;
     container.appendChild(panel);
     return;
   }
@@ -437,7 +437,7 @@ function renderTrophySpotlight(container, game, { onBack, onReloadTrophies }) {
   const searchInput = document.createElement("input");
   searchInput.type = "search";
   searchInput.className = "input";
-  searchInput.placeholder = "Search achievements…";
+  searchInput.placeholder = "Search achievementsâ€¦";
   searchInput.value = state.steamTrophySearch;
   searchInput.addEventListener("input", (e) => {
     state.steamTrophySearch = e.target.value;
@@ -476,7 +476,7 @@ function renderTrophySpotlight(container, game, { onBack, onReloadTrophies }) {
     ["unlocked-first", "Unlocked First"],
     ["unlock-date", "Recently Unlocked"],
     ["rarest", "Rarest First"],
-    ["name-asc", "Name (A–Z)"],
+    ["name-asc", "Name (Aâ€“Z)"],
   ];
   for (const [val, lbl] of sortOpts) {
     const o = document.createElement("option");
@@ -636,7 +636,7 @@ export function renderSteamPanel({
   if (state.steamLoading && !data && !state.steamDemoMode) {
     const panel = document.createElement("div");
     panel.className = "state-panel";
-    panel.innerHTML = `<div class="spinner"></div><p>Loading Steam library for <strong>${state.steamVanity}</strong>…</p>`;
+    panel.innerHTML = `<div class="spinner"></div><p>Loading Steam library for <strong>${state.steamVanity}</strong>â€¦</p>`;
     container.appendChild(panel);
     return;
   }
@@ -762,7 +762,7 @@ export function renderSteamPanel({
   const searchInput = document.createElement("input");
   searchInput.type = "search";
   searchInput.className = "input";
-  searchInput.placeholder = "Search Steam games…";
+  searchInput.placeholder = "Search Steam gamesâ€¦";
   searchInput.value = state.steamSearch;
   searchInput.addEventListener("input", (e) => {
     state.steamSearch = e.target.value;
@@ -802,7 +802,7 @@ export function renderSteamPanel({
     ["playtime-desc", "Most Played"],
     ["recent-desc", "Recently Played"],
     ["completion-desc", "Completion %"],
-    ["name-asc", "Name (A–Z)"],
+    ["name-asc", "Name (Aâ€“Z)"],
   ];
   for (const [val, lbl] of sortOptions) {
     const o = document.createElement("option");
@@ -887,7 +887,7 @@ function renderLibrary(libraryWrap, resultsMeta, allGames, onSelectGame) {
     return b.playtimeForever - a.playtimeForever;
   });
 
-  resultsMeta.textContent = `Showing ${filtered.length} of ${allGames.length} Steam games · Click any game to view achievements`;
+  resultsMeta.textContent = `Showing ${filtered.length} of ${allGames.length} Steam games Â· Click any game to view achievements`;
 
   if (!filtered.length) {
     const empty = document.createElement("div");
@@ -938,7 +938,7 @@ function renderLibrary(libraryWrap, resultsMeta, allGames, onSelectGame) {
       if (sum && sum.total > 0) {
         const ph = document.createElement("div");
         ph.className = "game-progress-head";
-        ph.innerHTML = `<span>${sum.unlocked}/${sum.total}</span><span>${sum.isPerfect ? "100% ★" : `${sum.pct}%`}</span>`;
+        ph.innerHTML = `<span>${sum.unlocked}/${sum.total}</span><span>${sum.isPerfect ? "100% â˜…" : `${sum.pct}%`}</span>`;
         const tr = document.createElement("div");
         tr.className = "progress-track";
         const fl = document.createElement("div");
@@ -949,7 +949,7 @@ function renderLibrary(libraryWrap, resultsMeta, allGames, onSelectGame) {
       } else {
         const hint = document.createElement("span");
         hint.className = "vault-section-meta";
-        hint.textContent = g.hasStats ? "View trophies →" : "Inspect";
+        hint.textContent = g.hasStats ? "View trophies â†’" : "Inspect";
         prog.appendChild(hint);
       }
 
@@ -992,7 +992,7 @@ function renderLibrary(libraryWrap, resultsMeta, allGames, onSelectGame) {
     const topBadge = document.createElement("span");
     topBadge.className = `game-badge-top ${sum?.isPerfect ? "is-perfect" : ""}`;
     topBadge.textContent = sum?.isPerfect
-      ? "100% ★"
+      ? "100% â˜…"
       : formatPlaytimeHours(g.playtimeForever);
     media.appendChild(topBadge);
 

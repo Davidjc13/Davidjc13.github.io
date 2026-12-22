@@ -1,12 +1,22 @@
-import { DDRAGON_BASE, getSpotifyProfileInfo, state } from "../state.js?v=14";
-import { getSpotifyLiveProgressMs } from "./header.js?v=14";
+import { DDRAGON_BASE, getSpotifyProfileInfo, state } from "../state.js?v=15";
+import { getSpotifyLiveProgressMs } from "./header.js?v=15";
 import {
   createIcon,
   formatRelativeTime,
   formatTrackMs,
   getProfileIconUrl,
   safeExternalUrl,
-} from "../utils.js?v=14";
+} from "../utils.js?v=15";
+
+const WRAPPED_RANGES = [
+  { key: "today", label: "Today", subtitle: "Songs and artists played today" },
+  { key: "this_week", label: "This Week", subtitle: "Most listened over the last 7 days" },
+  { key: "short_term", label: "This Month", subtitle: "Most listened over the last 4 weeks" },
+  { key: "medium_term", label: "6 Months", subtitle: "Most listened over the last 6 months" },
+  { key: "long_term", label: "All Time", subtitle: "All-time Spotify favorites" },
+];
+
+const RANGE_BY_KEY = Object.fromEntries(WRAPPED_RANGES.map((r) => [r.key, r]));
 
 export function createDemoSpotifyData() {
   const now = Date.now();
@@ -21,8 +31,12 @@ export function createDemoSpotifyData() {
     albumArtSmall: `${DDRAGON_BASE}/cdn/${patch}/img/champion/Ahri.png`,
     durationMs: 235000,
     url: "https://open.spotify.com/",
-    playCount: 4,
   };
+  const recent = [
+    { ...demoTrack, playedAt: new Date(now - 5 * 60 * 1000).toISOString() },
+    { id: "r2", name: "POP/STARS", artists: ["K/DA", "Madison Beer"], album: "POP/STARS", albumArtSmall: `${DDRAGON_BASE}/cdn/${patch}/img/champion/Akali.png`, durationMs: 191000, playedAt: new Date(now - 18 * 60 * 1000).toISOString(), url: "https://open.spotify.com/" },
+    { id: "r3", name: "Enemy (with JID)", artists: ["Imagine Dragons", "JID"], album: "Arcane", albumArtSmall: `${DDRAGON_BASE}/cdn/${patch}/img/champion/Jinx.png`, durationMs: 173000, playedAt: new Date(now - 42 * 60 * 1000).toISOString(), url: "https://open.spotify.com/" },
+  ];
   return {
     configured: true,
     isDemoSpotify: true,
@@ -34,23 +48,27 @@ export function createDemoSpotifyData() {
     progressMs: 92000,
     playedAt: "",
     track: demoTrack,
+    topGenres: ["electronic", "alternative rock", "synth-pop"],
     topArtists: [
-      { id: "a1", name: "Daft Punk", image: `${DDRAGON_BASE}/cdn/${patch}/img/champion/Ekko.png`, genres: ["french house", "electronic"], playCount: 8, url: "https://open.spotify.com/" },
-      { id: "a2", name: "Linkin Park", image: `${DDRAGON_BASE}/cdn/${patch}/img/champion/Vi.png`, genres: ["alternative rock"], playCount: 6, url: "https://open.spotify.com/" },
-      { id: "a3", name: "Arctic Monkeys", image: `${DDRAGON_BASE}/cdn/${patch}/img/champion/Ezreal.png`, genres: ["indie rock"], playCount: 5, url: "https://open.spotify.com/" },
-      { id: "a4", name: "The Weeknd", image: `${DDRAGON_BASE}/cdn/${patch}/img/champion/Yasuo.png`, genres: ["synth-pop"], playCount: 4, url: "https://open.spotify.com/" },
+      { id: "a1", name: "Daft Punk", image: `${DDRAGON_BASE}/cdn/${patch}/img/champion/Ekko.png`, genres: ["french house", "electronic"], url: "https://open.spotify.com/" },
+      { id: "a2", name: "Linkin Park", image: `${DDRAGON_BASE}/cdn/${patch}/img/champion/Vi.png`, genres: ["alternative rock"], url: "https://open.spotify.com/" },
+      { id: "a3", name: "Arctic Monkeys", image: `${DDRAGON_BASE}/cdn/${patch}/img/champion/Ezreal.png`, genres: ["indie rock"], url: "https://open.spotify.com/" },
+      { id: "a4", name: "The Weeknd", image: `${DDRAGON_BASE}/cdn/${patch}/img/champion/Yasuo.png`, genres: ["synth-pop"], url: "https://open.spotify.com/" },
     ],
     topTracks: [
       demoTrack,
-      { id: "t2", name: "POP/STARS", artists: ["K/DA", "Madison Beer"], album: "POP/STARS", albumArtSmall: `${DDRAGON_BASE}/cdn/${patch}/img/champion/Akali.png`, durationMs: 191000, playCount: 3, url: "https://open.spotify.com/" },
-      { id: "t3", name: "Enemy (with JID)", artists: ["Imagine Dragons", "JID"], album: "Arcane", albumArtSmall: `${DDRAGON_BASE}/cdn/${patch}/img/champion/Jinx.png`, durationMs: 173000, playCount: 2, url: "https://open.spotify.com/" },
+      { id: "t2", name: "POP/STARS", artists: ["K/DA", "Madison Beer"], album: "POP/STARS", albumArtSmall: `${DDRAGON_BASE}/cdn/${patch}/img/champion/Akali.png`, durationMs: 191000, url: "https://open.spotify.com/" },
+      { id: "t3", name: "Enemy (with JID)", artists: ["Imagine Dragons", "JID"], album: "Arcane", albumArtSmall: `${DDRAGON_BASE}/cdn/${patch}/img/champion/Jinx.png`, durationMs: 173000, url: "https://open.spotify.com/" },
     ],
-    recentTracks: [
-      { ...demoTrack, playedAt: new Date(now - 5 * 60 * 1000).toISOString() },
-      { id: "r2", name: "POP/STARS", artists: ["K/DA", "Madison Beer"], album: "POP/STARS", albumArtSmall: `${DDRAGON_BASE}/cdn/${patch}/img/champion/Akali.png`, durationMs: 191000, playedAt: new Date(now - 18 * 60 * 1000).toISOString(), url: "https://open.spotify.com/" },
-      { id: "r3", name: "Enemy (with JID)", artists: ["Imagine Dragons", "JID"], album: "Arcane", albumArtSmall: `${DDRAGON_BASE}/cdn/${patch}/img/champion/Jinx.png`, durationMs: 173000, playedAt: new Date(now - 42 * 60 * 1000).toISOString(), url: "https://open.spotify.com/" },
-    ],
+    todayTracks: recent,
+    recentTracks: recent,
   };
+}
+
+function getLocalStartOfTodayMs() {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  return d.getTime();
 }
 
 function buildTrackRow(track, idxLabel, rightLabel) {
@@ -81,7 +99,7 @@ function buildTrackRow(track, idxLabel, rightLabel) {
   const artEl = document.createElement("div");
   artEl.className = "track-artist";
   const artists = Array.isArray(track.artists) ? track.artists.join(", ") : "";
-  artEl.textContent = track.album ? `${artists} · ${track.album}` : artists;
+  artEl.textContent = track.album ? `${artists} Â· ${track.album}` : artists;
   meta.append(nameEl, artEl);
 
   const right = document.createElement("span");
@@ -90,6 +108,61 @@ function buildTrackRow(track, idxLabel, rightLabel) {
 
   row.append(idx, img, meta, right);
   return row;
+}
+
+function buildWrappedHighlightCard({ eyebrow, title, subtitle, imageUrl, isRound = false, url = "", pills = [] }) {
+  const safeUrl = safeExternalUrl(url);
+  const card = document.createElement(safeUrl ? "a" : "div");
+  card.className = "wrapped-highlight-card";
+  if (safeUrl) {
+    card.href = safeUrl;
+    card.target = "_blank";
+    card.rel = "noopener";
+  }
+
+  const label = document.createElement("div");
+  label.className = "wrapped-highlight-eyebrow";
+  label.textContent = eyebrow;
+  card.appendChild(label);
+
+  if (pills.length) {
+    const pillRow = document.createElement("div");
+    pillRow.className = "wrapped-genre-pills";
+    for (const g of pills) {
+      const pill = document.createElement("span");
+      pill.className = "wrapped-genre-pill";
+      pill.textContent = g;
+      pillRow.appendChild(pill);
+    }
+    card.appendChild(pillRow);
+    return card;
+  }
+
+  const body = document.createElement("div");
+  body.className = "wrapped-highlight-body";
+
+  if (imageUrl) {
+    const img = document.createElement("img");
+    img.className = `wrapped-highlight-img${isRound ? " is-round" : ""}`;
+    img.src = imageUrl;
+    img.alt = title;
+    img.loading = "lazy";
+    body.appendChild(img);
+  }
+
+  const text = document.createElement("div");
+  text.className = "wrapped-highlight-text";
+  const tEl = document.createElement("div");
+  tEl.className = "wrapped-highlight-title";
+  tEl.textContent = title;
+  const sEl = document.createElement("div");
+  sEl.className = "wrapped-highlight-sub";
+  sEl.textContent = subtitle;
+  text.append(tEl, sEl);
+  body.appendChild(text);
+
+  card.appendChild(body);
+  return card;
 }
 
 export function renderSpotifyPanel({ onFetchDetails, onEnterDemo, onExitDemo }) {
@@ -102,7 +175,7 @@ export function renderSpotifyPanel({ onFetchDetails, onEnterDemo, onExitDemo }) 
   if (state.spotifyLoading && !details && !state.spotifyDemoMode) {
     const panel = document.createElement("div");
     panel.className = "state-panel";
-    panel.innerHTML = `<div class="spinner"></div><p>Loading Spotify activity…</p>`;
+    panel.innerHTML = `<div class="spinner"></div><p>Loading Spotify Wrappedâ€¦</p>`;
     container.appendChild(panel);
     return;
   }
@@ -123,8 +196,8 @@ export function renderSpotifyPanel({ onFetchDetails, onEnterDemo, onExitDemo }) 
     const panel = document.createElement("div");
     panel.className = "state-panel";
     panel.innerHTML = `
-      <h2>Connect Spotify</h2>
-      <p>Display what you're listening to in the header banner along with your <strong>This Week</strong> and <strong>Last 4 Weeks</strong> listening stats.</p>
+      <h2>Connect Spotify Wrapped</h2>
+      <p>Display what you're listening to live along with your <strong>Today</strong>, <strong>This Week</strong>, <strong>This Month</strong>, <strong>6 Months</strong>, and <strong>All Time</strong> Wrapped.</p>
       <div class="setup-card">
         <strong>Setup:</strong>
         <ol>
@@ -162,7 +235,7 @@ export function renderSpotifyPanel({ onFetchDetails, onEnterDemo, onExitDemo }) 
     const panel = document.createElement("div");
     panel.className = "state-panel";
     const h2 = document.createElement("h2");
-    h2.textContent = "Could not load Spotify data";
+    h2.textContent = "Could not load Spotify Wrapped";
     const p = document.createElement("p");
     p.textContent = state.spotifyError;
     const actions = document.createElement("div");
@@ -180,6 +253,9 @@ export function renderSpotifyPanel({ onFetchDetails, onEnterDemo, onExitDemo }) 
 
   const data = details || now;
   if (!data) return;
+
+  const activeRange = RANGE_BY_KEY[state.spotifyRange] ? state.spotifyRange : "this_week";
+  const rangeMeta = RANGE_BY_KEY[activeRange];
 
   // 1. Editorial Now Playing Hero
   const hero = document.createElement("div");
@@ -209,14 +285,14 @@ export function renderSpotifyPanel({ onFetchDetails, onEnterDemo, onExitDemo }) 
   if (data.isPlaying) {
     const dot = document.createElement("span");
     dot.className = "status-dot is-spotify";
-    statusEl.append(dot, document.createTextNode(state.spotifyDemoMode ? "Listening · Demo" : "Listening now"));
+    statusEl.append(dot, document.createTextNode(state.spotifyDemoMode ? "Listening Â· Demo" : "Listening now"));
   } else if (data.isLiveNow) {
     statusEl.textContent = "Paused on Spotify";
   } else if (track) {
-    const ago = data.playedAt ? ` · ${formatRelativeTime(data.playedAt)}` : "";
+    const ago = data.playedAt ? ` Â· ${formatRelativeTime(data.playedAt)}` : "";
     statusEl.textContent = `Last played${ago}`;
   } else {
-    statusEl.textContent = "Spotify";
+    statusEl.textContent = "Spotify Wrapped";
   }
 
   const titleEl = document.createElement("h2");
@@ -227,7 +303,7 @@ export function renderSpotifyPanel({ onFetchDetails, onEnterDemo, onExitDemo }) 
   subEl.className = "spotify-hero-sub";
   if (track) {
     const artists = Array.isArray(track.artists) ? track.artists.join(", ") : "";
-    subEl.textContent = track.album ? `${artists} · ${track.album}` : artists;
+    subEl.textContent = track.album ? `${artists} Â· ${track.album}` : artists;
   } else {
     subEl.textContent = "Start playback on Spotify to display live status.";
   }
@@ -305,9 +381,9 @@ export function renderSpotifyPanel({ onFetchDetails, onEnterDemo, onExitDemo }) 
     refBtn.disabled = state.spotifyLoading;
     refBtn.append(
       createIcon("refresh", true),
-      document.createTextNode(state.spotifyLoading ? "Refreshing…" : "Refresh")
+      document.createTextNode(state.spotifyLoading ? "Refreshingâ€¦" : "Refresh")
     );
-    refBtn.addEventListener("click", () => onFetchDetails(state.spotifyRange, true));
+    refBtn.addEventListener("click", () => onFetchDetails(activeRange, true));
     actions.appendChild(refBtn);
   }
 
@@ -316,44 +392,37 @@ export function renderSpotifyPanel({ onFetchDetails, onEnterDemo, onExitDemo }) 
   hero.appendChild(inner);
   container.appendChild(hero);
 
-  // 2. Top Artists + Range Switcher (This Week & Last 4 Weeks only)
-  const rangeLabels = {
-    this_week: "This Week",
-    short_term: "Last 4 Weeks",
-  };
-
+  // 2. Spotify Wrapped Header + 5-Range Switcher (Today, This Week, This Month, 6 Months, All Time)
   const sectionBar = document.createElement("div");
   sectionBar.className = "section-bar";
 
   const headText = document.createElement("div");
   const title = document.createElement("h3");
   title.className = "section-title";
-  title.textContent = "Top Artists";
+  title.textContent = `Spotify Wrapped Â· ${rangeMeta.label}`;
   const subtitle = document.createElement("p");
   subtitle.className = "section-subtitle";
-  subtitle.textContent =
-    state.spotifyRange === "this_week"
-      ? "Most played over the last 7 days"
-      : "Most listened over the last 4 weeks";
+  subtitle.textContent = rangeMeta.subtitle;
   headText.append(title, subtitle);
 
   const seg = document.createElement("div");
-  seg.className = "segmented";
+  seg.className = "segmented spotify-range-seg";
   seg.setAttribute("role", "group");
-  seg.setAttribute("aria-label", "Spotify time range");
+  seg.setAttribute("aria-label", "Spotify Wrapped time range");
 
-  for (const [key, label] of Object.entries(rangeLabels)) {
+  for (const r of WRAPPED_RANGES) {
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = `seg-btn${state.spotifyRange === key ? " active" : ""}`;
-    btn.textContent = label;
+    btn.className = `seg-btn${activeRange === r.key ? " active" : ""}`;
+    btn.textContent = r.label;
+    btn.disabled = state.spotifyLoading && activeRange !== r.key;
     btn.addEventListener("click", () => {
-      if (state.spotifyRange === key) return;
-      state.spotifyRange = key;
+      if (activeRange === r.key) return;
+      state.spotifyRange = r.key;
       if (state.spotifyDemoMode) {
         renderSpotifyPanel({ onFetchDetails, onEnterDemo, onExitDemo });
       } else {
-        onFetchDetails(key, false);
+        onFetchDetails(r.key, false);
       }
     });
     seg.appendChild(btn);
@@ -362,32 +431,43 @@ export function renderSpotifyPanel({ onFetchDetails, onEnterDemo, onExitDemo }) 
   sectionBar.append(headText, seg);
   container.appendChild(sectionBar);
 
-  // Last 7 days filter + graceful fallback if Worker hasn't been redeployed yet
+  // Filter recent plays (7 days) & today's plays (local midnight)
   const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+  const startOfToday = getLocalStartOfTodayMs();
   const recentTracks = (Array.isArray(data.recentTracks) ? data.recentTracks : []).filter((t) => {
     if (!t.playedAt) return true;
     const ts = Date.parse(t.playedAt);
     return Number.isNaN(ts) || ts >= sevenDaysAgo;
   });
 
+  const todayTracks = Array.isArray(data.todayTracks)
+    ? data.todayTracks
+    : recentTracks.filter((t) => {
+        if (!t.playedAt) return false;
+        const ts = Date.parse(t.playedAt);
+        return !Number.isNaN(ts) && ts >= startOfToday;
+      });
+
   let topArtists = Array.isArray(data.topArtists) ? data.topArtists : [];
   let topTracks = Array.isArray(data.topTracks) ? data.topTracks : [];
 
-  if (state.spotifyRange === "this_week" && data.range !== "this_week" && !state.spotifyDemoMode) {
+  // Client-side fallback for "today" / "this_week" if Worker response range lags
+  if ((activeRange === "today" || activeRange === "this_week") && data.range !== activeRange && !state.spotifyDemoMode) {
+    const source = activeRange === "today" ? todayTracks : recentTracks;
     const knownArtists = new Map();
     for (const a of topArtists) {
       if (a.name) knownArtists.set(a.name.toLowerCase(), a);
     }
     const tMap = new Map();
     const aMap = new Map();
-    for (const t of recentTracks) {
+    for (const t of source) {
       const tid = t.id || `${t.name}:${(t.artists || []).join(",")}`;
-      if (tMap.has(tid)) tMap.get(tid).playCount += 1;
-      else tMap.set(tid, { ...t, playCount: 1 });
+      if (tMap.has(tid)) tMap.get(tid)._score += 1;
+      else tMap.set(tid, { ...t, _score: 1 });
 
       for (const aName of Array.isArray(t.artists) ? t.artists : []) {
         const key = aName.toLowerCase();
-        if (aMap.has(key)) aMap.get(key).playCount += 1;
+        if (aMap.has(key)) aMap.get(key)._score += 1;
         else {
           const known = knownArtists.get(key);
           aMap.set(key, {
@@ -395,18 +475,92 @@ export function renderSpotifyPanel({ onFetchDetails, onEnterDemo, onExitDemo }) 
             image: known?.image || t.albumArtSmall || t.albumArt || "",
             genres: known?.genres || [],
             url: known?.url || t.url || "",
-            playCount: 1,
+            _score: 1,
           });
         }
       }
     }
     topTracks = Array.from(tMap.values())
-      .sort((a, b) => b.playCount - a.playCount)
-      .slice(0, 10);
+      .sort((a, b) => b._score - a._score)
+      .slice(0, 15);
     topArtists = Array.from(aMap.values())
-      .sort((a, b) => b.playCount - a.playCount)
+      .sort((a, b) => b._score - a._score)
       .slice(0, 10);
   }
+
+  // Derive top genres from Worker payload or artist list
+  let topGenres = Array.isArray(data.topGenres) ? data.topGenres.filter(Boolean) : [];
+  if (!topGenres.length && topArtists.length) {
+    const gMap = new Map();
+    for (const a of topArtists) {
+      for (const g of Array.isArray(a.genres) ? a.genres : []) {
+        const key = String(g || "").trim().toLowerCase();
+        if (key) gMap.set(key, (gMap.get(key) || 0) + 1);
+      }
+    }
+    topGenres = Array.from(gMap.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 4)
+      .map(([g]) => g);
+  }
+
+  // 3. Wrapped Highlights Strip (#1 Artist, #1 Song, Top Genres â€” no play counts)
+  if (topArtists.length || topTracks.length) {
+    const highlights = document.createElement("div");
+    highlights.className = "wrapped-highlights";
+
+    if (topArtists[0]) {
+      const a0 = topArtists[0];
+      highlights.appendChild(
+        buildWrappedHighlightCard({
+          eyebrow: `#1 Artist Â· ${rangeMeta.label}`,
+          title: a0.name,
+          subtitle: Array.isArray(a0.genres) && a0.genres.length ? a0.genres[0] : "Top Artist",
+          imageUrl: a0.image || getProfileIconUrl(29),
+          isRound: true,
+          url: a0.url,
+        })
+      );
+    }
+
+    if (topTracks[0]) {
+      const t0 = topTracks[0];
+      highlights.appendChild(
+        buildWrappedHighlightCard({
+          eyebrow: `#1 Song Â· ${rangeMeta.label}`,
+          title: t0.name || "Unknown Track",
+          subtitle: Array.isArray(t0.artists) ? t0.artists.join(", ") : "",
+          imageUrl: t0.albumArtSmall || t0.albumArt || getProfileIconUrl(29),
+          isRound: false,
+          url: t0.url,
+        })
+      );
+    }
+
+    highlights.appendChild(
+      buildWrappedHighlightCard({
+        eyebrow: `Top Genres Â· ${rangeMeta.label}`,
+        title: topGenres.length ? topGenres[0] : "Eclectic Mix",
+        subtitle: topGenres.length ? "" : "Varied listening session",
+        pills: topGenres.slice(0, 4),
+      })
+    );
+
+    container.appendChild(highlights);
+  }
+
+  // 4. Top Artists Grid (no play counts shown)
+  const artistsHead = document.createElement("div");
+  artistsHead.className = "vault-section-head";
+  artistsHead.style.marginTop = "18px";
+  const aTitle = document.createElement("h3");
+  aTitle.className = "vault-section-title";
+  aTitle.textContent = "Top Artists";
+  const aMeta = document.createElement("span");
+  aMeta.className = "vault-section-meta";
+  aMeta.textContent = rangeMeta.label;
+  artistsHead.append(aTitle, aMeta);
+  container.appendChild(artistsHead);
 
   if (topArtists.length > 0) {
     const grid = document.createElement("div");
@@ -439,12 +593,8 @@ export function renderSpotifyPanel({ onFetchDetails, onEnterDemo, onExitDemo }) 
       nameEl.textContent = artist.name;
       const subEl = document.createElement("div");
       subEl.className = "artist-sub";
-      if (state.spotifyRange === "this_week" && artist.playCount) {
-        subEl.textContent = `${artist.playCount} play${artist.playCount === 1 ? "" : "s"}`;
-      } else {
-        subEl.textContent =
-          Array.isArray(artist.genres) && artist.genres.length ? artist.genres[0] : "Artist";
-      }
+      subEl.textContent =
+        Array.isArray(artist.genres) && artist.genres.length ? artist.genres[0] : "Artist";
       meta.append(nameEl, subEl);
 
       card.append(rank, avatar, meta);
@@ -454,11 +604,14 @@ export function renderSpotifyPanel({ onFetchDetails, onEnterDemo, onExitDemo }) 
   } else {
     const empty = document.createElement("div");
     empty.className = "state-panel";
-    empty.textContent = "No top artist data available for this period yet.";
+    empty.textContent =
+      activeRange === "today"
+        ? "No artists played today yet â€” switch to This Week, This Month, 6 Months, or All Time."
+        : "No top artist data available for this period yet.";
     container.appendChild(empty);
   }
 
-  // 3. Top Tracks + Recently Played
+  // 5. Top Songs + Today's Songs / Recently Played (no per-song play counts)
   const twoCol = document.createElement("div");
   twoCol.className = "spotify-two-col";
 
@@ -467,25 +620,24 @@ export function renderSpotifyPanel({ onFetchDetails, onEnterDemo, onExitDemo }) 
   const topHead = document.createElement("div");
   topHead.className = "spotify-list-head";
   const topH3 = document.createElement("h3");
-  topH3.textContent = "Top Tracks";
+  topH3.textContent = activeRange === "today" ? "Top Songs Today" : "Top Songs";
   const topSpan = document.createElement("span");
-  topSpan.textContent = rangeLabels[state.spotifyRange] || "";
+  topSpan.textContent = rangeMeta.label;
   topHead.append(topH3, topSpan);
   topPanel.appendChild(topHead);
 
   if (topTracks.length > 0) {
     topTracks.forEach((t, idx) => {
-      const rightLbl =
-        state.spotifyRange === "this_week" && t.playCount
-          ? `${t.playCount}x`
-          : formatTrackMs(t.durationMs);
-      topPanel.appendChild(buildTrackRow(t, String(idx + 1), rightLbl));
+      topPanel.appendChild(buildTrackRow(t, String(idx + 1), formatTrackMs(t.durationMs)));
     });
   } else {
     const emptyP = document.createElement("div");
     emptyP.className = "tools-meta";
     emptyP.style.padding = "16px 14px";
-    emptyP.textContent = "No top tracks for this range yet.";
+    emptyP.textContent =
+      activeRange === "today"
+        ? "No songs played today yet."
+        : "No top songs available for this range yet.";
     topPanel.appendChild(emptyP);
   }
 
@@ -494,14 +646,16 @@ export function renderSpotifyPanel({ onFetchDetails, onEnterDemo, onExitDemo }) 
   const recHead = document.createElement("div");
   recHead.className = "spotify-list-head";
   const recH3 = document.createElement("h3");
-  recH3.textContent = "Recently Played";
+  const isTodayView = activeRange === "today";
+  recH3.textContent = isTodayView ? "Today's Plays" : "Recently Played";
   const recSpan = document.createElement("span");
-  recSpan.textContent = recentTracks.length ? `Last 7 days · ${recentTracks.length}` : "";
+  const rightList = isTodayView ? todayTracks : recentTracks;
+  recSpan.textContent = isTodayView ? "Today" : "Last 7 days";
   recHead.append(recH3, recSpan);
   recentPanel.appendChild(recHead);
 
-  if (recentTracks.length > 0) {
-    recentTracks.forEach((t, idx) => {
+  if (rightList.length > 0) {
+    rightList.forEach((t, idx) => {
       recentPanel.appendChild(
         buildTrackRow(
           t,
@@ -514,7 +668,9 @@ export function renderSpotifyPanel({ onFetchDetails, onEnterDemo, onExitDemo }) 
     const emptyP = document.createElement("div");
     emptyP.className = "tools-meta";
     emptyP.style.padding = "16px 14px";
-    emptyP.textContent = "No recent plays in the last 7 days.";
+    emptyP.textContent = isTodayView
+      ? "No songs played today yet."
+      : "No recent plays in the last 7 days.";
     recentPanel.appendChild(emptyP);
   }
 

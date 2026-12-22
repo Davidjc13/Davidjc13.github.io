@@ -15,7 +15,7 @@
  *
  * Spotify Endpoints:
  *   GET /api/spotify               -> Currently playing track (live progress) or last played track fallback
- *   GET /api/spotify/details       -> Now playing + recently played (20) + top tracks (10) + top artists (10)
+ *   GET /api/spotify/details       -> Spotify Wrapped: now playing + top tracks/artists (today, this_week, short_term, medium_term, long_term) + recently played
  *   GET /api/spotify/login         -> One-time OAuth helper to generate SPOTIFY_REFRESH_TOKEN (disabled once configured)
  *   GET /api/spotify/callback      -> OAuth callback that displays your SPOTIFY_REFRESH_TOKEN
  *
@@ -842,7 +842,36 @@ async function handleSpotifyNow(env, bustCache = false) {
   );
 }
 
-async function handleSpotifyDetails(env, rawRange, bustCache = false) {
+function computeStartOfTodayMs(tzOffsetParam) {
+  const nowMs = Date.now();
+  const parsed = tzOffsetParam !== null && tzOffsetParam !== undefined && tzOffsetParam !== ""
+    ? Number(tzOffsetParam)
+    : NaN;
+  if (!Number.isFinite(parsed) || Math.abs(parsed) > 840) {
+    return nowMs - 24 * 60 * 60 * 1000;
+  }
+  const offsetMs = Math.trunc(parsed) * 60 * 1000;
+  const localNowMs = nowMs - offsetMs;
+  const localMidnightMs = Math.floor(localNowMs / 86400000) * 86400000;
+  return localMidnightMs + offsetMs;
+}
+
+function extractTopGenres(artists, limit = 5) {
+  const counts = new Map();
+  for (const a of Array.isArray(artists) ? artists : []) {
+    for (const g of Array.isArray(a.genres) ? a.genres : []) {
+      const key = String(g || "").trim().toLowerCase();
+      if (!key) continue;
+      counts.set(key, (counts.get(key) || 0) + 1);
+    }
+  }
+  return Array.from(counts.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, limit)
+    .map(([genre]) => genre);
+}
+
+async function handleSpotifyDetails(env, rawRange, bustCache = false, tzOffsetParam = "") {
   const cfg = getSpotifyConfig(env);
   if (!cfg.isConfigured) {
     return jsonResponse(
@@ -853,8 +882,10 @@ async function handleSpotifyDetails(env, rawRange, bustCache = false) {
         isLiveNow: false,
         track: null,
         recentTracks: [],
+        todayTracks: [],
         topTracks: [],
         topArtists: [],
+        topGenres: [],
       },
       env,
       200,
@@ -862,9 +893,10 @@ async function handleSpotifyDetails(env, rawRange, bustCache = false) {
     );
   }
 
-  // Only expose recent listening: "this_week" (last 7 days) or "short_term" (~4 weeks).
-  // Never fetch or expose medium_term (6 months) or long_term (all time).
-  const range = rawRange === "this_week" ? "this_week" : "short_term";
+  const allowedRanges = new Set(["today", "this_week", "short_term", "medium_term", "long_term"]);
+  const range = allowedRanges.has(rawRange) ? rawRange : "this_week";
+  const isSpotifyTopRange =
+    range === "short_term" || range === "medium_term" || range === "long_term";
 
   const tokenRes = await getSpotifyAccessToken(cfg);
   if (!tokenRes.ok) {
@@ -882,16 +914,21 @@ async function handleSpotifyDetails(env, rawRange, bustCache = false) {
   }
 
   const cfgFp = fingerprintKey(`${cfg.clientId}:${cfg.refreshToken}`);
+  const spotifyTimeRange = isSpotifyTopRange ? range : "short_term";
+  const topTtl = range === "long_term" ? 3600 : range === "medium_term" ? 1800 : 600;
+
   const [now, profile, recentRes, topTracksRes, topArtistsRes] = await Promise.all([
     fetchSpotifyNowPlaying(tokenRes.token, cfgFp, bustCache),
     fetchSpotifyProfile(env, tokenRes.token, cfgFp),
     spotifyFetchJson("/me/player/recently-played?limit=50", tokenRes.token, cfgFp, 45, bustCache),
-    spotifyFetchJson("/me/top/tracks?time_range=short_term&limit=10", tokenRes.token, cfgFp, 600, bustCache),
-    spotifyFetchJson("/me/top/artists?time_range=short_term&limit=10", tokenRes.token, cfgFp, 600, bustCache),
+    spotifyFetchJson(`/me/top/tracks?time_range=${spotifyTimeRange}&limit=15`, tokenRes.token, cfgFp, topTtl, bustCache),
+    spotifyFetchJson(`/me/top/artists?time_range=${spotifyTimeRange}&limit=10`, tokenRes.token, cfgFp, topTtl, bustCache),
   ]);
 
   const sevenDaysAgoMs = Date.now() - 7 * 24 * 60 * 60 * 1000;
-  const rawRecentItems =
+  const startOfTodayMs = computeStartOfTodayMs(tzOffsetParam);
+
+  const rawWeekItems =
     recentRes.ok && Array.isArray(recentRes.data?.items)
       ? recentRes.data.items.filter((entry) => {
           if (!entry || !entry.track) return false;
@@ -901,28 +938,42 @@ async function handleSpotifyDetails(env, rawRange, bustCache = false) {
         })
       : [];
 
-  const recentTracks = rawRecentItems
+  const rawTodayItems = rawWeekItems.filter((entry) => {
+    if (!entry.played_at) return false;
+    const ts = Date.parse(entry.played_at);
+    return !Number.isNaN(ts) && ts >= startOfTodayMs;
+  });
+
+  const recentTracks = rawWeekItems
     .slice(0, 20)
     .map((entry) => formatSpotifyTrack(entry.track, { playedAt: entry.played_at || "" }))
     .filter(Boolean);
 
-  const fourWeekTopTracks =
+  const todayTracks = rawTodayItems
+    .slice(0, 50)
+    .map((entry) => formatSpotifyTrack(entry.track, { playedAt: entry.played_at || "" }))
+    .filter(Boolean);
+
+  const spotifyTopTracks =
     topTracksRes.ok && Array.isArray(topTracksRes.data?.items)
       ? topTracksRes.data.items.map((t) => formatSpotifyTrack(t)).filter(Boolean)
       : [];
 
-  const fourWeekTopArtists =
+  const spotifyTopArtists =
     topArtistsRes.ok && Array.isArray(topArtistsRes.data?.items)
       ? topArtistsRes.data.items.map((a) => formatSpotifyArtist(a)).filter(Boolean)
       : [];
 
-  let topTracks = fourWeekTopTracks;
-  let topArtists = fourWeekTopArtists;
+  let topTracks = spotifyTopTracks;
+  let topArtists = spotifyTopArtists;
 
-  if (range === "this_week") {
-    // Aggregate this week's most played tracks & artists from the last 7 days (up to 50 plays)
+  if (range === "today" || range === "this_week") {
+    const sourceItems = range === "today" ? rawTodayItems : rawWeekItems;
+
+    // Aggregate top tracks & artists from recent listening window (internal ranking only;
+    // play counts are intentionally omitted from the public response).
     const artistPortraitMap = new Map();
-    for (const a of fourWeekTopArtists) {
+    for (const a of spotifyTopArtists) {
       if (a.id) artistPortraitMap.set(a.id, a);
       if (a.name) artistPortraitMap.set(a.name.toLowerCase(), a);
     }
@@ -930,16 +981,16 @@ async function handleSpotifyDetails(env, rawRange, bustCache = false) {
     const trackCounts = new Map();
     const artistCounts = new Map();
 
-    for (const entry of rawRecentItems) {
+    for (const entry of sourceItems) {
       const t = entry.track;
       const tid = t.id || `${t.name}:${(t.artists || []).map((a) => a.name).join(",")}`;
       const existingTrack = trackCounts.get(tid);
       if (existingTrack) {
-        existingTrack.playCount += 1;
+        existingTrack._rankScore += 1;
       } else {
         trackCounts.set(tid, {
           ...formatSpotifyTrack(t, { playedAt: entry.played_at || "" }),
-          playCount: 1,
+          _rankScore: 1,
         });
       }
 
@@ -949,7 +1000,7 @@ async function handleSpotifyDetails(env, rawRange, bustCache = false) {
         if (!aid) continue;
         const existingArtist = artistCounts.get(aid);
         if (existingArtist) {
-          existingArtist.playCount += 1;
+          existingArtist._rankScore += 1;
         } else {
           const known = (a.id && artistPortraitMap.get(a.id)) || artistPortraitMap.get((a.name || "").toLowerCase());
           artistCounts.set(aid, {
@@ -959,23 +1010,24 @@ async function handleSpotifyDetails(env, rawRange, bustCache = false) {
             hasArtistImage: Boolean(known?.image),
             genres: known?.genres || [],
             url: a.external_urls?.spotify || known?.url || "",
-            playCount: 1,
+            _rankScore: 1,
           });
         }
       }
     }
 
     topTracks = Array.from(trackCounts.values())
-      .sort((a, b) => b.playCount - a.playCount)
+      .sort((a, b) => b._rankScore - a._rankScore)
+      .slice(0, 15)
+      .map(({ _rankScore, ...rest }) => rest);
+
+    const rankedArtists = Array.from(artistCounts.values())
+      .sort((a, b) => b._rankScore - a._rankScore)
       .slice(0, 10);
 
-    const rankedWeekArtists = Array.from(artistCounts.values())
-      .sort((a, b) => b.playCount - a.playCount)
-      .slice(0, 10);
-
-    // Try to enrich any missing artist portraits via Spotify batch /artists endpoint (graceful fallback)
-    const missingIds = rankedWeekArtists
-      .filter((a) => !a.hasArtistImage && a.id)
+    // Enrich any missing artist portraits & genres via Spotify batch /artists endpoint
+    const missingIds = rankedArtists
+      .filter((a) => (!a.hasArtistImage || !a.genres?.length) && a.id)
       .map((a) => a.id);
 
     if (missingIds.length > 0) {
@@ -991,7 +1043,7 @@ async function handleSpotifyDetails(env, rawRange, bustCache = false) {
         for (const meta of artistsMetaRes.data.artists) {
           if (meta && meta.id) byId.set(meta.id, formatSpotifyArtist(meta));
         }
-        for (const a of rankedWeekArtists) {
+        for (const a of rankedArtists) {
           const enriched = byId.get(a.id);
           if (enriched) {
             if (enriched.image) a.image = enriched.image;
@@ -1002,8 +1054,10 @@ async function handleSpotifyDetails(env, rawRange, bustCache = false) {
       }
     }
 
-    topArtists = rankedWeekArtists.map(({ hasArtistImage, ...rest }) => rest);
+    topArtists = rankedArtists.map(({ hasArtistImage, _rankScore, ...rest }) => rest);
   }
+
+  const topGenres = extractTopGenres(topArtists, 5);
 
   return jsonResponse(
     {
@@ -1013,8 +1067,10 @@ async function handleSpotifyDetails(env, rawRange, bustCache = false) {
       profile,
       ...now,
       recentTracks,
+      todayTracks,
       topTracks,
       topArtists,
+      topGenres,
     },
     env,
     200,
@@ -2344,7 +2400,8 @@ export default {
 
     if (path === "/api/spotify/details") {
       const range = url.searchParams.get("range") || "this_week";
-      return handleSpotifyDetails(env, range, bustCache);
+      const tzOffset = url.searchParams.get("tzOffset") || "";
+      return handleSpotifyDetails(env, range, bustCache, tzOffset);
     }
 
     if (path === "/api/spotify/login") {

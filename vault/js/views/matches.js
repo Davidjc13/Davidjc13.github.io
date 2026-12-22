@@ -1,12 +1,12 @@
-import { QUEUE_LABELS, state } from "../state.js?v=14";
-import { buildChampionUrl } from "../router.js?v=14";
+import { QUEUE_LABELS, state } from "../state.js?v=15";
+import { buildChampionUrl } from "../router.js?v=15";
 import {
   formatDuration,
   formatRelativeTime,
   getChampIconUrl,
   getItemImgUrl,
   getProfileIconUrl,
-} from "../utils.js?v=14";
+} from "../utils.js?v=15";
 
 export function renderMatches(onSelectChampion) {
   const allMatches = Array.isArray(state.userData?.matches) ? state.userData.matches : [];
@@ -27,7 +27,7 @@ export function renderMatches(onSelectChampion) {
 
   const wins = filtered.filter((m) => m.win).length;
   const wr = Math.round((wins / filtered.length) * 100);
-  const liveTag = state.isLiveHydrated ? " · Live Riot API" : "";
+  const liveTag = state.isLiveHydrated ? " Â· Live Riot API" : "";
   summaryEl.textContent = `${wins}W ${filtered.length - wins}L (${wr}% WR) across ${filtered.length} game${filtered.length === 1 ? "" : "s"}${liveTag}`;
 
   const frag = document.createDocumentFragment();
@@ -94,7 +94,7 @@ export function renderMatches(onSelectChampion) {
     const csMin = ((Number(m.cs) || 0) / mins).toFixed(1);
     const kdaSub = document.createElement("div");
     kdaSub.className = "match-kda-sub";
-    kdaSub.textContent = `${ratio} · ${m.cs || 0} CS (${csMin}/m)`;
+    kdaSub.textContent = `${ratio} Â· ${m.cs || 0} CS (${csMin}/m)`;
     colStats.append(kda, kdaSub);
 
     // Column 4: Items

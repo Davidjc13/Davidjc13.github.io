@@ -68,6 +68,7 @@ export const state = {
   // Spotify live state
   spotifyNow: null,
   spotifyDetails: null,
+  spotifyDetailsByRange: new Map(),
   spotifyRange: "this_week",
   spotifyLoading: false,
   spotifyError: "",
