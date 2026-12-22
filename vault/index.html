@@ -15,10 +15,10 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="css/tokens.css?v=15" />
-  <link rel="stylesheet" href="css/base.css?v=15" />
-  <link rel="stylesheet" href="css/layout.css?v=15" />
-  <link rel="stylesheet" href="css/components.css?v=15" />
+  <link rel="stylesheet" href="css/tokens.css?v=16" />
+  <link rel="stylesheet" href="css/base.css?v=16" />
+  <link rel="stylesheet" href="css/layout.css?v=16" />
+  <link rel="stylesheet" href="css/components.css?v=16" />
 </head>
 <body>
   <!-- Compact Sticky Header Banner: Active Vault Identity (left) + Discord & Spotify (right) -->
@@ -39,7 +39,7 @@
           <div class="lol-identity">
             <div class="lol-name-row">
               <h1 class="lol-name">Game Vault</h1>
-              <span class="vault-pill">LoL Â· Steam Â· Xbox Â· Spotify</span>
+              <span class="vault-pill">LoL · Steam · Xbox · Spotify</span>
             </div>
             <div class="lol-sub-row">
               <span id="hub-header-sub">Games, skins, trophies &amp; Spotify Wrapped</span>
@@ -54,7 +54,7 @@
           </div>
           <div class="lol-identity">
             <div class="lol-name-row">
-              <h1 id="summoner-name" class="lol-name">Loadingâ€¦</h1>
+              <h1 id="summoner-name" class="lol-name">Loading…</h1>
               <span id="region-badge" class="lol-region hidden"></span>
               <button id="live-status-pill" class="live-chip hidden" type="button"></button>
             </div>
@@ -63,7 +63,7 @@
                 <img id="banner-rank-crest" class="lol-rank-crest-mini hidden" alt="" />
                 <span id="banner-rank-text" class="tabular">Unranked</span>
               </span>
-              <span id="banner-age-sep" class="lol-sep hidden">Â·</span>
+              <span id="banner-age-sep" class="lol-sep hidden">·</span>
               <span id="account-age" class="lol-meta-dim hidden"></span>
             </div>
           </div>
@@ -87,7 +87,7 @@
             </div>
             <div class="lol-sub-row">
               <span id="steam-header-meta" class="tabular">Steam library &amp; achievements</span>
-              <span class="lol-sep">Â·</span>
+              <span class="lol-sep">·</span>
               <a id="steam-header-link" class="vault-ext-link" href="https://steamcommunity.com/id/sassygauss/" target="_blank" rel="noopener">
                 steamcommunity.com/id/sassygauss
               </a>
@@ -170,7 +170,7 @@
                 <span id="sp-compact-time" class="spotify-compact-time hidden"></span>
               </div>
               <a id="sp-compact-track" class="spotify-compact-track" href="#" target="_blank" rel="noopener">
-                Checking Spotifyâ€¦
+                Checking Spotify…
               </a>
               <div id="sp-compact-artist" class="spotify-compact-artist">Connecting to live tracker</div>
             </div>
@@ -275,11 +275,11 @@
                 <polyline points="17 8 12 3 7 8"/>
                 <line x1="12" y1="3" x2="12" y2="15"/>
               </svg>
-              Import LoL JSONâ€¦
+              Import LoL JSON…
               <input id="import-file" type="file" accept=".json,application/json" hidden />
             </label>
             <div class="tools-divider"></div>
-            <div id="sync-meta" class="tools-meta">Loading vaultâ€¦</div>
+            <div id="sync-meta" class="tools-meta">Loading vault…</div>
           </div>
         </div>
       </div>
@@ -348,14 +348,14 @@
         <div class="kpi-cell">
           <div class="kpi-label">Skin Collection</div>
           <div class="kpi-value-row">
-            <span id="stat-skins" class="kpi-value mono">â€”</span>
+            <span id="stat-skins" class="kpi-value mono">—</span>
           </div>
-          <div id="stat-collection-sub" class="kpi-sub tabular">Loading catalogâ€¦</div>
+          <div id="stat-collection-sub" class="kpi-sub tabular">Loading catalog…</div>
         </div>
 
         <div id="recent-form-card" class="kpi-cell kpi-cell-clickable" role="button" tabindex="0" title="View Match History">
           <div class="kpi-label">Recent Form</div>
-          <div id="form-summary" class="kpi-value tabular">â€”</div>
+          <div id="form-summary" class="kpi-value tabular">—</div>
           <div id="form-pills" class="form-dots"></div>
         </div>
       </section>
@@ -363,7 +363,7 @@
       <!-- Loading / Error -->
       <div id="loading-state" class="state-panel">
         <div class="spinner"></div>
-        <p>Loading League of Legends champion &amp; skin dataâ€¦</p>
+        <p>Loading League of Legends champion &amp; skin data…</p>
       </div>
 
       <div id="error-state" class="state-panel hidden"></div>
@@ -410,7 +410,7 @@
               id="search-input"
               class="input"
               type="search"
-              placeholder="Search champion or skinâ€¦"
+              placeholder="Search champion or skin…"
               autocomplete="off"
             />
           </div>
@@ -429,7 +429,7 @@
             <select id="sort-select" class="select" aria-label="Sort champions">
               <option value="count-desc">Most Skins</option>
               <option value="mastery-desc">Highest Mastery</option>
-              <option value="name-asc">Name (Aâ€“Z)</option>
+              <option value="name-asc">Name (A–Z)</option>
               <option value="count-asc">Fewest Skins</option>
             </select>
 
@@ -537,9 +537,9 @@
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="config.js?v=15"></script>
+  <script src="config.js?v=16"></script>
   <script src="data/my-skins.js"></script>
   <script src="data/my-inventory.js"></script>
-  <script type="module" src="js/main.js?v=15"></script>
+  <script type="module" src="js/main.js?v=16"></script>
 </body>
 </html>

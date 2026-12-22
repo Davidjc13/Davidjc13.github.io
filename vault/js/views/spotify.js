@@ -1,12 +1,12 @@
-import { DDRAGON_BASE, getSpotifyProfileInfo, state } from "../state.js?v=15";
-import { getSpotifyLiveProgressMs } from "./header.js?v=15";
+import { DDRAGON_BASE, getSpotifyProfileInfo, state } from "../state.js?v=16";
+import { getSpotifyLiveProgressMs } from "./header.js?v=16";
 import {
   createIcon,
   formatRelativeTime,
   formatTrackMs,
   getProfileIconUrl,
   safeExternalUrl,
-} from "../utils.js?v=15";
+} from "../utils.js?v=16";
 
 const WRAPPED_RANGES = [
   { key: "today", label: "Today", subtitle: "Songs and artists played today" },
@@ -99,7 +99,7 @@ function buildTrackRow(track, idxLabel, rightLabel) {
   const artEl = document.createElement("div");
   artEl.className = "track-artist";
   const artists = Array.isArray(track.artists) ? track.artists.join(", ") : "";
-  artEl.textContent = track.album ? `${artists} Â· ${track.album}` : artists;
+  artEl.textContent = track.album ? `${artists} · ${track.album}` : artists;
   meta.append(nameEl, artEl);
 
   const right = document.createElement("span");
@@ -175,7 +175,7 @@ export function renderSpotifyPanel({ onFetchDetails, onEnterDemo, onExitDemo }) 
   if (state.spotifyLoading && !details && !state.spotifyDemoMode) {
     const panel = document.createElement("div");
     panel.className = "state-panel";
-    panel.innerHTML = `<div class="spinner"></div><p>Loading Spotify Wrappedâ€¦</p>`;
+    panel.innerHTML = `<div class="spinner"></div><p>Loading Spotify Wrapped…</p>`;
     container.appendChild(panel);
     return;
   }
@@ -285,11 +285,11 @@ export function renderSpotifyPanel({ onFetchDetails, onEnterDemo, onExitDemo }) 
   if (data.isPlaying) {
     const dot = document.createElement("span");
     dot.className = "status-dot is-spotify";
-    statusEl.append(dot, document.createTextNode(state.spotifyDemoMode ? "Listening Â· Demo" : "Listening now"));
+    statusEl.append(dot, document.createTextNode(state.spotifyDemoMode ? "Listening · Demo" : "Listening now"));
   } else if (data.isLiveNow) {
     statusEl.textContent = "Paused on Spotify";
   } else if (track) {
-    const ago = data.playedAt ? ` Â· ${formatRelativeTime(data.playedAt)}` : "";
+    const ago = data.playedAt ? ` · ${formatRelativeTime(data.playedAt)}` : "";
     statusEl.textContent = `Last played${ago}`;
   } else {
     statusEl.textContent = "Spotify Wrapped";
@@ -303,7 +303,7 @@ export function renderSpotifyPanel({ onFetchDetails, onEnterDemo, onExitDemo }) 
   subEl.className = "spotify-hero-sub";
   if (track) {
     const artists = Array.isArray(track.artists) ? track.artists.join(", ") : "";
-    subEl.textContent = track.album ? `${artists} Â· ${track.album}` : artists;
+    subEl.textContent = track.album ? `${artists} · ${track.album}` : artists;
   } else {
     subEl.textContent = "Start playback on Spotify to display live status.";
   }
@@ -381,7 +381,7 @@ export function renderSpotifyPanel({ onFetchDetails, onEnterDemo, onExitDemo }) 
     refBtn.disabled = state.spotifyLoading;
     refBtn.append(
       createIcon("refresh", true),
-      document.createTextNode(state.spotifyLoading ? "Refreshingâ€¦" : "Refresh")
+      document.createTextNode(state.spotifyLoading ? "Refreshing…" : "Refresh")
     );
     refBtn.addEventListener("click", () => onFetchDetails(activeRange, true));
     actions.appendChild(refBtn);
@@ -399,7 +399,7 @@ export function renderSpotifyPanel({ onFetchDetails, onEnterDemo, onExitDemo }) 
   const headText = document.createElement("div");
   const title = document.createElement("h3");
   title.className = "section-title";
-  title.textContent = `Spotify Wrapped Â· ${rangeMeta.label}`;
+  title.textContent = `Spotify Wrapped · ${rangeMeta.label}`;
   const subtitle = document.createElement("p");
   subtitle.className = "section-subtitle";
   subtitle.textContent = rangeMeta.subtitle;
@@ -504,7 +504,7 @@ export function renderSpotifyPanel({ onFetchDetails, onEnterDemo, onExitDemo }) 
       .map(([g]) => g);
   }
 
-  // 3. Wrapped Highlights Strip (#1 Artist, #1 Song, Top Genres â€” no play counts)
+  // 3. Wrapped Highlights Strip (#1 Artist, #1 Song, Top Genres — no play counts)
   if (topArtists.length || topTracks.length) {
     const highlights = document.createElement("div");
     highlights.className = "wrapped-highlights";
@@ -513,7 +513,7 @@ export function renderSpotifyPanel({ onFetchDetails, onEnterDemo, onExitDemo }) 
       const a0 = topArtists[0];
       highlights.appendChild(
         buildWrappedHighlightCard({
-          eyebrow: `#1 Artist Â· ${rangeMeta.label}`,
+          eyebrow: `#1 Artist · ${rangeMeta.label}`,
           title: a0.name,
           subtitle: Array.isArray(a0.genres) && a0.genres.length ? a0.genres[0] : "Top Artist",
           imageUrl: a0.image || getProfileIconUrl(29),
@@ -527,7 +527,7 @@ export function renderSpotifyPanel({ onFetchDetails, onEnterDemo, onExitDemo }) 
       const t0 = topTracks[0];
       highlights.appendChild(
         buildWrappedHighlightCard({
-          eyebrow: `#1 Song Â· ${rangeMeta.label}`,
+          eyebrow: `#1 Song · ${rangeMeta.label}`,
           title: t0.name || "Unknown Track",
           subtitle: Array.isArray(t0.artists) ? t0.artists.join(", ") : "",
           imageUrl: t0.albumArtSmall || t0.albumArt || getProfileIconUrl(29),
@@ -539,7 +539,7 @@ export function renderSpotifyPanel({ onFetchDetails, onEnterDemo, onExitDemo }) 
 
     highlights.appendChild(
       buildWrappedHighlightCard({
-        eyebrow: `Top Genres Â· ${rangeMeta.label}`,
+        eyebrow: `Top Genres · ${rangeMeta.label}`,
         title: topGenres.length ? topGenres[0] : "Eclectic Mix",
         subtitle: topGenres.length ? "" : "Varied listening session",
         pills: topGenres.slice(0, 4),
@@ -606,7 +606,7 @@ export function renderSpotifyPanel({ onFetchDetails, onEnterDemo, onExitDemo }) 
     empty.className = "state-panel";
     empty.textContent =
       activeRange === "today"
-        ? "No artists played today yet â€” switch to This Week, This Month, 6 Months, or All Time."
+        ? "No artists played today yet — switch to This Week, This Month, 6 Months, or All Time."
         : "No top artist data available for this period yet.";
     container.appendChild(empty);
   }

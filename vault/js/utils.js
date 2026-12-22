@@ -1,4 +1,4 @@
-import { CDRAGON_GAME_DATA_BASE, DDRAGON_BASE, state } from "./state.js?v=15";
+import { CDRAGON_GAME_DATA_BASE, DDRAGON_BASE, state } from "./state.js?v=16";
 
 let toastTimer = null;
 
@@ -30,7 +30,7 @@ export function canonicalChampSlug(champ) {
     .toLowerCase()
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
-    .replace(/['â€™.]/g, "")
+    .replace(/['’.]/g, "")
     .replace(/&/g, "and")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");

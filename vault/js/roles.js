@@ -1,4 +1,4 @@
-import { state } from "./state.js?v=15";
+import { state } from "./state.js?v=16";
 
 export const LIVE_ROLE_ORDER = ["TOP", "JUNGLE", "MIDDLE", "BOTTOM", "UTILITY"];
 

@@ -1,4 +1,4 @@
-import { state } from "../state.js?v=15";
+import { state } from "../state.js?v=16";
 import {
   createIcon,
   formatPlaytimeHours,
@@ -6,7 +6,7 @@ import {
   formatTierLabel,
   getProfileIconUrl,
   isGenuineXboxGame,
-} from "../utils.js?v=15";
+} from "../utils.js?v=16";
 
 function getLoLSkinCount() {
   const ownedSet = new Set((state.userData?.skinIds || []).map(Number));
@@ -25,7 +25,7 @@ function getLoLRankLabel() {
   if (!r) return "Unranked";
   const tier = formatTierLabel(r.tier);
   const high = ["master", "grandmaster", "challenger"].includes(r.tier.toLowerCase());
-  return `${tier}${!high && r.division ? ` ${r.division}` : ""} Â· ${r.lp} LP`;
+  return `${tier}${!high && r.division ? ` ${r.division}` : ""} · ${r.lp} LP`;
 }
 
 function makeKpiCell(label, value, sub, onClick = null) {
@@ -167,7 +167,7 @@ export function renderHubPanel({ onOpenVault, onSelectSteamGame, onSelectXboxGam
   container.innerHTML = "";
 
   const lolSkins = getLoLSkinCount();
-  const lolName = state.userData?.summoner || "david#papÃ¡";
+  const lolName = state.userData?.summoner || "david#papá";
   const lolRank = getLoLRankLabel();
   const lolMatches = Array.isArray(state.userData?.matches) ? state.userData.matches : [];
   const lolWins = lolMatches.filter((m) => m.win).length;
@@ -211,11 +211,11 @@ export function renderHubPanel({ onOpenVault, onSelectSteamGame, onSelectXboxGam
   const totalLibraryGames = (steamReady ? steamGames.length : 0) + (xboxReady ? xboxGames.length : 0);
   const gamesSub =
     steamReady && xboxReady
-      ? `${steamGames.length} Steam Â· ${xboxGames.length} Xbox`
+      ? `${steamGames.length} Steam · ${xboxGames.length} Xbox`
       : steamReady
-        ? `${steamGames.length} Steam Â· Xbox pending`
+        ? `${steamGames.length} Steam · Xbox pending`
         : xboxReady
-          ? `Steam pending Â· ${xboxGames.length} Xbox`
+          ? `Steam pending · ${xboxGames.length} Xbox`
           : "Connect Steam & Xbox API keys";
 
   kpi.append(
@@ -227,24 +227,24 @@ export function renderHubPanel({ onOpenVault, onSelectSteamGame, onSelectXboxGam
     ),
     makeKpiCell(
       "Xbox Gamerscore",
-      xboxReady ? `${xboxGs.toLocaleString()} G` : "â€”",
+      xboxReady ? `${xboxGs.toLocaleString()} G` : "—",
       xboxReady
-        ? `${xboxTrophies.toLocaleString()} achievements Â· ${state.xboxData.summary?.completedGames || 0} completed`
+        ? `${xboxTrophies.toLocaleString()} achievements · ${state.xboxData.summary?.completedGames || 0} completed`
         : `Gamertag: ${state.xboxGamertag}`,
       () => onOpenVault("xbox")
     ),
     makeKpiCell(
       "Steam Playtime",
-      steamReady ? formatPlaytimeHours(steamPlaytime) : "â€”",
+      steamReady ? formatPlaytimeHours(steamPlaytime) : "—",
       steamReady
-        ? `${state.steamData.summary?.playedGames || 0} played Â· ${formatPlaytimeHours(state.steamData.summary?.recent2WeeksMinutes || 0)} last 2w`
+        ? `${state.steamData.summary?.playedGames || 0} played · ${formatPlaytimeHours(state.steamData.summary?.recent2WeeksMinutes || 0)} last 2w`
         : `Profile: ${state.steamVanity}`,
       () => onOpenVault("steam")
     ),
     makeKpiCell(
       "LoL Collection",
       `${lolSkins.toLocaleString()} skins`,
-      lolMatches.length ? `${lolRank} Â· ${lolWins}W ${lolMatches.length - lolWins}L recent` : lolRank,
+      lolMatches.length ? `${lolRank} · ${lolWins}W ${lolMatches.length - lolWins}L recent` : lolRank,
       () => onOpenVault("lol")
     )
   );
@@ -269,8 +269,8 @@ export function renderHubPanel({ onOpenVault, onSelectSteamGame, onSelectXboxGam
       stats: [
         ["Skins Owned", lolSkins.toLocaleString()],
         ["Rank", lolRank],
-        ["Chromas", lolChromas ? lolChromas.toLocaleString() : "â€”"],
-        ["Recent Form", lolMatches.length ? `${lolWins}W ${lolMatches.length - lolWins}L` : "â€”"],
+        ["Chromas", lolChromas ? lolChromas.toLocaleString() : "—"],
+        ["Recent Form", lolMatches.length ? `${lolWins}W ${lolMatches.length - lolWins}L` : "—"],
       ],
       footerLeft: state.userData?.syncedAt
         ? `Synced ${formatRelativeTime(state.userData.syncedAt)}`
@@ -289,7 +289,7 @@ export function renderHubPanel({ onOpenVault, onSelectSteamGame, onSelectXboxGam
           ? "Demo"
           : "Live"
     : state.steamLoading
-      ? "Loadingâ€¦"
+      ? "Loading…"
       : "Setup";
 
   grid.appendChild(
@@ -303,11 +303,11 @@ export function renderHubPanel({ onOpenVault, onSelectSteamGame, onSelectXboxGam
       statusPillText: steamStatusText,
       statusPillCls: steamProfile?.currentGame ? "is-live" : "is-steam",
       stats: [
-        ["Owned Games", steamReady ? steamGames.length.toLocaleString() : "â€”"],
-        ["Total Playtime", steamReady ? formatPlaytimeHours(steamPlaytime) : "â€”"],
+        ["Owned Games", steamReady ? steamGames.length.toLocaleString() : "—"],
+        ["Total Playtime", steamReady ? formatPlaytimeHours(steamPlaytime) : "—"],
         [
           "Last 2 Weeks",
-          steamReady ? formatPlaytimeHours(state.steamData.summary?.recent2WeeksMinutes || 0) : "â€”",
+          steamReady ? formatPlaytimeHours(state.steamData.summary?.recent2WeeksMinutes || 0) : "—",
         ],
         [
           "Top Game",
@@ -331,7 +331,7 @@ export function renderHubPanel({ onOpenVault, onSelectSteamGame, onSelectXboxGam
         ? "Demo"
         : `${xboxGs.toLocaleString()} G`
     : state.xboxLoading
-      ? "Loadingâ€¦"
+      ? "Loading…"
       : "Setup";
 
   grid.appendChild(
@@ -345,12 +345,12 @@ export function renderHubPanel({ onOpenVault, onSelectSteamGame, onSelectXboxGam
       statusPillText: xboxStatusText,
       statusPillCls: xboxProfile?.currentGame ? "is-live" : "is-xbox",
       stats: [
-        ["Gamerscore", xboxReady ? `${xboxGs.toLocaleString()} G` : "â€”"],
-        ["Games Played", xboxReady ? xboxGames.length.toLocaleString() : "â€”"],
-        ["Achievements", xboxReady ? xboxTrophies.toLocaleString() : "â€”"],
+        ["Gamerscore", xboxReady ? `${xboxGs.toLocaleString()} G` : "—"],
+        ["Games Played", xboxReady ? xboxGames.length.toLocaleString() : "—"],
+        ["Achievements", xboxReady ? xboxTrophies.toLocaleString() : "—"],
         [
           "100% Completed",
-          xboxReady ? String(state.xboxData.summary?.completedGames || 0) : "â€”",
+          xboxReady ? String(state.xboxData.summary?.completedGames || 0) : "—",
         ],
       ],
       footerLeft: xboxReady
@@ -376,14 +376,14 @@ export function renderHubPanel({ onOpenVault, onSelectSteamGame, onSelectXboxGam
         ? "Demo"
         : "Wrapped"
     : state.spotifyLoading
-      ? "Loadingâ€¦"
+      ? "Loading…"
       : "Setup";
 
   grid.appendChild(
     makeVaultCard({
       cls: "is-spotify",
       title: "Spotify Wrapped",
-      handle: spProfile?.displayName || "Today Â· Week Â· Month Â· 6M Â· All Time",
+      handle: spProfile?.displayName || "Today · Week · Month · 6M · All Time",
       avatarUrl: spTrack?.albumArtSmall || spTrack?.albumArt || spProfile?.image || "",
       fallbackSvg: SPOTIFY_SVG,
       emblemCls: "is-spotify",
@@ -392,19 +392,19 @@ export function renderHubPanel({ onOpenVault, onSelectSteamGame, onSelectXboxGam
       stats: [
         [
           spData?.isPlaying ? "Now Playing" : "Last Played",
-          spReady && spTrack ? spTrack.name : "â€”",
+          spReady && spTrack ? spTrack.name : "—",
         ],
         [
           "Artist",
-          spReady && spTrack?.artists?.length ? spTrack.artists[0] : spTopArtist || "â€”",
+          spReady && spTrack?.artists?.length ? spTrack.artists[0] : spTopArtist || "—",
         ],
         [
           "Top Artist",
-          spTopArtist || (spReady ? "Open Wrapped" : "â€”"),
+          spTopArtist || (spReady ? "Open Wrapped" : "—"),
         ],
         [
           spTopSong ? "Top Song" : "Wrapped Periods",
-          spTopSong || "Today Â· 1W Â· 1M Â· 6M Â· All",
+          spTopSong || "Today · 1W · 1M · 6M · All",
         ],
       ],
       footerLeft: spReady
@@ -454,7 +454,7 @@ export function renderHubPanel({ onOpenVault, onSelectSteamGame, onSelectXboxGam
         image: g.displayImage,
         badge: `${g.currentGamerscore}/${g.maxGamerscore} G`,
         metaLeft: g.lastTimePlayed ? formatRelativeTime(g.lastTimePlayed) : g.devices[0] || "Xbox",
-        metaRight: `${g.earnedAchievements} trophies Â· ${g.progressPercentage}%`,
+        metaRight: `${g.earnedAchievements} trophies · ${g.progressPercentage}%`,
         pct: g.progressPercentage,
         onClick: () => onSelectXboxGame(g.titleId),
       });

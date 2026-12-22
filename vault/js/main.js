@@ -4,7 +4,7 @@ import {
   resolveLiveApiUrl,
   resolveVaultConfig,
   state,
-} from "./state.js?v=15";
+} from "./state.js?v=16";
 import {
   fetchCDragonInventoryCatalogs,
   fetchCDragonRarities,
@@ -23,7 +23,7 @@ import {
   loadLocalSkinData,
   loadLocalSteamData,
   loadLocalXboxData,
-} from "./api.js?v=15";
+} from "./api.js?v=16";
 import {
   buildChampionUrl,
   buildHubUrl,
@@ -34,12 +34,12 @@ import {
   getRouteFromLocation,
   pushOrReplaceUrl,
   updateDocumentTitle,
-} from "./router.js?v=15";
+} from "./router.js?v=16";
 import {
   encodeShareHash,
   normalizeSlug,
   showToast,
-} from "./utils.js?v=15";
+} from "./utils.js?v=16";
 import {
   getDiscordHandle,
   renderCompactDiscord,
@@ -47,30 +47,30 @@ import {
   renderHeaderAndKpi,
   renderLiveIndicators,
   renderVaultIdentityAndNav,
-} from "./views/header.js?v=15";
+} from "./views/header.js?v=16";
 import {
   closeModal,
   renderSkins,
   stepModal,
-} from "./views/skins.js?v=15";
-import { renderInventory } from "./views/inventory.js?v=15";
-import { renderMatches } from "./views/matches.js?v=15";
-import { renderLivePanel } from "./views/live.js?v=15";
+} from "./views/skins.js?v=16";
+import { renderInventory } from "./views/inventory.js?v=16";
+import { renderMatches } from "./views/matches.js?v=16";
+import { renderLivePanel } from "./views/live.js?v=16";
 import {
   createDemoSpotifyData,
   renderSpotifyPanel,
-} from "./views/spotify.js?v=15";
-import { renderHubPanel } from "./views/hub.js?v=15";
+} from "./views/spotify.js?v=16";
+import { renderHubPanel } from "./views/hub.js?v=16";
 import {
   createDemoSteamAchievements,
   createDemoSteamData,
   renderSteamPanel,
-} from "./views/steam.js?v=15";
+} from "./views/steam.js?v=16";
 import {
   createDemoXboxAchievements,
   createDemoXboxData,
   renderXboxPanel,
-} from "./views/xbox.js?v=15";
+} from "./views/xbox.js?v=16";
 
 // --- View Render Helpers ---
 function renderHub() {

@@ -7,8 +7,8 @@ import {
   DDRAGON_BASE,
   LANYARD_API_BASE,
   state,
-} from "./state.js?v=15";
-import { getShareHashFromUrl, normalizeRarity, normalizeSlug } from "./utils.js?v=15";
+} from "./state.js?v=16";
+import { getShareHashFromUrl, normalizeRarity, normalizeSlug } from "./utils.js?v=16";
 
 export async function loadLocalSkinData() {
   const shared = getShareHashFromUrl();

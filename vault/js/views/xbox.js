@@ -1,12 +1,12 @@
-import { state } from "../state.js?v=15";
-import { buildXboxUrl } from "../router.js?v=15";
+import { state } from "../state.js?v=16";
+import { buildXboxUrl } from "../router.js?v=16";
 import {
   createIcon,
   formatRelativeTime,
   formatShortDate,
   isGenuineXboxGame,
   showToast,
-} from "../utils.js?v=15";
+} from "../utils.js?v=16";
 
 export function createDemoXboxData() {
   const now = Date.now();
@@ -209,7 +209,7 @@ function formatDeviceLabel(devices) {
     if (s.includes("win32") || s === "pc") return "PC";
     return d;
   });
-  return [...new Set(mapped)].slice(0, 2).join(" Â· ");
+  return [...new Set(mapped)].slice(0, 2).join(" · ");
 }
 
 function isPlayedXboxGame(game) {
@@ -409,10 +409,10 @@ function renderTrophySpotlight(container, game, { onBack, onReloadTrophies }) {
   pHead.className = "game-progress-head";
   const leftTxt = document.createElement("span");
   leftTxt.textContent = total
-    ? `${unlocked} / ${total} achievements unlocked${achData?.summary?.rareUnlocked ? ` Â· ${achData.summary.rareUnlocked} rare â™¦` : ""}`
+    ? `${unlocked} / ${total} achievements unlocked${achData?.summary?.rareUnlocked ? ` · ${achData.summary.rareUnlocked} rare ♦` : ""}`
     : `${unlocked} achievements unlocked`;
   const rightTxt = document.createElement("span");
-  rightTxt.textContent = isCompleted ? "100% â˜… Completed" : `${pct}%`;
+  rightTxt.textContent = isCompleted ? "100% ★ Completed" : `${pct}%`;
   pHead.append(leftTxt, rightTxt);
 
   const track = document.createElement("div");
@@ -432,7 +432,7 @@ function renderTrophySpotlight(container, game, { onBack, onReloadTrophies }) {
   if (state.xboxAchievementsLoading && !achData) {
     const panel = document.createElement("div");
     panel.className = "state-panel";
-    panel.innerHTML = `<div class="spinner"></div><p>Loading Xbox achievementsâ€¦</p>`;
+    panel.innerHTML = `<div class="spinner"></div><p>Loading Xbox achievements…</p>`;
     container.appendChild(panel);
     return;
   }
@@ -471,7 +471,7 @@ function renderTrophySpotlight(container, game, { onBack, onReloadTrophies }) {
   const searchInput = document.createElement("input");
   searchInput.type = "search";
   searchInput.className = "input";
-  searchInput.placeholder = "Search achievementsâ€¦";
+  searchInput.placeholder = "Search achievements…";
   searchInput.value = state.xboxTrophySearch;
   searchInput.addEventListener("input", (e) => {
     state.xboxTrophySearch = e.target.value;
@@ -488,7 +488,7 @@ function renderTrophySpotlight(container, game, { onBack, onReloadTrophies }) {
     ["all", "All"],
     ["unlocked", "Unlocked"],
     ["locked", "Locked"],
-    ["rare", "Rare â™¦"],
+    ["rare", "Rare ♦"],
   ];
   for (const [val, lbl] of filterOpts) {
     const b = document.createElement("button");
@@ -614,7 +614,7 @@ function renderTrophyRows(listWrap, metaLine, allAchievements) {
     if (a.isRare) {
       const rarePill = document.createElement("span");
       rarePill.className = "inv-pill is-warn";
-      rarePill.textContent = "â™¦ Rare";
+      rarePill.textContent = "♦ Rare";
       titleRow.appendChild(rarePill);
     }
     if (a.isSecret) {
@@ -701,7 +701,7 @@ export function renderXboxPanel({
   if (state.xboxLoading && !data && !state.xboxDemoMode) {
     const panel = document.createElement("div");
     panel.className = "state-panel";
-    panel.innerHTML = `<div class="spinner"></div><p>Loading Xbox library for <strong>${state.xboxGamertag}</strong>â€¦</p>`;
+    panel.innerHTML = `<div class="spinner"></div><p>Loading Xbox library for <strong>${state.xboxGamertag}</strong>…</p>`;
     container.appendChild(panel);
     return;
   }
@@ -790,7 +790,7 @@ export function renderXboxPanel({
     [
       "100% Completed",
       String(completedCount),
-      kpiBase.length ? `${Math.round((completedCount / kpiBase.length) * 100)}% of titles` : "â€”",
+      kpiBase.length ? `${Math.round((completedCount / kpiBase.length) * 100)}% of titles` : "—",
     ],
   ];
 
@@ -824,7 +824,7 @@ export function renderXboxPanel({
   const searchInput = document.createElement("input");
   searchInput.type = "search";
   searchInput.className = "input";
-  searchInput.placeholder = "Search Xbox gamesâ€¦";
+  searchInput.placeholder = "Search Xbox games…";
   searchInput.value = state.xboxSearch;
   searchInput.addEventListener("input", (e) => {
     state.xboxSearch = e.target.value;
@@ -868,7 +868,7 @@ export function renderXboxPanel({
     ["recent-desc", "Recently Played"],
     ["gs-desc", "Highest Gamerscore"],
     ["completion-desc", "Completion %"],
-    ["name-asc", "Name (Aâ€“Z)"],
+    ["name-asc", "Name (A–Z)"],
   ];
   for (const [val, lbl] of sortOpts) {
     const o = document.createElement("option");
@@ -970,7 +970,7 @@ function renderLibrary(libraryWrap, resultsMeta, allGames, onSelectGame) {
       : state.xboxFilter === "xbox-catalog"
         ? catalogCount
         : playedCount || allGames.length;
-  resultsMeta.textContent = `Showing ${filtered.length} of ${denom} Xbox titles Â· Click any game to view achievements`;
+  resultsMeta.textContent = `Showing ${filtered.length} of ${denom} Xbox titles · Click any game to view achievements`;
 
   if (!filtered.length) {
     const empty = document.createElement("div");
@@ -1014,7 +1014,7 @@ function renderLibrary(libraryWrap, resultsMeta, allGames, onSelectGame) {
       t.textContent = g.name;
       const sub = document.createElement("div");
       sub.className = "game-list-sub";
-      sub.textContent = `${formatDeviceLabel(g.devices)}${g.lastTimePlayed ? ` Â· ${formatRelativeTime(g.lastTimePlayed)}` : ""}`;
+      sub.textContent = `${formatDeviceLabel(g.devices)}${g.lastTimePlayed ? ` · ${formatRelativeTime(g.lastTimePlayed)}` : ""}`;
       info.append(t, sub);
 
       const gs = document.createElement("div");
@@ -1030,7 +1030,7 @@ function renderLibrary(libraryWrap, resultsMeta, allGames, onSelectGame) {
       const achText = g.totalAchievements
         ? `${g.earnedAchievements}/${g.totalAchievements}`
         : `${g.earnedAchievements} ach`;
-      ph.innerHTML = `<span>${achText}</span><span>${g.isCompleted ? "100% â˜…" : `${g.progressPercentage}%`}</span>`;
+      ph.innerHTML = `<span>${achText}</span><span>${g.isCompleted ? "100% ★" : `${g.progressPercentage}%`}</span>`;
       const tr = document.createElement("div");
       tr.className = "progress-track";
       const fl = document.createElement("div");
@@ -1080,7 +1080,7 @@ function renderLibrary(libraryWrap, resultsMeta, allGames, onSelectGame) {
     const gsBadge = document.createElement("span");
     gsBadge.className = `game-badge-top ${g.isCompleted ? "is-perfect" : ""}`;
     gsBadge.textContent = g.isCompleted
-      ? "100% â˜…"
+      ? "100% ★"
       : `${g.currentGamerscore.toLocaleString()} G`;
     media.append(devBadge, gsBadge);
 

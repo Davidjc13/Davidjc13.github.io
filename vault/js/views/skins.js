@@ -1,5 +1,5 @@
-import { getChampionMastery, getOwnedChromasForSkin, state } from "../state.js?v=15";
-import { buildChampionUrl } from "../router.js?v=15";
+import { getChampionMastery, getOwnedChromasForSkin, state } from "../state.js?v=16";
+import { buildChampionUrl } from "../router.js?v=16";
 import {
   attachFiddleFallback,
   createIcon,
@@ -7,7 +7,7 @@ import {
   getChampIconUrl,
   getLoadingImgUrl,
   getSplashImgUrl,
-} from "../utils.js?v=15";
+} from "../utils.js?v=16";
 
 function enrichSkin(champ, skin, ownedSet) {
   const meta = state.rarityMap.get(skin.id) || {
@@ -147,7 +147,7 @@ function renderChampionSpotlight(champ, ownedSet) {
   const mastery = getChampionMastery(champ.key);
   if (mastery && mastery.points > 0) {
     const sep = document.createElement("span");
-    sep.textContent = "Â·";
+    sep.textContent = "·";
     const mSpan = document.createElement("span");
     mSpan.textContent = `Mastery ${mastery.level} (${formatMasteryPoints(mastery.points)} pts)`;
     badges.append(sep, mSpan);
@@ -287,7 +287,7 @@ export function renderSkins(onSelectChampion) {
       if (g.mastery && g.mastery.points > 0) {
         const mEl = document.createElement("span");
         mEl.className = "champ-mastery";
-        mEl.textContent = `M${g.mastery.level} Â· ${formatMasteryPoints(g.mastery.points)}`;
+        mEl.textContent = `M${g.mastery.level} · ${formatMasteryPoints(g.mastery.points)}`;
         meta.appendChild(mEl);
       }
       const cnt = document.createElement("span");

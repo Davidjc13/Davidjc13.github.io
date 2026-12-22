@@ -1,4 +1,4 @@
-import { getChampionMastery, state } from "../state.js?v=15";
+import { getChampionMastery, state } from "../state.js?v=16";
 import {
   formatMasteryPoints,
   formatRelativeTime,
@@ -6,7 +6,7 @@ import {
   getChampIconUrl,
   getLoadingImgUrl,
   getProfileIconUrl,
-} from "../utils.js?v=15";
+} from "../utils.js?v=16";
 
 const SUB_TABS = [
   { id: "loot", label: "Hextech Loot" },
@@ -27,7 +27,7 @@ const LOOT_RARITY_MAP = {
 };
 
 function fmtNum(val) {
-  if (val === null || val === undefined || Number.isNaN(Number(val))) return "â€”";
+  if (val === null || val === undefined || Number.isNaN(Number(val))) return "—";
   return Number(val).toLocaleString();
 }
 
@@ -136,7 +136,7 @@ function renderLootList(container, inv, query) {
     if (Number(item.count) > 1) {
       const qty = document.createElement("span");
       qty.className = "inv-qty-badge mono";
-      qty.textContent = `Ã—${item.count}`;
+      qty.textContent = `×${item.count}`;
       thumbWrap.appendChild(qty);
     }
 
@@ -179,7 +179,7 @@ function renderLootList(container, inv, query) {
       const bits = [];
       if (dis > 0) bits.push(`Disenchant ${dis.toLocaleString()}`);
       if (upg > 0) bits.push(`Upgrade ${upg.toLocaleString()}`);
-      foot.textContent = bits.join(" Â· ");
+      foot.textContent = bits.join(" · ");
       body.appendChild(foot);
     }
 
@@ -273,11 +273,11 @@ function renderChromasList(container, inv, query, onSelectChampion) {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "inv-inline-link";
-      btn.textContent = `${ch.champName} Â· ${ch.skinName}`;
+      btn.textContent = `${ch.champName} · ${ch.skinName}`;
       btn.addEventListener("click", () => onSelectChampion(ch.champ, "push"));
       sub.appendChild(btn);
     } else {
-      sub.textContent = `${ch.champName} Â· ${ch.skinName}`;
+      sub.textContent = `${ch.champName} · ${ch.skinName}`;
     }
 
     body.append(title, sub);
@@ -348,9 +348,9 @@ function renderChampionsList(container, inv, query, onSelectChampion) {
     sub.className = "inv-champ-sub mono";
     const parts = [`${item.ownedSkinsCount}/${item.champ.skins.length} skins`];
     if (item.mastery && item.mastery.points > 0) {
-      parts.push(`M${item.mastery.level} Â· ${formatMasteryPoints(item.mastery.points)}`);
+      parts.push(`M${item.mastery.level} · ${formatMasteryPoints(item.mastery.points)}`);
     }
-    sub.textContent = parts.join(" Â· ");
+    sub.textContent = parts.join(" · ");
 
     info.append(name, sub);
     btn.append(icon, info);
@@ -701,7 +701,7 @@ export function renderInventory(onSelectChampion) {
   const sub = document.createElement("p");
   sub.className = "section-subtitle";
   const syncedLabel = inv.syncedAt ? `Synced ${formatRelativeTime(inv.syncedAt)}` : "Local inventory snapshot";
-  const catalogNote = state.inventoryCatalogsLoading ? " Â· Loading artwork catalogâ€¦" : "";
+  const catalogNote = state.inventoryCatalogsLoading ? " · Loading artwork catalog…" : "";
   sub.textContent = `${syncedLabel}${catalogNote}`;
   headerLeft.append(h2, sub);
   headerBar.appendChild(headerLeft);
@@ -739,7 +739,7 @@ export function renderInventory(onSelectChampion) {
     {
       label: "Collection Items",
       value: totalItems.toLocaleString(),
-      sub: `${(inv.loot || []).length} loot stacks Â· RP excluded`,
+      sub: `${(inv.loot || []).length} loot stacks · RP excluded`,
       dotClass: "is-total",
     },
   ];
@@ -804,7 +804,7 @@ export function renderInventory(onSelectChampion) {
   const searchInput = document.createElement("input");
   searchInput.type = "search";
   searchInput.className = "input";
-  searchInput.placeholder = `Search ${SUB_TABS.find((t) => t.id === state.inventorySubTab)?.label.toLowerCase() || "inventory"}â€¦`;
+  searchInput.placeholder = `Search ${SUB_TABS.find((t) => t.id === state.inventorySubTab)?.label.toLowerCase() || "inventory"}…`;
   searchInput.value = state.inventorySearch || "";
   searchInput.autocomplete = "off";
   searchField.appendChild(searchInput);
