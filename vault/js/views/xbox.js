@@ -714,6 +714,21 @@ export function renderXboxPanel({
   const games = data.games || [];
   const summary = data.summary || {};
 
+  if (data.error || state.xboxError) {
+    const notice = document.createElement("div");
+    notice.className = "notice-banner notice-warn";
+    const span = document.createElement("span");
+    span.textContent = `Xbox notice: ${data.error || state.xboxError}`;
+    notice.appendChild(span);
+    container.appendChild(notice);
+  } else if (games.length === 0) {
+    const notice = document.createElement("div");
+    notice.className = "notice-banner notice-warn";
+    notice.innerHTML =
+      `<span><strong>No Xbox games returned yet:</strong> Make sure you signed into <a href="https://xbl.io" target="_blank" rel="noopener" style="color:var(--accent)">xbl.io</a> with your Xbox account (<code>${state.xboxGamertag}</code>) and that your Xbox profile privacy allows viewing game history &amp; achievements.</span>`;
+    container.appendChild(notice);
+  }
+
   // KPI Strip
   const kpi = document.createElement("section");
   kpi.className = "kpi-strip";

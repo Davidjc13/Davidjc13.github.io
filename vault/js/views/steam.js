@@ -321,7 +321,14 @@ function renderTrophySpotlight(container, game, { onBack, onReloadTrophies }) {
   img.className = "game-spotlight-cover";
   img.src = coverImg;
   img.alt = gameName;
-  img.onerror = () => { img.style.display = "none"; };
+  img.onerror = () => {
+    if (!img.dataset.coverProxyTried && state.liveApiUrl) {
+      img.dataset.coverProxyTried = "1";
+      img.src = `${state.liveApiUrl}/api/steam/cover?appid=${encodeURIComponent(appid)}`;
+    } else {
+      img.style.display = "none";
+    }
+  };
 
   const info = document.createElement("div");
   info.className = "game-spotlight-info";
@@ -411,6 +418,13 @@ function renderTrophySpotlight(container, game, { onBack, onReloadTrophies }) {
     panel.appendChild(msg);
     container.appendChild(panel);
     return;
+  }
+
+  if (achData.achievementsPrivate) {
+    const privBanner = document.createElement("div");
+    privBanner.className = "notice-banner notice-warn";
+    privBanner.innerHTML = `<span><strong>Steam achievements are currently private:</strong> Steam returned the game's achievement list, but hid your unlocked progress. Set <strong>Game details &rarr; Public</strong> in your <a href="https://steamcommunity.com/id/${encodeURIComponent(state.steamVanity || "sassygauss")}/edit/settings" target="_blank" rel="noopener" style="color:var(--accent)">Steam Privacy Settings</a> and click Refresh.</span>`;
+    container.appendChild(privBanner);
   }
 
   // Trophy Filter Controls
@@ -664,12 +678,17 @@ export function renderSteamPanel({
   const games = data.games || [];
   const summary = data.summary || {};
 
-  // Privacy notice if Steam returned 0 games
+  // Privacy notice if Steam returned 0 games or private achievements
   if (games.length === 0) {
     const notice = document.createElement("div");
     notice.className = "notice-banner notice-warn";
     notice.innerHTML =
       "<span><strong>No games returned by Steam:</strong> Make sure <strong>Game details</strong> is set to <strong>Public</strong> in your Steam Privacy Settings.</span>";
+    container.appendChild(notice);
+  } else if (data.achievementsPrivate) {
+    const notice = document.createElement("div");
+    notice.className = "notice-banner notice-warn";
+    notice.innerHTML = `<span><strong>Steam achievements are hidden by privacy settings:</strong> Steam shared your library, but blocked unlocked achievement stats. Set <strong>Game details &rarr; Public</strong> at <a href="https://steamcommunity.com/id/${encodeURIComponent(state.steamVanity || "sassygauss")}/edit/settings" target="_blank" rel="noopener" style="color:var(--accent)">Steam Privacy Settings</a> to display all unlocked trophies.</span>`;
     container.appendChild(notice);
   }
 
@@ -893,6 +912,12 @@ function renderLibrary(libraryWrap, resultsMeta, allGames, onSelectGame) {
       img.src = g.headerUrl;
       img.alt = g.name;
       img.loading = "lazy";
+      img.onerror = () => {
+        if (!img.dataset.coverProxyTried && state.liveApiUrl) {
+          img.dataset.coverProxyTried = "1";
+          img.src = `${state.liveApiUrl}/api/steam/cover?appid=${encodeURIComponent(g.appid)}`;
+        }
+      };
 
       const info = document.createElement("div");
       info.style.minWidth = "0";
@@ -951,7 +976,10 @@ function renderLibrary(libraryWrap, resultsMeta, allGames, onSelectGame) {
     img.alt = g.name;
     img.loading = "lazy";
     img.onerror = () => {
-      if (!img.dataset.fallbackTried) {
+      if (!img.dataset.coverProxyTried && state.liveApiUrl) {
+        img.dataset.coverProxyTried = "1";
+        img.src = `${state.liveApiUrl}/api/steam/cover?appid=${encodeURIComponent(g.appid)}`;
+      } else if (!img.dataset.fallbackTried) {
         img.dataset.fallbackTried = "1";
         img.src = `https://cdn.cloudflare.steamstatic.com/steam/apps/${g.appid}/header.jpg`;
       } else {

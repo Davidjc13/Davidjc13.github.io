@@ -60,17 +60,17 @@ import {
   createDemoSpotifyData,
   renderSpotifyPanel,
 } from "./views/spotify.js?v=8";
-import { renderHubPanel } from "./views/hub.js?v=10";
+import { renderHubPanel } from "./views/hub.js?v=11";
 import {
   createDemoSteamAchievements,
   createDemoSteamData,
   renderSteamPanel,
-} from "./views/steam.js?v=10";
+} from "./views/steam.js?v=11";
 import {
   createDemoXboxAchievements,
   createDemoXboxData,
   renderXboxPanel,
-} from "./views/xbox.js?v=10";
+} from "./views/xbox.js?v=11";
 
 // --- View Render Helpers ---
 function renderHub() {
@@ -426,30 +426,39 @@ async function refreshSteamProfile(bust = false, showFeedback = false) {
   if (state.activeVault === "steam") renderSteam();
 
   try {
-    if (!state.steamLocalSnapshot) {
-      state.steamLocalSnapshot = await loadLocalSteamData();
-    }
-
     if (state.liveApiUrl) {
       const live = await fetchWorkerSteamProfile(bust);
       if (live && live.configured && Array.isArray(live.games)) {
         state.steamData = mergeSteamSnapshotIntoLive(live, state.steamLocalSnapshot);
         state.steamError = "";
         if (showFeedback) showToast("Steam library refreshed.");
-      } else if (state.steamLocalSnapshot && Array.isArray(state.steamLocalSnapshot.games)) {
-        state.steamData = { ...state.steamLocalSnapshot, configured: true };
-        state.steamError = live?.error || "";
       } else {
-        state.steamData = live || { configured: false };
-        state.steamError = live?.error || "";
+        if (!state.steamLocalSnapshot) {
+          state.steamLocalSnapshot = await loadLocalSteamData();
+        }
+        if (state.steamLocalSnapshot && Array.isArray(state.steamLocalSnapshot.games)) {
+          state.steamData = { ...state.steamLocalSnapshot, configured: true };
+          state.steamError = live?.error || "";
+        } else {
+          state.steamData = live || { configured: false };
+          state.steamError = live?.error || "";
+        }
       }
-    } else if (state.steamLocalSnapshot && Array.isArray(state.steamLocalSnapshot.games)) {
-      state.steamData = { ...state.steamLocalSnapshot, configured: true };
     } else {
-      state.steamData = { configured: false };
+      if (!state.steamLocalSnapshot) {
+        state.steamLocalSnapshot = await loadLocalSteamData();
+      }
+      if (state.steamLocalSnapshot && Array.isArray(state.steamLocalSnapshot.games)) {
+        state.steamData = { ...state.steamLocalSnapshot, configured: true };
+      } else {
+        state.steamData = { configured: false };
+      }
     }
   } catch (err) {
     state.steamError = err.message || "Could not load Steam profile";
+    if (!state.steamLocalSnapshot) {
+      state.steamLocalSnapshot = await loadLocalSteamData();
+    }
     if (!state.steamData && state.steamLocalSnapshot?.games) {
       state.steamData = { ...state.steamLocalSnapshot, configured: true };
     }
@@ -533,30 +542,39 @@ async function refreshXboxProfile(bust = false, showFeedback = false) {
   if (state.activeVault === "xbox") renderXbox();
 
   try {
-    if (!state.xboxLocalSnapshot) {
-      state.xboxLocalSnapshot = await loadLocalXboxData();
-    }
-
     if (state.liveApiUrl) {
       const live = await fetchWorkerXboxProfile(bust);
       if (live && live.configured && Array.isArray(live.games)) {
         state.xboxData = live;
-        state.xboxError = "";
+        state.xboxError = live.error || "";
         if (showFeedback) showToast("Xbox library refreshed.");
-      } else if (state.xboxLocalSnapshot && Array.isArray(state.xboxLocalSnapshot.games)) {
-        state.xboxData = { ...state.xboxLocalSnapshot, configured: true };
-        state.xboxError = live?.error || "";
       } else {
-        state.xboxData = live || { configured: false };
-        state.xboxError = live?.error || "";
+        if (!state.xboxLocalSnapshot) {
+          state.xboxLocalSnapshot = await loadLocalXboxData();
+        }
+        if (state.xboxLocalSnapshot && Array.isArray(state.xboxLocalSnapshot.games)) {
+          state.xboxData = { ...state.xboxLocalSnapshot, configured: true };
+          state.xboxError = live?.error || "";
+        } else {
+          state.xboxData = live || { configured: false };
+          state.xboxError = live?.error || "";
+        }
       }
-    } else if (state.xboxLocalSnapshot && Array.isArray(state.xboxLocalSnapshot.games)) {
-      state.xboxData = { ...state.xboxLocalSnapshot, configured: true };
     } else {
-      state.xboxData = { configured: false };
+      if (!state.xboxLocalSnapshot) {
+        state.xboxLocalSnapshot = await loadLocalXboxData();
+      }
+      if (state.xboxLocalSnapshot && Array.isArray(state.xboxLocalSnapshot.games)) {
+        state.xboxData = { ...state.xboxLocalSnapshot, configured: true };
+      } else {
+        state.xboxData = { configured: false };
+      }
     }
   } catch (err) {
     state.xboxError = err.message || "Could not load Xbox profile";
+    if (!state.xboxLocalSnapshot) {
+      state.xboxLocalSnapshot = await loadLocalXboxData();
+    }
     if (!state.xboxData && state.xboxLocalSnapshot?.games) {
       state.xboxData = { ...state.xboxLocalSnapshot, configured: true };
     }

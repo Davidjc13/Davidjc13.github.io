@@ -362,6 +362,7 @@ export function renderHubPanel({ onOpenVault, onSelectSteamGame, onSelectXboxGam
     for (const g of steamRecent) {
       recentItems.push({
         platform: "Steam",
+        appid: g.appid,
         cls: "is-steam",
         title: g.name,
         image: g.headerUrl,
@@ -424,8 +425,13 @@ export function renderHubPanel({ onOpenVault, onSelectSteamGame, onSelectXboxGam
         img.alt = item.title;
         img.loading = "lazy";
         img.onerror = () => {
-          media.innerHTML = `<div class="game-card-media-fallback"></div>`;
-          media.firstChild.textContent = item.title;
+          if (item.platform === "Steam" && item.appid && !img.dataset.coverProxyTried && state.liveApiUrl) {
+            img.dataset.coverProxyTried = "1";
+            img.src = `${state.liveApiUrl}/api/steam/cover?appid=${encodeURIComponent(item.appid)}`;
+          } else {
+            media.innerHTML = `<div class="game-card-media-fallback"></div>`;
+            media.firstChild.textContent = item.title;
+          }
         };
         media.appendChild(img);
       } else {
