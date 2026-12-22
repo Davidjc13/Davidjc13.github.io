@@ -119,7 +119,7 @@ export const state = {
   xboxAchievementsLoading: false,
   xboxAchievementsError: "",
   xboxSearch: "",
-  xboxFilter: "all",
+  xboxFilter: "xbox-games",
   xboxSort: "recent-desc",
   xboxViewMode: "grid",
   xboxTrophySearch: "",

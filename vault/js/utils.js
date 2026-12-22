@@ -134,6 +134,17 @@ export function formatShortDate(isoStr) {
   });
 }
 
+export function isGenuineXboxGame(game) {
+  if (!game) return false;
+  const devs = (game.devices || []).map((d) => String(d).toLowerCase());
+  const isWin32Only = devs.length > 0 && devs.every((d) => d === "win32");
+  const hasAchSupport =
+    (Number(game.maxGamerscore) || 0) > 0 ||
+    (Number(game.earnedAchievements) || 0) > 0 ||
+    (Number(game.totalAchievements) || 0) > 0;
+  return !isWin32Only && hasAchSupport;
+}
+
 export function getLoadingImgUrl(champId, skinNum) {
   return `${DDRAGON_BASE}/cdn/img/champion/loading/${champId}_${skinNum}.jpg`;
 }

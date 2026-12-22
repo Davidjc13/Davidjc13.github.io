@@ -2,7 +2,7 @@ window.LOL_INVENTORY_DATA = {
     "schemaVersion":  1,
     "summoner":  "david#papá",
     "region":  "EUW",
-    "syncedAt":  "2026-12-22T09:32:17Z",
+    "syncedAt":  "2026-12-22T09:37:18Z",
     "summary":  {
                     "champions":  173,
                     "skins":  476,

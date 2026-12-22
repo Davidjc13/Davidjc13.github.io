@@ -4,6 +4,7 @@ import {
   createIcon,
   formatRelativeTime,
   formatShortDate,
+  isGenuineXboxGame,
   showToast,
 } from "../utils.js?v=8";
 
@@ -213,11 +214,16 @@ function formatDeviceLabel(devices) {
 
 function matchesDeviceFilter(game, filter) {
   const devs = (game.devices || []).map((d) => String(d).toLowerCase());
+  if (filter === "console-all") {
+    return devs.some(
+      (d) => d.includes("series") || d.includes("scarlett") || d.includes("xboxone") || d.includes("360")
+    );
+  }
   if (filter === "console") {
     return devs.some((d) => d.includes("series") || d.includes("scarlett") || d.includes("xboxone"));
   }
   if (filter === "pc") {
-    return devs.some((d) => d.includes("pc") || d.includes("win32"));
+    return devs.some((d) => d === "pc") && isGenuineXboxGame(game);
   }
   if (filter === "x360") {
     return devs.some((d) => d.includes("360"));
@@ -712,6 +718,7 @@ export function renderXboxPanel({
   }
 
   const games = data.games || [];
+  const genuineGames = games.filter(isGenuineXboxGame);
   const summary = data.summary || {};
 
   if (data.error || state.xboxError) {
@@ -729,14 +736,16 @@ export function renderXboxPanel({
     container.appendChild(notice);
   }
 
-  // KPI Strip
+  // KPI Strip (computed over genuine Xbox titles so Win32 non-Xbox apps don't skew counts/averages)
   const kpi = document.createElement("section");
   kpi.className = "kpi-strip";
   kpi.setAttribute("aria-label", "Xbox account summary");
 
-  const avgPct = games.length
-    ? Math.round(games.reduce((acc, g) => acc + (g.progressPercentage || 0), 0) / games.length)
+  const kpiBase = genuineGames.length ? genuineGames : games;
+  const avgPct = kpiBase.length
+    ? Math.round(kpiBase.reduce((acc, g) => acc + (g.progressPercentage || 0), 0) / kpiBase.length)
     : 0;
+  const completedCount = kpiBase.filter((g) => g.isCompleted).length;
 
   const cells = [
     [
@@ -747,8 +756,8 @@ export function renderXboxPanel({
         : "Total earned",
     ],
     [
-      "Games Played",
-      games.length.toLocaleString(),
+      "Xbox Games",
+      kpiBase.length.toLocaleString(),
       `Avg completion ${avgPct}%`,
     ],
     [
@@ -758,8 +767,8 @@ export function renderXboxPanel({
     ],
     [
       "100% Completed",
-      String(summary.completedGames || 0),
-      games.length ? `${Math.round(((summary.completedGames || 0) / games.length) * 100)}% of titles` : "—",
+      String(completedCount),
+      kpiBase.length ? `${Math.round((completedCount / kpiBase.length) * 100)}% of titles` : "—",
     ],
   ];
 
@@ -808,12 +817,14 @@ export function renderXboxPanel({
   filterSel.className = "select";
   filterSel.setAttribute("aria-label", "Filter Xbox games");
   const filterOpts = [
-    ["all", "All Games"],
+    ["xbox-games", "Xbox Games"],
+    ["console-all", "Xbox Console Only"],
+    ["console", "Xbox Series / One"],
+    ["x360", "Xbox 360"],
+    ["pc", "Xbox PC / Game Pass"],
     ["completed", "100% Completed"],
     ["inprogress", "In Progress"],
-    ["console", "Xbox Series / One"],
-    ["pc", "PC"],
-    ["x360", "Xbox 360"],
+    ["all", "All Activity (incl. Win32)"],
   ];
   for (const [val, lbl] of filterOpts) {
     const o = document.createElement("option");
@@ -892,9 +903,18 @@ function renderLibrary(libraryWrap, resultsMeta, allGames, onSelectGame) {
 
   let filtered = allGames.filter((g) => {
     if (q && !g.name.toLowerCase().includes(q)) return false;
-    if (state.xboxFilter === "completed" && !g.isCompleted) return false;
-    if (state.xboxFilter === "inprogress" && (g.isCompleted || g.currentGamerscore === 0)) return false;
-    if (["console", "pc", "x360"].includes(state.xboxFilter) && !matchesDeviceFilter(g, state.xboxFilter)) {
+    if (state.xboxFilter === "xbox-games" && !isGenuineXboxGame(g)) return false;
+    if (state.xboxFilter === "completed" && (!isGenuineXboxGame(g) || !g.isCompleted)) return false;
+    if (
+      state.xboxFilter === "inprogress" &&
+      (!isGenuineXboxGame(g) || g.isCompleted || g.currentGamerscore === 0)
+    ) {
+      return false;
+    }
+    if (
+      ["console-all", "console", "pc", "x360"].includes(state.xboxFilter) &&
+      (!isGenuineXboxGame(g) || !matchesDeviceFilter(g, state.xboxFilter))
+    ) {
       return false;
     }
     return true;
@@ -918,7 +938,9 @@ function renderLibrary(libraryWrap, resultsMeta, allGames, onSelectGame) {
     return b.currentGamerscore - a.currentGamerscore;
   });
 
-  resultsMeta.textContent = `Showing ${filtered.length} of ${allGames.length} Xbox titles · Click any game to view achievements`;
+  const genuineCount = allGames.filter(isGenuineXboxGame).length;
+  const denom = state.xboxFilter === "all" ? allGames.length : genuineCount || allGames.length;
+  resultsMeta.textContent = `Showing ${filtered.length} of ${denom} Xbox titles · Click any game to view achievements`;
 
   if (!filtered.length) {
     const empty = document.createElement("div");

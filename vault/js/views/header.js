@@ -6,6 +6,7 @@ import {
   formatTierLabel,
   formatTrackMs,
   getProfileIconUrl,
+  isGenuineXboxGame,
   safeExternalUrl,
 } from "../utils.js?v=8";
 
@@ -135,7 +136,7 @@ export function renderVaultIdentityAndNav() {
   if (hubSub) {
     const bits = [];
     const steamGames = state.steamData?.configured ? state.steamData.games?.length || 0 : 0;
-    const xboxGames = state.xboxData?.configured ? state.xboxData.games?.length || 0 : 0;
+    const xboxGames = state.xboxData?.configured ? (state.xboxData.games || []).filter(isGenuineXboxGame).length : 0;
     const xboxGs = state.xboxData?.configured ? state.xboxData.summary?.gamerscore || 0 : 0;
     if (steamGames) bits.push(`${steamGames} Steam games`);
     if (xboxGames) bits.push(`${xboxGs.toLocaleString()} G Xbox`);
@@ -245,9 +246,12 @@ export function renderVaultIdentityAndNav() {
       xboxStatus.classList.add("hidden");
     }
   }
+  const genuineXboxCount = xboxReady
+    ? state.xboxData.games.filter(isGenuineXboxGame).length
+    : 0;
   if (xboxMeta) {
     xboxMeta.textContent = xboxReady
-      ? `${state.xboxData.games.length} games · ${(state.xboxData.summary?.totalAchievementsUnlocked || 0).toLocaleString()} achievements`
+      ? `${genuineXboxCount} games · ${(state.xboxData.summary?.totalAchievementsUnlocked || 0).toLocaleString()} achievements`
       : "Xbox games & achievements";
   }
 
@@ -265,7 +269,7 @@ export function renderVaultIdentityAndNav() {
   const xboxCountEl = document.getElementById("vault-xbox-count");
   if (xboxCountEl) {
     if (xboxReady) {
-      xboxCountEl.textContent = String(state.xboxData.games.length);
+      xboxCountEl.textContent = String(genuineXboxCount);
       xboxCountEl.classList.remove("hidden");
     } else {
       xboxCountEl.classList.add("hidden");

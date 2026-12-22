@@ -4,7 +4,7 @@ window.LOL_SKINS_DATA = {
     "region":  "EUW",
     "profileIconId":  7339,
     "accountCreatedAt":  "2013-08-03T10:53:49Z",
-    "syncedAt":  "2026-12-22T09:32:13Z",
+    "syncedAt":  "2026-12-22T09:37:14Z",
     "ownedChampionsCount":  173,
     "ranked":  {
                    "solo":  {

@@ -5,6 +5,7 @@ import {
   formatRelativeTime,
   formatTierLabel,
   getProfileIconUrl,
+  isGenuineXboxGame,
 } from "../utils.js?v=8";
 
 function getLoLSkinCount() {
@@ -175,7 +176,7 @@ export function renderHubPanel({ onOpenVault, onSelectSteamGame, onSelectXboxGam
   const steamProfile = steamReady ? state.steamData.profile : null;
 
   const xboxReady = Boolean(state.xboxData?.configured && Array.isArray(state.xboxData.games));
-  const xboxGames = xboxReady ? state.xboxData.games : [];
+  const xboxGames = xboxReady ? state.xboxData.games.filter(isGenuineXboxGame) : [];
   const xboxGs = xboxReady ? state.xboxData.summary?.gamerscore || 0 : 0;
   const xboxTrophies = xboxReady ? state.xboxData.summary?.totalAchievementsUnlocked || 0 : 0;
   const xboxProfile = xboxReady ? state.xboxData.profile : null;
