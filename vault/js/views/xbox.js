@@ -212,6 +212,28 @@ function formatDeviceLabel(devices) {
   return [...new Set(mapped)].slice(0, 2).join(" · ");
 }
 
+function isPlayedXboxGame(game) {
+  if (!game) return false;
+  const devs = (game.devices || []).map((d) => String(d).toLowerCase());
+  const isWin32Only = devs.length > 0 && devs.every((d) => d === "win32");
+  return (
+    !isWin32Only &&
+    ((Number(game.currentGamerscore) || 0) > 0 || (Number(game.earnedAchievements) || 0) > 0)
+  );
+}
+
+function isCatalogXboxTitle(game) {
+  if (!game) return false;
+  const devs = (game.devices || []).map((d) => String(d).toLowerCase());
+  const isWin32Only = devs.length > 0 && devs.every((d) => d === "win32");
+  return (
+    !isWin32Only &&
+    ((Number(game.maxGamerscore) || 0) > 0 ||
+      (Number(game.earnedAchievements) || 0) > 0 ||
+      (Number(game.totalAchievements) || 0) > 0)
+  );
+}
+
 function matchesDeviceFilter(game, filter) {
   const devs = (game.devices || []).map((d) => String(d).toLowerCase());
   if (filter === "console-all") {
@@ -223,7 +245,7 @@ function matchesDeviceFilter(game, filter) {
     return devs.some((d) => d.includes("series") || d.includes("scarlett") || d.includes("xboxone"));
   }
   if (filter === "pc") {
-    return devs.some((d) => d === "pc") && isGenuineXboxGame(game);
+    return devs.some((d) => d === "pc") && isPlayedXboxGame(game);
   }
   if (filter === "x360") {
     return devs.some((d) => d.includes("360"));
@@ -718,7 +740,7 @@ export function renderXboxPanel({
   }
 
   const games = data.games || [];
-  const genuineGames = games.filter(isGenuineXboxGame);
+  const genuineGames = games.filter(isPlayedXboxGame);
   const summary = data.summary || {};
 
   if (data.error || state.xboxError) {
@@ -817,13 +839,14 @@ export function renderXboxPanel({
   filterSel.className = "select";
   filterSel.setAttribute("aria-label", "Filter Xbox games");
   const filterOpts = [
-    ["xbox-games", "Xbox Games"],
+    ["xbox-games", "Xbox Games (with Trophies)"],
     ["console-all", "Xbox Console Only"],
     ["console", "Xbox Series / One"],
     ["x360", "Xbox 360"],
     ["pc", "Xbox PC / Game Pass"],
     ["completed", "100% Completed"],
     ["inprogress", "In Progress"],
+    ["xbox-catalog", "Xbox Catalog (incl. 0 G)"],
     ["all", "All Activity (incl. Win32)"],
   ];
   for (const [val, lbl] of filterOpts) {
@@ -903,17 +926,18 @@ function renderLibrary(libraryWrap, resultsMeta, allGames, onSelectGame) {
 
   let filtered = allGames.filter((g) => {
     if (q && !g.name.toLowerCase().includes(q)) return false;
-    if (state.xboxFilter === "xbox-games" && !isGenuineXboxGame(g)) return false;
-    if (state.xboxFilter === "completed" && (!isGenuineXboxGame(g) || !g.isCompleted)) return false;
+    if (state.xboxFilter === "xbox-games" && !isPlayedXboxGame(g)) return false;
+    if (state.xboxFilter === "xbox-catalog" && !isCatalogXboxTitle(g)) return false;
+    if (state.xboxFilter === "completed" && (!isPlayedXboxGame(g) || !g.isCompleted)) return false;
     if (
       state.xboxFilter === "inprogress" &&
-      (!isGenuineXboxGame(g) || g.isCompleted || g.currentGamerscore === 0)
+      (!isPlayedXboxGame(g) || g.isCompleted || g.currentGamerscore === 0)
     ) {
       return false;
     }
     if (
       ["console-all", "console", "pc", "x360"].includes(state.xboxFilter) &&
-      (!isGenuineXboxGame(g) || !matchesDeviceFilter(g, state.xboxFilter))
+      (!isPlayedXboxGame(g) || !matchesDeviceFilter(g, state.xboxFilter))
     ) {
       return false;
     }
@@ -938,8 +962,14 @@ function renderLibrary(libraryWrap, resultsMeta, allGames, onSelectGame) {
     return b.currentGamerscore - a.currentGamerscore;
   });
 
-  const genuineCount = allGames.filter(isGenuineXboxGame).length;
-  const denom = state.xboxFilter === "all" ? allGames.length : genuineCount || allGames.length;
+  const playedCount = allGames.filter(isPlayedXboxGame).length;
+  const catalogCount = allGames.filter(isCatalogXboxTitle).length;
+  const denom =
+    state.xboxFilter === "all"
+      ? allGames.length
+      : state.xboxFilter === "xbox-catalog"
+        ? catalogCount
+        : playedCount || allGames.length;
   resultsMeta.textContent = `Showing ${filtered.length} of ${denom} Xbox titles · Click any game to view achievements`;
 
   if (!filtered.length) {

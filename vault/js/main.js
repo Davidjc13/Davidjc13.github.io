@@ -60,17 +60,17 @@ import {
   createDemoSpotifyData,
   renderSpotifyPanel,
 } from "./views/spotify.js?v=8";
-import { renderHubPanel } from "./views/hub.js?v=12";
+import { renderHubPanel } from "./views/hub.js?v=13";
 import {
   createDemoSteamAchievements,
   createDemoSteamData,
   renderSteamPanel,
-} from "./views/steam.js?v=12";
+} from "./views/steam.js?v=13";
 import {
   createDemoXboxAchievements,
   createDemoXboxData,
   renderXboxPanel,
-} from "./views/xbox.js?v=12";
+} from "./views/xbox.js?v=13";
 
 // --- View Render Helpers ---
 function renderHub() {

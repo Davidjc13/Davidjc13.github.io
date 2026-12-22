@@ -176,7 +176,13 @@ export function renderHubPanel({ onOpenVault, onSelectSteamGame, onSelectXboxGam
   const steamProfile = steamReady ? state.steamData.profile : null;
 
   const xboxReady = Boolean(state.xboxData?.configured && Array.isArray(state.xboxData.games));
-  const xboxGames = xboxReady ? state.xboxData.games.filter(isGenuineXboxGame) : [];
+  const xboxGames = xboxReady
+    ? state.xboxData.games.filter((g) => {
+        const devs = (g.devices || []).map((d) => String(d).toLowerCase());
+        const isWin32Only = devs.length > 0 && devs.every((d) => d === "win32");
+        return !isWin32Only && ((Number(g.currentGamerscore) || 0) > 0 || (Number(g.earnedAchievements) || 0) > 0);
+      })
+    : [];
   const xboxGs = xboxReady ? state.xboxData.summary?.gamerscore || 0 : 0;
   const xboxTrophies = xboxReady ? state.xboxData.summary?.totalAchievementsUnlocked || 0 : 0;
   const xboxProfile = xboxReady ? state.xboxData.profile : null;
