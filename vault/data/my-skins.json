@@ -2,9 +2,9 @@
     "summoner":  "david#papá",
     "summonerLevel":  385,
     "region":  "EUW",
-    "profileIconId":  7339,
+    "profileIconId":  6934,
     "accountCreatedAt":  "2013-08-03T10:53:49Z",
-    "syncedAt":  "2026-12-22T09:37:14Z",
+    "syncedAt":  "2026-12-22T14:53:12Z",
     "ownedChampionsCount":  173,
     "ranked":  {
                    "solo":  {
@@ -19,14 +19,114 @@
                    "flex":  {
                                 "tier":  "GOLD",
                                 "division":  "IV",
-                                "lp":  15,
+                                "lp":  0,
                                 "wins":  309,
-                                "losses":  303,
+                                "losses":  304,
                                 "previousTier":  "GOLD",
                                 "previousDivision":  "IV"
                             }
                },
     "matches":  [
+                    {
+                        "championId":  222,
+                        "win":  true,
+                        "kills":  15,
+                        "deaths":  16,
+                        "assists":  16,
+                        "cs":  249,
+                        "duration":  2188,
+                        "queueId":  400,
+                        "gameMode":  "CLASSIC",
+                        "playedAt":  "2026-12-22T14:04:14.838Z",
+                        "items":  [
+                                      3072,
+                                      2523,
+                                      3085,
+                                      3031,
+                                      3036,
+                                      2019
+                                  ]
+                    },
+                    {
+                        "championId":  800,
+                        "win":  true,
+                        "kills":  2,
+                        "deaths":  6,
+                        "assists":  3,
+                        "cs":  290,
+                        "duration":  1789,
+                        "queueId":  400,
+                        "gameMode":  "CLASSIC",
+                        "playedAt":  "2026-12-22T13:29:54.582Z",
+                        "items":  [
+                                      1056,
+                                      6655,
+                                      4645,
+                                      3175,
+                                      2420,
+                                      1058
+                                  ]
+                    },
+                    {
+                        "championId":  222,
+                        "win":  false,
+                        "kills":  0,
+                        "deaths":  0,
+                        "assists":  0,
+                        "cs":  14,
+                        "duration":  138,
+                        "queueId":  3140,
+                        "gameMode":  "PRACTICETOOL",
+                        "playedAt":  "2026-12-22T12:39:35.830Z",
+                        "items":  [
+                                      1086,
+                                      2003,
+                                      0,
+                                      0,
+                                      0,
+                                      0
+                                  ]
+                    },
+                    {
+                        "championId":  498,
+                        "win":  false,
+                        "kills":  11,
+                        "deaths":  12,
+                        "assists":  12,
+                        "cs":  268,
+                        "duration":  2287,
+                        "queueId":  400,
+                        "gameMode":  "CLASSIC",
+                        "playedAt":  "2026-12-22T11:26:50.878Z",
+                        "items":  [
+                                      3026,
+                                      3508,
+                                      3031,
+                                      3036,
+                                      6675,
+                                      1053
+                                  ]
+                    },
+                    {
+                        "championId":  222,
+                        "win":  false,
+                        "kills":  1,
+                        "deaths":  12,
+                        "assists":  7,
+                        "cs":  195,
+                        "duration":  1923,
+                        "queueId":  440,
+                        "gameMode":  "CLASSIC",
+                        "playedAt":  "2026-12-22T10:51:01.288Z",
+                        "items":  [
+                                      1086,
+                                      2523,
+                                      3085,
+                                      3031,
+                                      1036,
+                                      0
+                                  ]
+                    },
                     {
                         "championId":  7,
                         "win":  false,
@@ -226,112 +326,12 @@
                                       0,
                                       0
                                   ]
-                    },
-                    {
-                        "championId":  84,
-                        "win":  false,
-                        "kills":  13,
-                        "deaths":  21,
-                        "assists":  19,
-                        "cs":  25,
-                        "duration":  1269,
-                        "queueId":  2400,
-                        "gameMode":  "KIWI",
-                        "playedAt":  "2026-12-20T19:13:21.221Z",
-                        "items":  [
-                                      3152,
-                                      3157,
-                                      4645,
-                                      3089,
-                                      4646,
-                                      3100
-                                  ]
-                    },
-                    {
-                        "championId":  50,
-                        "win":  false,
-                        "kills":  25,
-                        "deaths":  23,
-                        "assists":  46,
-                        "cs":  122,
-                        "duration":  1860,
-                        "queueId":  2400,
-                        "gameMode":  "KIWI",
-                        "playedAt":  "2026-12-20T16:13:11.757Z",
-                        "items":  [
-                                      6653,
-                                      4633,
-                                      3116,
-                                      3118,
-                                      3075,
-                                      3065
-                                  ]
-                    },
-                    {
-                        "championId":  360,
-                        "win":  true,
-                        "kills":  41,
-                        "deaths":  11,
-                        "assists":  18,
-                        "cs":  64,
-                        "duration":  903,
-                        "queueId":  2400,
-                        "gameMode":  "KIWI",
-                        "playedAt":  "2026-12-20T15:54:35.649Z",
-                        "items":  [
-                                      3139,
-                                      3031,
-                                      3036,
-                                      3072,
-                                      2517,
-                                      6676
-                                  ]
-                    },
-                    {
-                        "championId":  136,
-                        "win":  false,
-                        "kills":  5,
-                        "deaths":  16,
-                        "assists":  13,
-                        "cs":  18,
-                        "duration":  926,
-                        "queueId":  2400,
-                        "gameMode":  "KIWI",
-                        "playedAt":  "2026-12-20T15:37:44.659Z",
-                        "items":  [
-                                      4646,
-                                      2503,
-                                      4645,
-                                      1058,
-                                      1058,
-                                      0
-                                  ]
-                    },
-                    {
-                        "championId":  254,
-                        "win":  true,
-                        "kills":  28,
-                        "deaths":  12,
-                        "assists":  15,
-                        "cs":  19,
-                        "duration":  822,
-                        "queueId":  2400,
-                        "gameMode":  "KIWI",
-                        "playedAt":  "2026-12-20T15:10:39.365Z",
-                        "items":  [
-                                      6698,
-                                      3036,
-                                      3031,
-                                      6696,
-                                      6676,
-                                      0
-                                  ]
                     }
                 ],
     "mastery":  {
                     "222":  [
                                 55,
-                                576377
+                                577011
                             ],
                     "67":  [
                                26,
@@ -1140,6 +1140,7 @@
                     40056,
                     41001,
                     41002,
+                    41006,
                     41007,
                     41021,
                     42003,
@@ -1219,6 +1220,7 @@
                     72014,
                     74001,
                     74003,
+                    74006,
                     75001,
                     75002,
                     75005,
@@ -1278,6 +1280,7 @@
                     92055,
                     96003,
                     96007,
+                    96009,
                     96019,
                     96028,
                     96065,
@@ -1326,6 +1329,7 @@
                     117004,
                     117005,
                     117055,
+                    119003,
                     119005,
                     119006,
                     119029,
@@ -1478,6 +1482,7 @@
                     901001,
                     901011,
                     902011,
-                    910001
+                    910001,
+                    950001
                 ]
 }

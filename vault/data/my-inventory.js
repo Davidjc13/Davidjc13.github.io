@@ -2,22 +2,22 @@ window.LOL_INVENTORY_DATA = {
     "schemaVersion":  1,
     "summoner":  "david#papá",
     "region":  "EUW",
-    "syncedAt":  "2026-12-22T09:37:18Z",
+    "syncedAt":  "2026-12-22T14:53:16Z",
     "summary":  {
                     "champions":  173,
-                    "skins":  476,
+                    "skins":  481,
                     "chromas":  54,
                     "wardSkins":  38,
                     "summonerIcons":  439,
                     "emotes":  184,
                     "eternalsSets":  5,
-                    "lootItems":  15,
-                    "lootTotalUnits":  21
+                    "lootItems":  13,
+                    "lootTotalUnits":  24
                 },
     "currencies":  {
-                       "blueEssence":  329,
-                       "orangeEssence":  389,
-                       "mythicEssence":  85
+                       "blueEssence":  1829,
+                       "orangeEssence":  136,
+                       "mythicEssence":  95
                    },
     "champions":  [
                       1,
@@ -332,6 +332,7 @@ window.LOL_INVENTORY_DATA = {
                   40056,
                   41001,
                   41002,
+                  41006,
                   41007,
                   41021,
                   42003,
@@ -411,6 +412,7 @@ window.LOL_INVENTORY_DATA = {
                   72014,
                   74001,
                   74003,
+                  74006,
                   75001,
                   75002,
                   75005,
@@ -470,6 +472,7 @@ window.LOL_INVENTORY_DATA = {
                   92055,
                   96003,
                   96007,
+                  96009,
                   96019,
                   96028,
                   96065,
@@ -518,6 +521,7 @@ window.LOL_INVENTORY_DATA = {
                   117004,
                   117005,
                   117055,
+                  119003,
                   119005,
                   119006,
                   119029,
@@ -670,7 +674,8 @@ window.LOL_INVENTORY_DATA = {
                   901001,
                   901011,
                   902011,
-                  910001
+                  910001,
+                  950001
               ],
     "chromas":  [
                     {
@@ -1885,6 +1890,20 @@ window.LOL_INVENTORY_DATA = {
                      "tilePath":  ""
                  },
                  {
+                     "lootId":  "",
+                     "type":  "",
+                     "category":  "OTHER",
+                     "name":  "",
+                     "count":  6,
+                     "storeItemId":  -1,
+                     "parentStoreItemId":  -1,
+                     "rarity":  "DEFAULT",
+                     "itemStatus":  "NONE",
+                     "disenchantValue":  0,
+                     "upgradeEssenceValue":  0,
+                     "tilePath":  ""
+                 },
+                 {
                      "lootId":  "CHAMPION_SKIN_RENTAL_34005",
                      "type":  "SKIN_RENTAL",
                      "category":  "SKIN",
@@ -1997,34 +2016,6 @@ window.LOL_INVENTORY_DATA = {
                      "tilePath":  "/lol-game-data/assets/ASSETS/Characters/Pyke/Skins/Skin16/Images/pyke_splash_tile_16.jpg"
                  },
                  {
-                     "lootId":  "CHAMPION_SKIN_RENTAL_246001",
-                     "type":  "SKIN_RENTAL",
-                     "category":  "SKIN",
-                     "name":  "Qiyana jefa de batalla",
-                     "count":  1,
-                     "storeItemId":  246001,
-                     "parentStoreItemId":  246,
-                     "rarity":  "EPIC",
-                     "itemStatus":  "NONE",
-                     "disenchantValue":  270,
-                     "upgradeEssenceValue":  1050,
-                     "tilePath":  "/lol-game-data/assets/ASSETS/Characters/Qiyana/Skins/Skin01/Images/qiyana_splash_tile_1.jpg"
-                 },
-                 {
-                     "lootId":  "CHAMPION_SKIN_RENTAL_235072",
-                     "type":  "SKIN_RENTAL",
-                     "category":  "SKIN",
-                     "name":  "Senna sabuesos de guerra",
-                     "count":  1,
-                     "storeItemId":  235072,
-                     "parentStoreItemId":  235,
-                     "rarity":  "EPIC",
-                     "itemStatus":  "NONE",
-                     "disenchantValue":  270,
-                     "upgradeEssenceValue":  1050,
-                     "tilePath":  "/lol-game-data/assets/ASSETS/Characters/Senna/Skins/Skin72/Images/senna_splash_tile_72.jpg"
-                 },
-                 {
                      "lootId":  "CHAMPION_SKIN_RENTAL_37017",
                      "type":  "SKIN_RENTAL",
                      "category":  "SKIN",
@@ -2051,20 +2042,6 @@ window.LOL_INVENTORY_DATA = {
                      "disenchantValue":  364,
                      "upgradeEssenceValue":  1520,
                      "tilePath":  "/lol-game-data/assets/ASSETS/Characters/Soraka/Skins/Skin37/Images/soraka_splash_tile_37.jpg"
-                 },
-                 {
-                     "lootId":  "CHAMPION_SKIN_RENTAL_18002",
-                     "type":  "SKIN_RENTAL",
-                     "category":  "SKIN",
-                     "name":  "Tristana elfa formal",
-                     "count":  1,
-                     "storeItemId":  18002,
-                     "parentStoreItemId":  18,
-                     "rarity":  "DEFAULT",
-                     "itemStatus":  "NONE",
-                     "disenchantValue":  104,
-                     "upgradeEssenceValue":  220,
-                     "tilePath":  "/lol-game-data/assets/ASSETS/Characters/Tristana/Skins/Skin02/Images/tristana_splash_tile_2.jpg"
                  },
                  {
                      "lootId":  "CHAMPION_SKIN_RENTAL_238013",
