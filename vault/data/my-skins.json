@@ -1,10 +1,10 @@
-window.LOL_SKINS_DATA = {
+{
     "summoner":  "david#papá",
-    "summonerLevel":  384,
+    "summonerLevel":  385,
     "region":  "EUW",
-    "profileIconId":  1159,
+    "profileIconId":  7339,
     "accountCreatedAt":  "2013-08-03T10:53:49Z",
-    "syncedAt":  "2026-12-21T13:32:28Z",
+    "syncedAt":  "2026-12-22T09:03:51Z",
     "ownedChampionsCount":  173,
     "ranked":  {
                    "solo":  {
@@ -27,6 +27,126 @@ window.LOL_SKINS_DATA = {
                             }
                },
     "matches":  [
+                    {
+                        "championId":  7,
+                        "win":  false,
+                        "kills":  14,
+                        "deaths":  20,
+                        "assists":  7,
+                        "cs":  29,
+                        "duration":  1178,
+                        "queueId":  2400,
+                        "gameMode":  "KIWI",
+                        "playedAt":  "2026-12-21T17:18:19.652Z",
+                        "items":  [
+                                      6655,
+                                      4646,
+                                      4645,
+                                      3089,
+                                      3135,
+                                      3118
+                                  ]
+                    },
+                    {
+                        "championId":  67,
+                        "win":  true,
+                        "kills":  15,
+                        "deaths":  16,
+                        "assists":  17,
+                        "cs":  30,
+                        "duration":  1275,
+                        "queueId":  2400,
+                        "gameMode":  "KIWI",
+                        "playedAt":  "2026-12-21T16:47:05.186Z",
+                        "items":  [
+                                      3153,
+                                      3124,
+                                      3031,
+                                      6672,
+                                      3091,
+                                      3302
+                                  ]
+                    },
+                    {
+                        "championId":  21,
+                        "win":  true,
+                        "kills":  10,
+                        "deaths":  13,
+                        "assists":  21,
+                        "cs":  48,
+                        "duration":  1248,
+                        "queueId":  2400,
+                        "gameMode":  "KIWI",
+                        "playedAt":  "2026-12-21T16:22:37.531Z",
+                        "items":  [
+                                      6676,
+                                      6653,
+                                      2503,
+                                      3020,
+                                      3072,
+                                      3036
+                                  ]
+                    },
+                    {
+                        "championId":  875,
+                        "win":  true,
+                        "kills":  31,
+                        "deaths":  19,
+                        "assists":  17,
+                        "cs":  68,
+                        "duration":  1599,
+                        "queueId":  2400,
+                        "gameMode":  "KIWI",
+                        "playedAt":  "2026-12-21T15:53:14.818Z",
+                        "items":  [
+                                      3748,
+                                      2501,
+                                      3083,
+                                      3084,
+                                      6696,
+                                      6676
+                                  ]
+                    },
+                    {
+                        "championId":  24,
+                        "win":  true,
+                        "kills":  21,
+                        "deaths":  17,
+                        "assists":  22,
+                        "cs":  33,
+                        "duration":  1054,
+                        "queueId":  2400,
+                        "gameMode":  "KIWI",
+                        "playedAt":  "2026-12-21T15:33:58.947Z",
+                        "items":  [
+                                      3078,
+                                      3153,
+                                      3091,
+                                      6333,
+                                      6672,
+                                      1043
+                                  ]
+                    },
+                    {
+                        "championId":  72,
+                        "win":  true,
+                        "kills":  9,
+                        "deaths":  13,
+                        "assists":  33,
+                        "cs":  12,
+                        "duration":  1104,
+                        "queueId":  2400,
+                        "gameMode":  "KIWI",
+                        "playedAt":  "2026-12-21T15:13:33.224Z",
+                        "items":  [
+                                      3084,
+                                      3121,
+                                      3083,
+                                      3075,
+                                      6665,
+                                      3211
+                                  ]
+                    },
                     {
                         "championId":  166,
                         "win":  true,
@@ -206,126 +326,6 @@ window.LOL_SKINS_DATA = {
                                       6676,
                                       0
                                   ]
-                    },
-                    {
-                        "championId":  20,
-                        "win":  true,
-                        "kills":  19,
-                        "deaths":  16,
-                        "assists":  39,
-                        "cs":  39,
-                        "duration":  1329,
-                        "queueId":  2400,
-                        "gameMode":  "KIWI",
-                        "playedAt":  "2026-12-20T14:46:35.962Z",
-                        "items":  [
-                                      4646,
-                                      4645,
-                                      3135,
-                                      3089,
-                                      3118,
-                                      6655
-                                  ]
-                    },
-                    {
-                        "championId":  147,
-                        "win":  true,
-                        "kills":  25,
-                        "deaths":  10,
-                        "assists":  44,
-                        "cs":  44,
-                        "duration":  1029,
-                        "queueId":  2400,
-                        "gameMode":  "KIWI",
-                        "playedAt":  "2026-12-20T14:27:02.714Z",
-                        "items":  [
-                                      6655,
-                                      2503,
-                                      4646,
-                                      3089,
-                                      4645,
-                                      3118
-                                  ]
-                    },
-                    {
-                        "championId":  106,
-                        "win":  false,
-                        "kills":  16,
-                        "deaths":  12,
-                        "assists":  4,
-                        "cs":  170,
-                        "duration":  1515,
-                        "queueId":  400,
-                        "gameMode":  "CLASSIC",
-                        "playedAt":  "2026-12-20T13:58:47.686Z",
-                        "items":  [
-                                      3146,
-                                      3087,
-                                      3020,
-                                      1055,
-                                      4646,
-                                      4645
-                                  ]
-                    },
-                    {
-                        "championId":  804,
-                        "win":  true,
-                        "kills":  15,
-                        "deaths":  17,
-                        "assists":  31,
-                        "cs":  99,
-                        "duration":  1324,
-                        "queueId":  2400,
-                        "gameMode":  "KIWI",
-                        "playedAt":  "2026-12-19T20:10:07.954Z",
-                        "items":  [
-                                      3032,
-                                      3085,
-                                      3031,
-                                      3036,
-                                      3153,
-                                      6676
-                                  ]
-                    },
-                    {
-                        "championId":  72,
-                        "win":  true,
-                        "kills":  12,
-                        "deaths":  9,
-                        "assists":  34,
-                        "cs":  14,
-                        "duration":  942,
-                        "queueId":  2400,
-                        "gameMode":  "KIWI",
-                        "playedAt":  "2026-12-19T19:51:22.542Z",
-                        "items":  [
-                                      3084,
-                                      2502,
-                                      3083,
-                                      3075,
-                                      3110,
-                                      0
-                                  ]
-                    },
-                    {
-                        "championId":  147,
-                        "win":  true,
-                        "kills":  13,
-                        "deaths":  12,
-                        "assists":  30,
-                        "cs":  26,
-                        "duration":  1169,
-                        "queueId":  2400,
-                        "gameMode":  "KIWI",
-                        "playedAt":  "2026-12-18T19:50:56.153Z",
-                        "items":  [
-                                      6655,
-                                      2503,
-                                      4645,
-                                      4646,
-                                      3089,
-                                      3802
-                                  ]
                     }
                 ],
     "mastery":  {
@@ -335,7 +335,7 @@ window.LOL_SKINS_DATA = {
                             ],
                     "67":  [
                                26,
-                               261958
+                               263197
                            ],
                     "804":  [
                                 24,
@@ -383,7 +383,7 @@ window.LOL_SKINS_DATA = {
                             ],
                     "21":  [
                                8,
-                               55170
+                               56252
                            ],
                     "202":  [
                                 7,
@@ -399,7 +399,7 @@ window.LOL_SKINS_DATA = {
                             ],
                     "7":  [
                               6,
-                              31976
+                              32542
                           ],
                     "41":  [
                                6,
@@ -441,21 +441,21 @@ window.LOL_SKINS_DATA = {
                                 5,
                                 24967
                             ],
+                    "24":  [
+                               5,
+                               24431
+                           ],
                     "36":  [
                                5,
                                24326
                            ],
+                    "20":  [
+                               5,
+                               24321
+                           ],
                     "90":  [
                                5,
                                23701
-                           ],
-                    "24":  [
-                               5,
-                               23333
-                           ],
-                    "20":  [
-                               5,
-                               23224
                            ],
                     "245":  [
                                 4,
@@ -489,6 +489,10 @@ window.LOL_SKINS_DATA = {
                                4,
                                17614
                            ],
+                    "875":  [
+                                4,
+                                17373
+                            ],
                     "268":  [
                                 4,
                                 16748
@@ -501,14 +505,14 @@ window.LOL_SKINS_DATA = {
                                4,
                                15946
                            ],
+                    "72":  [
+                               4,
+                               15870
+                           ],
                     "29":  [
                                4,
                                15853
                            ],
-                    "875":  [
-                                4,
-                                15808
-                            ],
                     "96":  [
                                4,
                                14904
@@ -516,10 +520,6 @@ window.LOL_SKINS_DATA = {
                     "79":  [
                                4,
                                14892
-                           ],
-                    "72":  [
-                               4,
-                               14865
                            ],
                     "150":  [
                                 4,
@@ -589,6 +589,10 @@ window.LOL_SKINS_DATA = {
                                3,
                                10831
                            ],
+                    "3":  [
+                              3,
+                              9771
+                          ],
                     "53":  [
                                3,
                                9459
@@ -597,10 +601,6 @@ window.LOL_SKINS_DATA = {
                                3,
                                9302
                            ],
-                    "3":  [
-                              3,
-                              9159
-                          ],
                     "254":  [
                                 3,
                                 8981
@@ -641,6 +641,10 @@ window.LOL_SKINS_DATA = {
                                 3,
                                 7361
                             ],
+                    "166":  [
+                                3,
+                                7232
+                            ],
                     "711":  [
                                 3,
                                 6931
@@ -680,10 +684,6 @@ window.LOL_SKINS_DATA = {
                     "223":  [
                                 3,
                                 6011
-                            ],
-                    "166":  [
-                                2,
-                                5923
                             ],
                     "126":  [
                                 2,
@@ -1480,4 +1480,4 @@ window.LOL_SKINS_DATA = {
                     902011,
                     910001
                 ]
-};
+}

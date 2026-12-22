@@ -1746,3 +1746,751 @@
 .inv-eternal-stat-val {
   color: var(--text-primary);
 }
+
+
+/* ==========================================================================
+   Game Vault Hub, Steam & Xbox Libraries, and Trophy Spotlight
+   ========================================================================== */
+
+.hub-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+}
+
+.hub-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+}
+
+.hub-subtitle {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.hub-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.hub-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
+}
+
+.hub-card:hover {
+  background: var(--bg-subtle);
+  border-color: var(--border-strong);
+  transform: translateY(-1px);
+}
+
+.hub-card.is-lol:hover { border-color: var(--accent-border); }
+.hub-card.is-steam:hover { border-color: var(--steam-border); }
+.hub-card.is-xbox:hover { border-color: var(--xbox-border); }
+
+.hub-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.hub-card-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.hub-card-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-default);
+  flex-shrink: 0;
+}
+
+.hub-card-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: -0.015em;
+}
+
+.hub-card-handle {
+  font-size: 12px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hub-card-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.hub-stat {
+  min-width: 0;
+}
+
+.hub-stat-label {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-tertiary);
+}
+
+.hub-stat-val {
+  margin-top: 2px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hub-card-footer {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text-secondary);
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.hub-card-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+/* Cross-platform Recent Activity Strip on Hub */
+.hub-recent-section {
+  margin-top: 26px;
+}
+
+.hub-recent-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+/* Vault Section Header & Recent Strip */
+.vault-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+  margin-bottom: 10px;
+}
+
+.vault-section-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+}
+
+.vault-section-meta {
+  font-size: 12px;
+  color: var(--text-tertiary);
+}
+
+/* Game Library Grid & List */
+.games-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.game-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  overflow: hidden;
+  cursor: pointer;
+  text-align: left;
+  color: inherit;
+  padding: 0;
+  transition: border-color 0.15s ease, transform 0.15s ease, background 0.15s ease;
+}
+
+.game-card:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-subtle);
+  transform: translateY(-2px);
+}
+
+.game-card.is-steam:hover { border-color: var(--steam-border); }
+.game-card.is-xbox:hover { border-color: var(--xbox-border); }
+
+.game-card-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 460 / 215;
+  background: var(--bg-elevated);
+  overflow: hidden;
+}
+
+.game-card.is-xbox .game-card-media {
+  aspect-ratio: 16 / 9;
+}
+
+.game-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.25s ease;
+}
+
+.game-card:hover .game-card-media img {
+  transform: scale(1.03);
+}
+
+.game-card-media-fallback {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  color: var(--text-tertiary);
+  background: linear-gradient(135deg, var(--bg-subtle), var(--bg-elevated));
+  padding: 12px;
+  text-align: center;
+}
+
+.game-badge-top {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px;
+  border-radius: var(--radius-xs);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  background: rgba(11, 13, 18, 0.84);
+  color: var(--text-primary);
+  border: 1px solid var(--border-default);
+  backdrop-filter: blur(6px);
+}
+
+.game-badge-top.is-perfect {
+  background: rgba(201, 168, 106, 0.22);
+  border-color: var(--accent-border);
+  color: #f4d99b;
+}
+
+.game-badge-platform {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  background: rgba(11, 13, 18, 0.82);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
+}
+
+.game-card-body {
+  padding: 11px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.game-card-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.game-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.game-progress-wrap {
+  margin-top: auto;
+  padding-top: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.game-progress-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.progress-track {
+  width: 100%;
+  height: 4px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: var(--accent);
+  transition: width 0.25s ease;
+}
+
+.progress-fill.is-steam { background: var(--steam); }
+.progress-fill.is-xbox { background: var(--xbox); }
+.progress-fill.is-perfect { background: var(--accent); }
+
+/* Compact List Mode for Games */
+.games-list {
+  display: flex;
+  flex-direction: column;
+  margin-top: 14px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  overflow: hidden;
+}
+
+.game-list-row {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1.8fr) minmax(110px, 0.8fr) minmax(150px, 1fr);
+  align-items: center;
+  gap: 14px;
+  padding: 9px 14px;
+  border: 0;
+  border-bottom: 1px solid var(--border-subtle);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.14s ease;
+}
+
+.game-list-row:last-child {
+  border-bottom: 0;
+}
+
+.game-list-row:hover {
+  background: var(--bg-hover);
+}
+
+.game-list-thumb {
+  width: 92px;
+  height: 44px;
+  border-radius: var(--radius-xs);
+  object-fit: cover;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+}
+
+.game-list-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.game-list-sub {
+  font-size: 11.5px;
+  color: var(--text-tertiary);
+  margin-top: 2px;
+}
+
+/* Game Trophy Spotlight */
+.game-spotlight {
+  position: relative;
+  margin-top: 18px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-default);
+  background: var(--bg-surface);
+  overflow: hidden;
+}
+
+.game-spotlight-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0.22;
+  filter: blur(10px) saturate(1.1);
+  transform: scale(1.06);
+  pointer-events: none;
+}
+
+.game-spotlight-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(11, 13, 18, 0.45) 0%, rgba(17, 20, 28, 0.96) 100%);
+}
+
+.game-spotlight-inner {
+  position: relative;
+  z-index: 2;
+  padding: 18px 20px 20px;
+}
+
+.game-spotlight-hero {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+
+.game-spotlight-cover {
+  width: 176px;
+  height: 84px;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-default);
+  flex-shrink: 0;
+}
+
+.game-spotlight-cover.is-xbox {
+  width: 148px;
+  height: 84px;
+}
+
+.game-spotlight-info {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.game-spotlight-info h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.game-spotlight-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
+.game-spotlight-progress {
+  margin-top: 14px;
+  max-width: 480px;
+}
+
+.game-spotlight-progress .progress-track {
+  height: 6px;
+  margin-top: 6px;
+}
+
+/* Trophy List & Cards */
+.trophy-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.trophy-row {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.trophy-row:hover {
+  border-color: var(--border-default);
+  background: var(--bg-subtle);
+}
+
+.trophy-row.is-locked {
+  opacity: 0.72;
+}
+
+.trophy-row.is-locked:hover {
+  opacity: 0.92;
+}
+
+.trophy-row.is-rare.is-unlocked {
+  border-color: rgba(181, 128, 230, 0.28);
+}
+
+.trophy-row.is-ultra.is-unlocked {
+  border-color: rgba(229, 154, 60, 0.34);
+}
+
+.trophy-icon-wrap {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-default);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.trophy-icon-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.trophy-row.is-locked .trophy-icon-wrap img {
+  filter: grayscale(0.85) brightness(0.75);
+}
+
+.trophy-body {
+  min-width: 0;
+}
+
+.trophy-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.trophy-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.trophy-desc {
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.trophy-req-bar {
+  margin-top: 7px;
+  max-width: 240px;
+}
+
+.trophy-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  text-align: right;
+  min-width: 128px;
+}
+
+.trophy-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: var(--radius-xs);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-tertiary);
+}
+
+.trophy-status-pill.is-unlocked {
+  background: var(--live-soft);
+  border-color: rgba(16, 185, 129, 0.28);
+  color: var(--live);
+}
+
+.trophy-gs-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: var(--radius-xs);
+  background: var(--xbox-soft);
+  border: 1px solid var(--xbox-border);
+  color: var(--xbox);
+}
+
+.trophy-rarity {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.trophy-rarity-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.trophy-rarity-dot.is-ultra { background: var(--trophy-ultra); }
+.trophy-rarity-dot.is-rare { background: var(--trophy-rare); }
+.trophy-rarity-dot.is-uncommon { background: var(--trophy-uncommon); }
+.trophy-rarity-dot.is-common { background: var(--trophy-common); }
+
+.trophy-date {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-tertiary);
+}
+
+/* Vault Setup Card (Steam / Xbox unconfigured prompt) */
+.vault-setup-card {
+  margin-top: 20px;
+  padding: 24px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+}
+
+.vault-setup-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.vault-setup-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.vault-setup-sub {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.vault-setup-steps {
+  margin: 16px 0 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.vault-setup-steps strong {
+  color: var(--text-primary);
+}
+
+.vault-setup-steps a {
+  color: var(--accent);
+}
+
+.vault-setup-actions {
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 960px) {
+  .hub-grid {
+    grid-template-columns: 1fr;
+  }
+  .game-list-row {
+    grid-template-columns: 76px minmax(0, 1fr) auto;
+  }
+  .game-list-row .game-list-col-hide {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .games-grid {
+    grid-template-columns: 1fr;
+  }
+  .trophy-row {
+    grid-template-columns: 44px minmax(0, 1fr);
+  }
+  .trophy-right {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+    padding-top: 8px;
+    border-top: 1px solid var(--border-subtle);
+  }
+}

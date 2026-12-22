@@ -314,3 +314,71 @@ export async function fetchDiscordPresence(userId) {
   }
   return { ok: true, notMonitored: false, data: body.data };
 }
+
+export async function loadLocalSteamData() {
+  if (window.location.protocol !== "file:") {
+    try {
+      const dataUrl = new URL(`data/steam.json?t=${Date.now()}`, APP_BASE);
+      const res = await fetch(dataUrl, { cache: "no-store" });
+      if (res.ok) return await res.json();
+    } catch {}
+  }
+  if (window.VAULT_STEAM_DATA && typeof window.VAULT_STEAM_DATA === "object") {
+    return window.VAULT_STEAM_DATA;
+  }
+  return null;
+}
+
+export async function loadLocalXboxData() {
+  if (window.location.protocol !== "file:") {
+    try {
+      const dataUrl = new URL(`data/xbox.json?t=${Date.now()}`, APP_BASE);
+      const res = await fetch(dataUrl, { cache: "no-store" });
+      if (res.ok) return await res.json();
+    } catch {}
+  }
+  if (window.VAULT_XBOX_DATA && typeof window.VAULT_XBOX_DATA === "object") {
+    return window.VAULT_XBOX_DATA;
+  }
+  return null;
+}
+
+export async function fetchWorkerSteamProfile(bust = false) {
+  const qs = bust ? "?bust=1" : "";
+  const res = await fetch(`${state.liveApiUrl}/api/steam/profile${qs}`, { cache: "no-store" });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(body.error || `Steam Worker HTTP ${res.status}`);
+  }
+  return body;
+}
+
+export async function fetchWorkerSteamAchievements(appid, bust = false) {
+  const qs = `?appid=${encodeURIComponent(appid)}${bust ? "&bust=1" : ""}`;
+  const res = await fetch(`${state.liveApiUrl}/api/steam/achievements${qs}`, { cache: "no-store" });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(body.error || `Steam Achievements HTTP ${res.status}`);
+  }
+  return body;
+}
+
+export async function fetchWorkerXboxProfile(bust = false) {
+  const qs = bust ? "?bust=1" : "";
+  const res = await fetch(`${state.liveApiUrl}/api/xbox/profile${qs}`, { cache: "no-store" });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(body.error || `Xbox Worker HTTP ${res.status}`);
+  }
+  return body;
+}
+
+export async function fetchWorkerXboxAchievements(titleId, bust = false) {
+  const qs = `?titleId=${encodeURIComponent(titleId)}${bust ? "&bust=1" : ""}`;
+  const res = await fetch(`${state.liveApiUrl}/api/xbox/achievements${qs}`, { cache: "no-store" });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(body.error || `Xbox Achievements HTTP ${res.status}`);
+  }
+  return body;
+}

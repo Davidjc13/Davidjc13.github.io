@@ -35,6 +35,10 @@ export const QUEUE_LABELS = {
 };
 
 export const state = {
+  // Top-level Vault routing ("hub" | "lol" | "steam" | "xbox" | "spotify")
+  activeVault: "hub",
+
+  // LoL catalog & account data
   patch: "",
   championsById: new Map(),
   championBySlug: new Map(),
@@ -61,6 +65,7 @@ export const state = {
   liveClockTimer: null,
   livePollTimer: null,
 
+  // Spotify live state
   spotifyNow: null,
   spotifyDetails: null,
   spotifyRange: "this_week",
@@ -72,6 +77,7 @@ export const state = {
   spotifyAutoRefreshPending: false,
   spotifyDemoMode: false,
 
+  // Discord live state
   discordUserId: "",
   discordUsername: "",
   discordPresence: null,
@@ -81,6 +87,46 @@ export const state = {
   discordWs: null,
   discordWsHeartbeat: null,
 
+  // Steam Vault state
+  steamVanity: "sassygauss",
+  steamProfileUrl: "https://steamcommunity.com/id/sassygauss/",
+  steamData: null,
+  steamLocalSnapshot: null,
+  steamLoading: false,
+  steamError: "",
+  steamDemoMode: false,
+  steamSelectedAppId: null,
+  steamAchievementsByApp: new Map(),
+  steamAchievementsLoading: false,
+  steamAchievementsError: "",
+  steamSearch: "",
+  steamFilter: "all",
+  steamSort: "playtime-desc",
+  steamViewMode: "grid",
+  steamTrophySearch: "",
+  steamTrophyFilter: "all",
+  steamTrophySort: "unlocked-first",
+
+  // Xbox Vault state
+  xboxGamertag: "Davidjc4413",
+  xboxData: null,
+  xboxLocalSnapshot: null,
+  xboxLoading: false,
+  xboxError: "",
+  xboxDemoMode: false,
+  xboxSelectedTitleId: null,
+  xboxAchievementsByTitle: new Map(),
+  xboxAchievementsLoading: false,
+  xboxAchievementsError: "",
+  xboxSearch: "",
+  xboxFilter: "all",
+  xboxSort: "recent-desc",
+  xboxViewMode: "grid",
+  xboxTrophySearch: "",
+  xboxTrophyFilter: "all",
+  xboxTrophySort: "unlocked-first",
+
+  // LoL view state
   activeTab: "skins",
   activeChamp: null,
   showUnownedInSpotlight: false,
@@ -110,7 +156,8 @@ export function resolveLiveApiUrl() {
     } catch {}
     return cleaned;
   }
-  const fromConfig = (window.LOL_CONFIG?.liveApiUrl || "").trim().replace(/\/+$/, "");
+  const cfg = window.VAULT_CONFIG || window.LOL_CONFIG || {};
+  const fromConfig = (cfg.liveApiUrl || "").trim().replace(/\/+$/, "");
   if (fromConfig) return fromConfig;
   try {
     const fromStorage = (localStorage.getItem(LOCAL_API_STORAGE_KEY) || "").trim().replace(/\/+$/, "");
@@ -121,10 +168,21 @@ export function resolveLiveApiUrl() {
 
 export function resolveDiscordConfig() {
   const params = new URLSearchParams(window.location.search);
-  const rawId = (params.get("discord") || window.LOL_CONFIG?.discordUserId || "").trim();
+  const cfg = window.VAULT_CONFIG || window.LOL_CONFIG || {};
+  const rawId = (params.get("discord") || cfg.discordUserId || "").trim();
   const userId = /^\d{15,22}$/.test(rawId) ? rawId : "";
-  const rawName = (window.LOL_CONFIG?.discordUsername || "").trim().replace(/^@+/, "");
+  const rawName = (cfg.discordUsername || "").trim().replace(/^@+/, "");
   return { userId, username: rawName };
+}
+
+export function resolveVaultConfig() {
+  const cfg = window.VAULT_CONFIG || window.LOL_CONFIG || {};
+  const steamVanity = String(cfg.steamVanity || "sassygauss").trim();
+  const steamProfileUrl = String(
+    cfg.steamProfileUrl || `https://steamcommunity.com/id/${encodeURIComponent(steamVanity)}/`
+  ).trim();
+  const xboxGamertag = String(cfg.xboxGamertag || "Davidjc4413").trim();
+  return { steamVanity, steamProfileUrl, xboxGamertag };
 }
 
 export function getChampionMastery(champKey) {
@@ -141,8 +199,9 @@ export function getOwnedChromasForSkin(skinId) {
 }
 
 export function getSpotifyProfileInfo() {
+  const cfg = window.VAULT_CONFIG || window.LOL_CONFIG || {};
   const p = state.spotifyDetails?.profile || state.spotifyNow?.profile || null;
-  const rawUrl = p?.url || window.LOL_CONFIG?.spotifyProfileUrl || "";
+  const rawUrl = p?.url || cfg.spotifyProfileUrl || "";
   const url = typeof rawUrl === "string" && /^https?:\/\//i.test(rawUrl.trim()) ? rawUrl.trim() : "";
   if (!url) return null;
   return {

@@ -42,6 +42,21 @@
   --live: #10b981;
   --live-soft: rgba(16, 185, 129, 0.12);
 
+  /* Platform Vault accents (restrained editorial palette) */
+  --steam: #66c0f4;
+  --steam-soft: rgba(102, 192, 244, 0.12);
+  --steam-border: rgba(102, 192, 244, 0.34);
+
+  --xbox: #2eb85c;
+  --xbox-soft: rgba(46, 184, 92, 0.12);
+  --xbox-border: rgba(46, 184, 92, 0.34);
+
+  /* Trophy / Achievement rarity accents */
+  --trophy-ultra: #e59a3c;
+  --trophy-rare: #b580e6;
+  --trophy-uncommon: #4ba8e8;
+  --trophy-common: #7a8599;
+
   /* Rarity semantic dots (editorial, non-neon) */
   --rarity-exalted: #e86b99;
   --rarity-ultimate: #e59a3c;

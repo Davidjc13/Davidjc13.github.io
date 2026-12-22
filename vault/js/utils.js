@@ -114,6 +114,26 @@ export function formatTierLabel(tier) {
   return tier.charAt(0).toUpperCase() + tier.slice(1).toLowerCase();
 }
 
+export function formatPlaytimeHours(minutes) {
+  const mins = Math.max(0, Number(minutes) || 0);
+  if (mins === 0) return "0h";
+  if (mins < 60) return `${Math.round(mins)}m`;
+  const hrs = mins / 60;
+  if (hrs >= 100) return `${Math.round(hrs).toLocaleString()}h`;
+  return `${hrs.toFixed(1)}h`;
+}
+
+export function formatShortDate(isoStr) {
+  if (!isoStr) return "";
+  const d = new Date(isoStr);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleDateString(undefined, {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
+}
+
 export function getLoadingImgUrl(champId, skinNum) {
   return `${DDRAGON_BASE}/cdn/img/champion/loading/${champId}_${skinNum}.jpg`;
 }

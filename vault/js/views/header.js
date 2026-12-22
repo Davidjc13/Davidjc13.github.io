@@ -1,6 +1,7 @@
 import { CDRAGON_RANK_CREST_BASE, getSpotifyProfileInfo, state } from "../state.js?v=8";
 import {
   formatAccountAgeCompact,
+  formatPlaytimeHours,
   formatRelativeTime,
   formatTierLabel,
   formatTrackMs,
@@ -104,10 +105,12 @@ export function syncSpotifyTicker(onTrackEnded) {
 export function renderLiveIndicators() {
   const inGame = Boolean(state.liveGame?.inGame);
   const tabLiveDot = document.getElementById("tab-live-dot");
+  const vaultLolDot = document.getElementById("vault-lol-dot");
   const refreshBtn = document.getElementById("refresh-live-btn");
   const livePill = document.getElementById("live-status-pill");
 
   tabLiveDot?.classList.toggle("hidden", !inGame);
+  vaultLolDot?.classList.toggle("hidden", !inGame);
   refreshBtn?.classList.toggle("hidden", !state.liveApiUrl && !state.discordUserId);
 
   if (livePill) {
@@ -116,6 +119,156 @@ export function renderLiveIndicators() {
       livePill.classList.remove("hidden");
     } else {
       livePill.classList.add("hidden");
+    }
+  }
+}
+
+export function renderVaultIdentityAndNav() {
+  const v = state.activeVault || "hub";
+  document.getElementById("identity-hub")?.classList.toggle("hidden", v !== "hub" && v !== "spotify");
+  document.getElementById("identity-lol")?.classList.toggle("hidden", v !== "lol");
+  document.getElementById("identity-steam")?.classList.toggle("hidden", v !== "steam");
+  document.getElementById("identity-xbox")?.classList.toggle("hidden", v !== "xbox");
+
+  // Update Hub subtitle with live counts
+  const hubSub = document.getElementById("hub-header-sub");
+  if (hubSub) {
+    const bits = [];
+    const steamGames = state.steamData?.configured ? state.steamData.games?.length || 0 : 0;
+    const xboxGames = state.xboxData?.configured ? state.xboxData.games?.length || 0 : 0;
+    const xboxGs = state.xboxData?.configured ? state.xboxData.summary?.gamerscore || 0 : 0;
+    if (steamGames) bits.push(`${steamGames} Steam games`);
+    if (xboxGames) bits.push(`${xboxGs.toLocaleString()} G Xbox`);
+    hubSub.textContent = bits.length ? bits.join(" · ") : "Games, skins & trophies across platforms";
+  }
+
+  // Update Steam compact header
+  const steamReady = Boolean(state.steamData?.configured && Array.isArray(state.steamData.games));
+  const steamProfile = steamReady ? state.steamData.profile : null;
+  const steamAvatar = document.getElementById("steam-header-avatar");
+  const steamFallback = document.getElementById("steam-header-fallback");
+  const steamLevel = document.getElementById("steam-header-level");
+  const steamName = document.getElementById("steam-header-name");
+  const steamStatus = document.getElementById("steam-header-status");
+  const steamMeta = document.getElementById("steam-header-meta");
+  const steamLink = document.getElementById("steam-header-link");
+
+  if (steamName) {
+    steamName.textContent = steamProfile?.personaName || state.steamVanity || "sassygauss";
+  }
+  if (steamProfile?.avatar && steamAvatar) {
+    steamAvatar.src = steamProfile.avatar;
+    steamAvatar.classList.remove("hidden");
+    steamFallback?.classList.add("hidden");
+    steamAvatar.onerror = () => {
+      steamAvatar.classList.add("hidden");
+      steamFallback?.classList.remove("hidden");
+    };
+  } else {
+    steamAvatar?.classList.add("hidden");
+    steamFallback?.classList.remove("hidden");
+  }
+  if (steamLevel) {
+    if (steamProfile?.level) {
+      steamLevel.textContent = `Lv${steamProfile.level}`;
+      steamLevel.classList.remove("hidden");
+    } else {
+      steamLevel.classList.add("hidden");
+    }
+  }
+  if (steamStatus) {
+    if (steamProfile?.currentGame) {
+      steamStatus.textContent = `Playing ${steamProfile.currentGame}`;
+      steamStatus.className = "vault-pill is-live";
+    } else if (state.steamDemoMode) {
+      steamStatus.textContent = "Demo";
+      steamStatus.className = "vault-pill";
+    } else if (steamProfile?.statusLabel && steamProfile.statusLabel !== "Offline") {
+      steamStatus.textContent = steamProfile.statusLabel;
+      steamStatus.className = "vault-pill is-live";
+    } else {
+      steamStatus.classList.add("hidden");
+    }
+  }
+  if (steamMeta) {
+    steamMeta.textContent = steamReady
+      ? `${state.steamData.games.length} games · ${formatPlaytimeHours(state.steamData.summary?.totalPlaytimeMinutes || 0)} played`
+      : "Steam library & achievements";
+  }
+  if (steamLink) {
+    const safeUrl = safeExternalUrl(steamProfile?.profileUrl || state.steamProfileUrl);
+    if (safeUrl) steamLink.href = safeUrl;
+    steamLink.textContent = `steamcommunity.com/id/${state.steamVanity || "sassygauss"}`;
+  }
+
+  // Update Xbox compact header
+  const xboxReady = Boolean(state.xboxData?.configured && Array.isArray(state.xboxData.games));
+  const xboxProfile = xboxReady ? state.xboxData.profile : null;
+  const xboxAvatar = document.getElementById("xbox-header-avatar");
+  const xboxFallback = document.getElementById("xbox-header-fallback");
+  const xboxName = document.getElementById("xbox-header-name");
+  const xboxGs = document.getElementById("xbox-header-gs");
+  const xboxStatus = document.getElementById("xbox-header-status");
+  const xboxMeta = document.getElementById("xbox-header-meta");
+
+  if (xboxName) {
+    xboxName.textContent = xboxProfile?.gamertag || state.xboxGamertag || "Davidjc4413";
+  }
+  if (xboxProfile?.gamerpic && xboxAvatar) {
+    xboxAvatar.src = xboxProfile.gamerpic;
+    xboxAvatar.classList.remove("hidden");
+    xboxFallback?.classList.add("hidden");
+    xboxAvatar.onerror = () => {
+      xboxAvatar.classList.add("hidden");
+      xboxFallback?.classList.remove("hidden");
+    };
+  } else {
+    xboxAvatar?.classList.add("hidden");
+    xboxFallback?.classList.remove("hidden");
+  }
+  if (xboxGs) {
+    xboxGs.textContent = xboxReady
+      ? `${(state.xboxData.summary?.gamerscore || 0).toLocaleString()} G`
+      : "Xbox";
+  }
+  if (xboxStatus) {
+    if (xboxProfile?.currentGame) {
+      xboxStatus.textContent = `Playing ${xboxProfile.currentGame}`;
+      xboxStatus.className = "vault-pill is-live";
+    } else if (state.xboxDemoMode) {
+      xboxStatus.textContent = "Demo";
+      xboxStatus.className = "vault-pill";
+    } else if (xboxProfile?.presenceState && xboxProfile.presenceState.toLowerCase() === "online") {
+      xboxStatus.textContent = "Online";
+      xboxStatus.className = "vault-pill is-live";
+    } else {
+      xboxStatus.classList.add("hidden");
+    }
+  }
+  if (xboxMeta) {
+    xboxMeta.textContent = xboxReady
+      ? `${state.xboxData.games.length} games · ${(state.xboxData.summary?.totalAchievementsUnlocked || 0).toLocaleString()} achievements`
+      : "Xbox games & achievements";
+  }
+
+  // Update primary nav tab counts
+  const steamCountEl = document.getElementById("vault-steam-count");
+  if (steamCountEl) {
+    if (steamReady) {
+      steamCountEl.textContent = String(state.steamData.games.length);
+      steamCountEl.classList.remove("hidden");
+    } else {
+      steamCountEl.classList.add("hidden");
+    }
+  }
+
+  const xboxCountEl = document.getElementById("vault-xbox-count");
+  if (xboxCountEl) {
+    if (xboxReady) {
+      xboxCountEl.textContent = String(state.xboxData.games.length);
+      xboxCountEl.classList.remove("hidden");
+    } else {
+      xboxCountEl.classList.add("hidden");
     }
   }
 }
@@ -215,6 +368,14 @@ export function renderHeaderAndKpi() {
   document.getElementById("stat-collection-sub").textContent = `${champsWithSkins}/${state.championsById.size} champs · ${pct}%`;
 
   document.getElementById("tab-skins-count").textContent = matchedSkins.toLocaleString();
+
+  const vaultLolCount = document.getElementById("vault-lol-count");
+  if (vaultLolCount) {
+    vaultLolCount.textContent = matchedSkins.toLocaleString();
+    vaultLolCount.classList.toggle("hidden", matchedSkins === 0);
+  }
+
+  renderVaultIdentityAndNav();
 
   const invCountEl = document.getElementById("tab-inventory-count");
   if (invCountEl) {
