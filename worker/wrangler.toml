@@ -1,0 +1,12 @@
+name = "lolskin-track"
+main = "worker.js"
+compatibility_date = "2025-10-01"
+
+[vars]
+RIOT_GAME_NAME = "david"
+RIOT_TAG_LINE = "papá"
+RIOT_PLATFORM = "euw1"
+RIOT_REGION = "europe"
+STEAM_VANITY = "sassygauss"
+XBOX_GAMERTAG = "Davidjc4413"
+ALLOWED_ORIGIN = "https://davidjc13.github.io"
