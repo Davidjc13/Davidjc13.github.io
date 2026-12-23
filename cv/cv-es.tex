@@ -1,0 +1,245 @@
+% !TEX program = pdflatex
+\documentclass[10pt,a4paper]{article}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage[lining]{ebgaramond}
+  \usepackage{microtype}
+\else
+  \usepackage{fontspec}
+  \usepackage[lining]{ebgaramond}
+\fi
+\usepackage[spanish,es-noshorthands]{babel}
+\usepackage[a4paper,top=1.35cm,bottom=1.65cm,left=1.4cm,right=1.4cm,footskip=0.85cm]{geometry}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{fontawesome5}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{framed}
+\usepackage{needspace}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage[hidelinks,unicode]{hyperref}
+
+% Works both locally from cv/ (../assets/imgs/cv_image.jpeg) and when uploaded flat to Overleaf
+\graphicspath{{../assets/imgs/}{./}}
+
+% Palette matching the original CV
+\definecolor{cvaccent}{HTML}{E8960C}
+\definecolor{cvink}{HTML}{141414}
+\definecolor{cvmuted}{HTML}{6B7280}
+\definecolor{cvrule}{HTML}{D4D4D8}
+
+\hypersetup{
+  pdftitle={David Jiménez Castro — AI Engineer (CV)},
+  pdfauthor={David Jiménez Castro},
+  pdfsubject={Curriculum Vitae — AI Engineer, LLMOps, AWS, Azure, Snowflake},
+  colorlinks=false
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\widowpenalty=10000
+\clubpenalty=10000
+\color{cvink}
+
+% Subtle gray left bar for nested roles under the same company (page-break safe)
+\renewenvironment{leftbar}{%
+  \def\FrameCommand{{\color{cvrule}\vrule width 0.9pt}\hspace{9pt}}%
+  \MakeFramed{\advance\hsize-\width \FrameRestore}%
+}{%
+  \endMakeFramed%
+}
+
+% Header & Footer
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancyfoot[L]{\small\color{cvmuted}David Jiménez Castro}
+\fancyfoot[R]{\small\color{cvmuted}\thepage\ /\ \pageref{LastPage}}
+
+% Section heading with icon + bold uppercase title + amber underline
+\newcommand{\cvsection}[2]{%
+  \vspace{0.95em}%
+  \noindent{\fontsize{10.5}{12}\selectfont\bfseries #1\hspace{0.5em}\MakeUppercase{#2}}\par%
+  \vspace{0.2em}%
+  \noindent{\color{cvaccent}\rule{\linewidth}{1.35pt}}\par%
+  \vspace{0.55em}%
+}
+
+% Experience / Education two-column header row (left: role/company, right: dates & location)
+\newcommand{\cventryheader}[2]{%
+  \noindent
+  \begin{tabularx}{\linewidth}{@{}X r@{}}
+    \begin{minipage}[t]{\linewidth}\raggedright #1\end{minipage} &
+    \begin{minipage}[t]{5.1cm}\raggedleft\small #2\end{minipage}
+  \end{tabularx}\par\vspace{0.15em}%
+}
+
+% Bullet list matching clean spacing
+\newlist{cvbullets}{itemize}{1}
+\setlist[cvbullets]{
+  label=\textbullet,
+  leftmargin=1.1em,
+  itemsep=0.35em,
+  topsep=0.25em,
+  parsep=0pt,
+  partopsep=0pt
+}
+
+% Certificate entry with optional clickable link icon
+\newcommand{\certlink}[2]{%
+  \noindent\href{#2}{#1\hspace{0.45em}{\scriptsize\color{cvmuted}\faLink}}\par\vspace{0.34em}%
+}
+\newcommand{\certplain}[1]{%
+  \noindent #1\par\vspace{0.34em}%
+}
+
+\begin{document}
+
+% ==============================================================================
+% HEADER (Circular Portrait + Name/Title + 2-Column Contact Info)
+% ==============================================================================
+\noindent
+\begin{minipage}[c]{2.65cm}
+  \begin{tikzpicture}
+    \clip (0,0) circle (1.22cm);
+    \node at (0,-0.04cm) {\includegraphics[width=2.55cm]{cv_image.jpeg}};
+  \end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{\dimexpr\linewidth-3.05cm\relax}
+  {\fontsize{22}{26}\selectfont\bfseries David Jiménez Castro}\hspace{0.5em}{\fontsize{15}{18}\selectfont\itshape AI Engineer}\par
+  \vspace{0.7em}
+  \begin{tabularx}{\linewidth}{@{}p{6.5cm} X@{}}
+    {\color{cvaccent}\faEnvelope}\hspace{0.55em}\href{mailto:david.jimenezcastro61@outlook.es}{david.jimenezcastro61@outlook.es}
+    &
+    {\color{cvaccent}\faPhone*}\hspace{0.55em}\href{tel:+34634646067}{+34 634 64 60 67} \\[0.45em]
+    {\color{cvaccent}\faMapMarker*}\hspace{0.68em}Comunidad de Madrid
+    &
+    {\color{cvaccent}\faLinkedin}\hspace{0.55em}\href{https://www.linkedin.com/in/david-jimenez-castro}{www.linkedin.com/in/david-jimenez-castro}
+  \end{tabularx}
+\end{minipage}
+
+% ==============================================================================
+% PRESENTACIÓN
+% ==============================================================================
+\cvsection{\faAddressCard}{Presentación}
+
+Ingeniero de IA con experiencia en Python, pipelines de datos y despliegue de soluciones de IA generativa (RAG, LLMs y agentes) en producción sobre AWS (Bedrock, CloudWatch, S3, IAM) y Azure (AI Foundry, Azure Monitor, Blob Storage, Entra-ID). Enfoque en MLOps/LLMOps: CI/CD, contenerización, observabilidad y evaluación continua de calidad, con integración de soluciones mediante APIs REST.
+
+% ==============================================================================
+% SKILLS
+% ==============================================================================
+\cvsection{\faBrain}{Skills}
+
+\textbf{IA Generativa:} RAG, agentes, LangChain, LangGraph, LiteLLM, AWS Bedrock, Azure AI Foundry, vector stores (PgVector, FAISS), Neo4j\par\vspace{0.35em}
+\textbf{Evaluación y observabilidad:} Langfuse, DeepEval, RAGAS, AWS Guardrails, Azure AI Content Safety, Kibana, CloudWatch, Azure Monitor, Selenium\par\vspace{0.35em}
+\textbf{Backend:} Python, JavaScript, FastAPI, APIs REST, Redis, Node.js\par\vspace{0.35em}
+\textbf{Datos:} Snowflake, SQL, MariaDB, PostgreSQL, MongoDB\par\vspace{0.35em}
+\textbf{Cloud \& MLOps:} AWS (Bedrock, S3, IAM, SageMaker), Azure (AI Foundry, Blob Storage, Entra-ID, Azure ML, Azure Monitor), Docker, Kubernetes, GitHub Actions, Jenkins\par\vspace{0.35em}
+\textbf{Calidad y testing:} Pytest (unitarias e integración), JMeter (carga y rendimiento), Selenium (E2E de UI), SonarQube (calidad estática), Xray (gestión de pruebas)
+
+% ==============================================================================
+% EXPERIENCIA PROFESIONAL
+% ==============================================================================
+\cvsection{\faBriefcase}{Experiencia Profesional}
+
+% --- Ayesa Digital ---
+\cventryheader{%
+  \textbf{AI Engineer}, \textit{Ayesa Digital}%
+}{%
+  07/2025 -- Presente\\
+  Madrid, Comunidad de Madrid (Remoto)%
+}
+\begin{cvbullets}
+  \item Diseño, desarrollo y puesta en producción de soluciones de automatización basadas en IA generativa, integrando LLMs, APIs y servicios AWS/Azure para automatizar procesos de consulta y gestión de información empresarial.
+  \item Modelado en Snowflake de datos procesados por un pipeline de LLMs (esquemas por entorno, carga desde S3/Blob Storage/SharePoint mediante stages y explotación con SQL).
+  \item Integración de Amazon Bedrock y Azure AI Foundry para la inferencia de modelos fundacionales y el desarrollo de aplicaciones de IA generativa.
+  \item Evaluación y optimización de sistemas conversacionales mediante prompt engineering, guardrails (AWS Guardrails / Azure AI Content Safety), DeepEval, RAGAS y análisis del comportamiento de los modelos.
+  \item Implementación de monitorización y observabilidad con Langfuse, Kibana, CloudWatch y Azure Monitor, realizando seguimiento de consumo de tokens, latencia, costes y rendimiento.
+\end{cvbullets}
+
+\vspace{0.7em}
+
+% --- ecaptureDtech ---
+\noindent\textbf{ecaptureDtech}\par
+\vspace{-0.2em}
+\begin{leftbar}
+  \cventryheader{%
+    \textbf{AI Developer \& MLOps}%
+  }{%
+    08/2024 -- 06/2025\\
+    Badajoz, Extremadura (Presencial)%
+  }
+  \begin{cvbullets}
+    \item Desarrollo y despliegue de arquitecturas de microservicios escalables en AWS y OVH, aplicando prácticas de MLOps para automatización y gestión de despliegues.
+    \item Diseño, entrenamiento y optimización de modelos de Inteligencia Artificial y Machine Learning incluyendo evaluación de métricas y validación de resultados.
+    \item Containerización y automatización de despliegues mediante Docker y Kubernetes, facilitando la reproducibilidad de entornos.
+    \item Desarrollo de \textbf{pipelines de IA/ML} para experimentación, validación y despliegue de soluciones.
+    \item Aplicación de soluciones matemáticas y analíticas orientadas a la resolución de casos de uso empresariales y optimización de procesos.
+  \end{cvbullets}
+
+  \vspace{0.65em}
+  \Needspace{10\baselineskip}
+
+  \cventryheader{%
+    \textbf{Intern AI Developer}%
+  }{%
+    04/2024 -- 09/2024\\
+    Badajoz, Extremadura (Presencial)%
+  }
+  \begin{cvbullets}
+    \item Diseño e implementación de lógica de limpieza, transformación y correlación de datos de la información utilizada en modelos analíticos y sistemas de IA.
+    \item Evaluación, análisis y definición de métricas orientadas al seguimiento de calidad, precisión y eficiencia de soluciones basadas en datos e Inteligencia Artificial.
+    \item Desarrollo de procesos de postprocesado de predicciones de modelos de IA para mejorar la interpretabilidad y aplicabilidad comercial de resultados a nivel de producto y negocio.
+    \item Desarrollo de pipelines para proyectos de Inteligencia Artificial enfocados en prototipado rápido, validación de soluciones y experimentación.
+  \end{cvbullets}
+\end{leftbar}
+
+% ==============================================================================
+% FORMACIÓN
+% ==============================================================================
+\cvsection{\faGraduationCap}{Formación}
+
+\cventryheader{%
+  \textbf{Máster en Inteligencia Artificial}, \textit{Universidad Internacional de Valencia (VIU)}%
+}{%
+  04/2025 -- 04/2026\\
+  Valencia, Comunidad Valenciana%
+}
+\vspace{0.45em}
+\cventryheader{%
+  \textbf{Grado en Matemáticas}, \textit{Universidad de Extremadura (UEx)}%
+}{%
+  09/2018 -- 09/2024\\
+  Badajoz, Extremadura%
+}
+
+% ==============================================================================
+% IDIOMAS
+% ==============================================================================
+\cvsection{\faGlobeAmericas}{Idiomas}
+
+\textbf{Español:} Nativo, \textbf{Inglés:} Competencia profesional completa
+
+% ==============================================================================
+% CERTIFICADOS
+% ==============================================================================
+\cvsection{\faAward}{Certificados}
+
+\certlink{IBM Data Science Specialization}{https://coursera.org/share/fc5b9d116462b12f25b3d26b7d006343}
+\certlink{LLM Security and Vulnerabilities}{https://coursera.org/share/ca6c31bd2a20553c8c00dc9d62c65118}
+\certlink{Advanced RAG with Vector Databases and Retrievers}{https://coursera.org/share/ed32197e242511d39e4d18a08cbd290e}
+\certplain{Fundamentals of Building AI Agents}
+\certlink{Agentic AI with LangChain and LangGraph}{https://coursera.org/share/37462244009cb8e154ce0d1e4718784b}
+\certlink{Virtualization, Docker and Kubernetes for Data Engineering}{https://coursera.org/share/6a4cd7b78a281253d33224e9021d40e5}
+\certlink{MLOps | Machine Learning Operations Specialization}{https://coursera.org/share/8d28bce62906810f8b359abd876da7d7}
+\certlink{AWS Cloud Solutions Architect Specialization}{https://coursera.org/share/fdbd23f8902de317cff45eaf3d17d598}
+\certlink{CLI Automation with Amazon Q and CloudShell}{https://coursera.org/share/e7755522f3f5e26e74e7c6d54995a77f}
+
+\end{document}

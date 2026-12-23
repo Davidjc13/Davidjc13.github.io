@@ -1,231 +1,916 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>David Jiménez Castro</title>
-    <link rel="stylesheet" href="styles.css?v=15">
-    <meta name="description" content="Portafolio personal">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>David Jiménez Castro — AI Engineer | LLMOps, Agentic Systems &amp; AI QA</title>
+  <meta
+    name="description"
+    content="AI Engineer specializing in LLMOps, Agentic Systems, AI QA, and production deployments on AWS, Azure, and Snowflake."
+  />
+  <meta property="og:title" content="David Jiménez Castro — AI Engineer | LLMOps, Agentic Systems &amp; AI QA" />
+  <meta
+    property="og:description"
+    content="Designing, deploying, and validating generative AI and agentic systems in production on AWS, Azure, and Snowflake."
+  />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://davidjc13.github.io/" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/tokens.css?v=2" />
+  <link rel="stylesheet" href="css/styles.css?v=5" />
 </head>
 
-<body>
-    <header class="top glass">
-        <div class="brand">
-            <div class="logo">
-                <img src="assets/imgs/perfil.jpeg" alt="David Jiménez Castro" class="top-avatar" />
-            </div>
-            <div>
-                <h1>David Jiménez Castro</h1>
-                <p class="tag">Matemático / Científico de Datos / Desarrollador de IA</p>
-            </div>
+<body id="top">
+  <a class="skip-link" href="#main-content" data-i18n="skip">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top">
+        <img
+          src="assets/imgs/web_profile.jpeg"
+          alt="David Jiménez Castro"
+          class="brand-avatar"
+          width="42"
+          height="42"
+        />
+        <span class="brand-text">
+          <span class="brand-name">David Jiménez Castro</span>
+          <span class="brand-role" data-i18n="nav.role">AI Engineer · LLMOps</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#approach" data-i18n="nav.approach">Approach</a>
+        <a href="#projects" data-i18n="nav.projects">Projects</a>
+        <a href="#experience" data-i18n="nav.experience">Experience</a>
+        <a href="#stack" data-i18n="nav.stack">Tech Stack</a>
+        <a href="#education" data-i18n="nav.education">Education</a>
+        <a href="#contact" data-i18n="nav.contact">Contact</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="lang-switch" role="group" data-i18n-aria="nav.langAria" aria-label="Language selector">
+          <button type="button" class="lang-btn active" data-lang-btn="en" aria-pressed="true">EN</button>
+          <button type="button" class="lang-btn" data-lang-btn="es" aria-pressed="false">ES</button>
         </div>
 
-        <nav class="main-nav">
-            <a href="#about">Sobre mí</a>
-            <a href="#projects">Proyectos</a>
-            <a href="#contact">Contacto</a>
-        </nav>
-    </header>
+        <button
+          id="menu-toggle"
+          class="menu-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="mobile-nav"
+          data-i18n-aria="nav.menuAria"
+          aria-label="Toggle navigation menu"
+        >
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="17" x2="20" y2="17" />
+          </svg>
+        </button>
+      </div>
+    </div>
 
-    <main>
-        <section class="hero">
-            <div class="hero-left">
-                <h2>Hola, soy <span class="accent">David</span></h2>
-                <p class="lead">Desarrollador especializado en Inteligencia Artificial: Tratamiento de Datos, desarrollo
-                    de modelos e infraestructura.</p>
-                <p class="cta-row">
-                    <a class="btn" href="#projects">Ver proyectos</a>
-                    <a class="btn ghost" href="mailto:david.jimenezcastro61@outlook.es">Escríbeme</a>
-                </p>
+    <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation">
+      <div class="container mobile-nav-list">
+        <a href="#approach" data-i18n="nav.approach">Approach</a>
+        <a href="#projects" data-i18n="nav.projects">Projects</a>
+        <a href="#experience" data-i18n="nav.experience">Experience</a>
+        <a href="#stack" data-i18n="nav.stack">Tech Stack</a>
+        <a href="#education" data-i18n="nav.education">Education</a>
+        <a href="#contact" data-i18n="nav.contact">Contact</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <!-- 1. HERO -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <div class="hero-eyebrow">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span data-i18n="hero.eyebrow">AI ENGINEER · LLMOPS · AGENTIC SYSTEMS · AI QA</span>
             </div>
-            <!-- portrait moved to header logo -->
-        </section>
 
-        <section id="about" class="card">
-            <h3>Sobre mí</h3>
-            <p>Soy matemático y aficionado a la tecnología al que le encanta resolver problemas complejos. A día de hoy
-                trabajo como desarrollador de IA, diseñando y desplegando modelos en producción —desde NLP hasta visión
-                por computadora— y construyendo los sistemas que los conectan con productos que la gente puede usar de
-                verdad.</p>
+            <h1 class="hero-title">
+              David Jiménez Castro
+              <span class="hero-title-sub" data-i18n="hero.subtitle">
+                Production-ready Generative AI &amp; Agentic Systems Engineering.
+              </span>
+            </h1>
 
-            <p>Pero, más allá del código y los experimentos, me sostiene lo que hago cuando cierro el portátil. Me gusta
-                mantener la cabeza clara haciendo ejercicio, perderme en un buen libro y seguir aprendiendo por puro
-                placer, sin prisas ni métricas. Y, por supuesto, disfrutar de la música, que siempre me acompaña y me
-                devuelve a un ritmo más humano cuando el día se vuelve demasiado técnico. Son esos momentos los que me
-                recuerdan por qué disfruto tanto de lo que hago: porque equilibran la mente, avivan la curiosidad y me
-                devuelven la serenidad necesaria para enfrentar cualquier desafío con disciplina y buen ánimo.</p>
-        </section>
+            <p class="hero-lead" data-i18n-html="hero.leadHtml">
+              I design, deploy, and validate generative AI and agentic systems in production on
+              <strong>AWS, Azure, and Snowflake</strong>, combining Python engineering, automated CI/CD evaluation,
+              security guardrails, and full observability.
+            </p>
 
-        <section id="projects" class="card">
-            <h3>Proyectos (click en el título para ir a la app)</h3>
-            <div class="grid">
-                <article class="project">
-                    <h4><a class="accent" href="https://eyesnroad.com" target="_blank" rel="noopener">eyesNroad</a></h4>
-                    <p>Aplicación para automatizar la gestión de inventarios de carretera mediante técnicas de
-                        Inteligencia Artificial.</p>
-                    <p class="meta">Python • PyTorch • FastAPI • Docker • Postgresql • Kubernetes • Tensorflow</p>
-                </article>
-                <article class="project">
-                    <h4><a class="accent" href="https://eyesdcar.com" target="_blank" rel="noopener">eyesDcar</a></h4>
-                    <p>Aplicación para automatizar el peritaje de daños en vehículos mediante técnicas de Inteligencia
-                        Artificial.</p>
-                    <p class="meta">Python • PyTorch • FastAPI • Docker • Postgresql • Kubernetes • Tensorflow</p>
-                </article>
-                <article class="project">
-                    <h4>Sistema de identificación pasiva mediante el comportamiento (TFM)</h4>
-                    <p>Sistema de identificación del usuario basado en la forma de sujetar/utilizar el smartphone.</p>
-                    <p class="meta">Python • PyTorch • Flask • Docker • Tensorflow</p>
-                </article>
+            <div class="hero-cta">
+              <a class="btn btn-primary" href="#projects">
+                <span data-i18n="hero.ctaProjects">View Projects</span>
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                  <polyline points="12 5 19 12 12 19" />
+                </svg>
+              </a>
+              <a class="btn btn-secondary" data-cv-link href="assets/CV-EN.pdf" download="David_Jimenez_Castro_CV_EN.pdf">
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+                <span data-i18n="hero.ctaCv">Download CV</span>
+              </a>
+              <a class="btn btn-ghost" href="#contact" data-i18n="hero.ctaContact">Contact</a>
             </div>
-        </section>
+          </div>
 
-        <section id="tech" class="card">
-            <h3>Tecnologías</h3>
-            <div class="tech-grid">
-                <div class="tech-badge">Python</div>
-                <div class="tech-badge">Linux</div>
-                <div class="tech-badge">Kibana</div>
-                <div class="tech-badge">AWS</div>
-                <div class="tech-badge">Redis</div>
-                <div class="tech-badge">Postgresql</div>
-                <div class="tech-badge">Langchain</div>
-                <div class="tech-badge">Jira</div>
-                <div class="tech-badge">PyTorch</div>
-                <div class="tech-badge">TensorFlow</div>
-                <div class="tech-badge">Docker</div>
-                <div class="tech-badge">Kubernetes</div>
-                <div class="tech-badge">FastAPI</div>
-                <div class="tech-badge">GitHub Actions</div>
+          <div class="hero-portrait-wrap">
+            <div class="hero-portrait-frame">
+              <img
+                src="assets/imgs/web_profile.jpeg"
+                alt="David Jiménez Castro"
+                class="hero-portrait"
+                width="224"
+                height="224"
+              />
             </div>
-        </section>
+          </div>
+        </div>
 
-        <section id="experience" class="card">
-            <h3>Experiencia</h3>
-            <div class="timeline">
-                <div class="timeline-item">
-                    <img src="assets/imgs/cropped-flor-negativo.webp" alt="Ayesa" class="item-icon" />
-                    <div class="item-body">
-                        <h4>Desarrollador de IA</h4>
-                        <span class="meta">Julio 2025 — Presente</span>
-                        <p>
-                            <strong>Diseñé y desarrollé sistemas de chatbots avanzados con RAG (Retrieval-Augmented
-                                Generation), integrando modelos de lenguaje con bases de conocimiento específicas para
-                                proporcionar respuestas fiables y contextuales.</strong> Mi trabajo abarcó la ingeniería
-                            de prompts, la configuración de guardrails y la escalabilidad de los sistemas, asegurando
-                            flujos conversacionales efectivos, seguros y alineados con estándares éticos.
-                        </p>
-                        <p>
-                            Especialicé estas soluciones para <strong>automatizar y optimizar procesos críticos en
-                                departamentos de Recursos Humanos (RRHH) y Negocio</strong>, creando asistentes
-                            inteligentes para gestión de talento, onboarding, soporte a empleados y análisis de datos
-                            operativos.
-                        </p>
-                        <p>
-                            Implementé una monitorización integral de costes y rendimiento utilizando Langfuse y Kibana,
-                            logrando una observabilidad completa del uso de tokens, latencia y comportamiento de los
-                            modelos para maximizar la eficiencia del sistema.
-                        </p>
-                        <p>
-                            Mi enfoque se centró siempre en crear <strong>soluciones de IA generativa listas para
-                                producción</strong>: robustas, transparentes y fácilmente mantenibles para entornos
-                            empresariales reales.
-                        </p>
-                    </div>
+        <div class="hero-meta-strip" aria-label="Core specializations">
+          <span class="hero-meta-item">
+            <span class="dot is-data" aria-hidden="true"></span>
+            <span data-i18n="hero.meta1">AWS, Azure &amp; Snowflake</span>
+          </span>
+          <span class="hero-meta-item">
+            <span class="dot" aria-hidden="true"></span>
+            <span data-i18n="hero.meta2">LangGraph &amp; Production RAG</span>
+          </span>
+          <span class="hero-meta-item">
+            <span class="dot is-eval" aria-hidden="true"></span>
+            <span data-i18n="hero.meta3">DeepEval, RAGAS &amp; Langfuse</span>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. HOW I TAKE AI TO PRODUCTION -->
+    <section id="approach" class="section">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-kicker" data-i18n="approach.kicker">Engineering Approach</span>
+          <h2 class="section-title" data-i18n="approach.title">How I Take AI to Production</h2>
+          <p class="section-desc" data-i18n="approach.desc">
+            From prototype to reliable system: an engineering lifecycle grounded in data rigor, measurable quality, and operability.
+          </p>
+        </div>
+
+        <div class="pipeline-grid">
+          <article class="step-card is-data reveal">
+            <div class="step-top">
+              <span class="step-num">01</span>
+              <svg class="icon step-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <ellipse cx="12" cy="5" rx="9" ry="3" />
+                <path d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5" />
+                <path d="M3 12c0 1.66 4.03 3 9 3s9-1.34 9-3" />
+              </svg>
+            </div>
+            <h3 class="step-title" data-i18n="approach.s1Title">Data &amp; Context</h3>
+            <p class="step-body" data-i18n="approach.s1Body">
+              Reliable ingestion, modeling, and indexing on AWS S3, Azure Blob Storage &amp; Snowflake (SQL, VARIANT, chunking, and hybrid retrieval) so models always work with traceable, up-to-date context.
+            </p>
+            <div class="step-tags">
+              <span class="tag-mini">AWS S3</span>
+              <span class="tag-mini">Azure Blob</span>
+              <span class="tag-mini">Snowflake</span>
+            </div>
+          </article>
+
+          <article class="step-card reveal">
+            <div class="step-top">
+              <span class="step-num">02</span>
+              <svg class="icon step-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="6" cy="6" r="3" />
+                <circle cx="18" cy="6" r="3" />
+                <circle cx="12" cy="18" r="3" />
+                <path d="M8.5 7.5 11 15" />
+                <path d="M15.5 7.5 13 15" />
+              </svg>
+            </div>
+            <h3 class="step-title" data-i18n="approach.s2Title">Orchestration &amp; Agents</h3>
+            <p class="step-body" data-i18n="approach.s2Body">
+              Controlled multi-step workflows, RAG, and agentic pipelines in Python, LangGraph, and FastAPI with strict schemas, error handling, and structured outputs on AWS Bedrock &amp; Azure AI Foundry.
+            </p>
+            <div class="step-tags">
+              <span class="tag-mini">LangGraph</span>
+              <span class="tag-mini">Bedrock</span>
+              <span class="tag-mini">AI Foundry</span>
+              <span class="tag-mini">FastAPI</span>
+            </div>
+          </article>
+
+          <article class="step-card is-eval reveal">
+            <div class="step-top">
+              <span class="step-num">03</span>
+              <svg class="icon step-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <polyline points="9 12 11 14 15 10" />
+              </svg>
+            </div>
+            <h3 class="step-title" data-i18n="approach.s3Title">Evaluation &amp; Guardrails in CI/CD</h3>
+            <p class="step-body" data-i18n="approach.s3Body">
+              Quality gated before every release using DeepEval, RAGAS, and Pytest in GitHub Actions/Jenkins, paired with AWS Guardrails &amp; Azure Content Safety against hallucinations and security risks.
+            </p>
+            <div class="step-tags">
+              <span class="tag-mini">DeepEval</span>
+              <span class="tag-mini">RAGAS</span>
+              <span class="tag-mini">Pytest · CI/CD</span>
+            </div>
+          </article>
+
+          <article class="step-card is-eval reveal">
+            <div class="step-top">
+              <span class="step-num">04</span>
+              <svg class="icon step-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+              </svg>
+            </div>
+            <h3 class="step-title" data-i18n="approach.s4Title">Observability &amp; Operations</h3>
+            <p class="step-body" data-i18n="approach.s4Body">
+              End-to-end monitoring of latency, token usage, cost, and agent traces with Langfuse, Kibana, CloudWatch, and Azure Monitor to iterate continuously on real production telemetry.
+            </p>
+            <div class="step-tags">
+              <span class="tag-mini">Langfuse</span>
+              <span class="tag-mini">Kibana</span>
+              <span class="tag-mini">CloudWatch</span>
+              <span class="tag-mini">Azure Monitor</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. PROJECTS -->
+    <section id="projects" class="section">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-kicker" data-i18n="projects.kicker">Selected Work</span>
+          <h2 class="section-title" data-i18n="projects.title">Featured &amp; Production Projects</h2>
+          <p class="section-desc" data-i18n="projects.desc">
+            Production AI systems, open-source systems engineering in Go, and applied research.
+          </p>
+        </div>
+
+        <div class="projects-layout">
+          <!-- Featured Open-Source Systems Engineering Project -->
+          <article class="project-card project-featured reveal">
+            <div class="project-top">
+              <div class="project-badges">
+                <span class="badge badge-systems" data-i18n="projects.badgeOpenSource">Open Source · Go</span>
+                <span class="badge badge-accent" data-i18n="projects.badgeSystems">Systems &amp; Clean Architecture</span>
+              </div>
+              <a class="project-link" href="https://github.com/Davidjc13/OpenGameHUB" target="_blank" rel="noopener">
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 .5C5.73.5.5 5.73.5 12.02c0 5.1 3.29 9.43 7.86 10.96.57.1.78-.25.78-.55 0-.27-.01-1-.02-1.96-3.2.7-3.88-1.5-3.88-1.5-.52-1.33-1.27-1.68-1.27-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.75 1.18 1.75 1.18 1.02 1.74 2.68 1.24 3.33.95.1-.74.4-1.24.72-1.52-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.17-3.1-.12-.29-.51-1.47.11-3.06 0 0 .95-.31 3.12 1.18a10.84 10.84 0 0 1 2.84-.38c.96.01 1.93.13 2.84.38 2.16-1.5 3.11-1.18 3.11-1.18.62 1.59.23 2.77.11 3.06.73.81 1.16 1.84 1.16 3.1 0 4.43-2.69 5.4-5.25 5.68.41.35.77 1.04.77 2.1 0 1.52-.01 2.75-.01 3.12 0 .3.21.66.79.55C20.21 21.44 23.5 17.11 23.5 12.02 23.5 5.73 18.27.5 12 .5z" />
+                </svg>
+                <span data-i18n="projects.viewGithub">GitHub</span>
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M7 17 17 7" />
+                  <path d="M7 7h10v10" />
+                </svg>
+              </a>
+            </div>
+
+            <h3 class="project-title">OpenGameHUB</h3>
+            <p class="project-desc" data-i18n="projects.oghDesc">
+              Lightweight, 100% pure-Go Windows desktop &amp; fullscreen Console Mode meta-launcher unifying 9 game storefronts and cloud libraries. Built with Clean Architecture enforced by Go AST import tests, GPU-accelerated Gio (D3D11) UI, pure-Go SQLite, DPAPI-encrypted OAuth2/PKCE flows, direct Win32/COM adapters, and automated SHA-256 verified CI/CD releases.
+            </p>
+
+            <div class="metrics-strip">
+              <div class="metric-box">
+                <div class="metric-value is-accent">3–6 MB</div>
+                <div class="metric-label" data-i18n="projects.oghM1Label">Idle RAM footprint (pure Go)</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-value is-accent">9</div>
+                <div class="metric-label" data-i18n="projects.oghM2Label">Unified storefronts &amp; cloud APIs</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-value" data-i18n="projects.oghM3Value">AST Tests</div>
+                <div class="metric-label" data-i18n="projects.oghM3Label">Clean Architecture enforced in CI</div>
+              </div>
+            </div>
+
+            <div class="tech-pills">
+              <span class="pill">Go 1.26</span>
+              <span class="pill">Clean Architecture</span>
+              <span class="pill">Gio (Direct3D 11)</span>
+              <span class="pill">SQLite</span>
+              <span class="pill">OAuth2 / PKCE</span>
+              <span class="pill">Win32 / COM / DPAPI</span>
+              <span class="pill">GitHub Actions</span>
+            </div>
+          </article>
+
+          <!-- Featured Production AI Project -->
+          <article class="project-card project-featured reveal">
+            <div class="project-top">
+              <div class="project-badges">
+                <span class="badge badge-prod" data-i18n="projects.badgeProd">Production</span>
+                <span class="badge badge-accent" data-i18n="projects.badgeCv">Computer Vision &amp; MLOps</span>
+              </div>
+              <a class="project-link" href="https://eyesnroad.com" target="_blank" rel="noopener">
+                <span data-i18n="projects.visitApp">Visit app</span>
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M7 17 17 7" />
+                  <path d="M7 7h10v10" />
+                </svg>
+              </a>
+            </div>
+
+            <h3 class="project-title">eyesNroad</h3>
+            <p class="project-desc" data-i18n="projects.eyesnroadDesc">
+              AI-powered application for automating road inventory management and pothole detection. Re-architected from a monolith to scalable cloud microservices while dramatically improving detection recall, precision, and inference throughput.
+            </p>
+
+            <div class="metrics-strip">
+              <div class="metric-box">
+                <div class="metric-value">10% → 70%</div>
+                <div class="metric-label" data-i18n="projects.m1Label">Pothole detection rate</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-value">2% → 68%</div>
+                <div class="metric-label" data-i18n="projects.m2Label">Model precision</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-value">3 min → 66 s</div>
+                <div class="metric-label" data-i18n="projects.m3Label">Inference per video min</div>
+              </div>
+            </div>
+
+            <div class="tech-pills">
+              <span class="pill">Python</span>
+              <span class="pill">PyTorch</span>
+              <span class="pill">TensorFlow</span>
+              <span class="pill">FastAPI</span>
+              <span class="pill">Docker</span>
+              <span class="pill">Kubernetes</span>
+              <span class="pill">PostgreSQL</span>
+              <span class="pill">AWS / OVH</span>
+            </div>
+          </article>
+
+          <!-- Previous Production & Research Grid -->
+          <div class="projects-subgrid">
+            <article class="project-card reveal">
+              <div class="project-top">
+                <div class="project-badges">
+                  <span class="badge badge-prod" data-i18n="projects.badgeProd">Production</span>
                 </div>
-                <div class="timeline-item">
-                    <img src="assets/imgs/eca.jpg" alt="ecaptureDtech" class="item-icon" />
-                    <div class="item-body">
-                        <h4>Desarrollador de IA y MLOps</h4>
-                        <span class="meta">2021 — 2023</span>
-                        <p><strong>Desarrollador especializado en el diseño de arquitecturas de microservicios
-                                escalables en
-                                entornos cloud (AWS, OVH) y en el desarrollo de soluciones avanzadas de Inteligencia
-                                Artificial.</strong> Mi trabajo abarcó desde la creación y optimización de modelos de
-                            redes neuronales y sistemas de RAG (Retrieval-Augmented Generation) hasta la implementación
-                            de agentes de IA autónomos, siempre con un enfoque en métricas rigurosas, seguridad aplicada
-                            y observabilidad en producción. Apliqué métodos matemáticos para resolver casos de negocio y
-                            automatizé despliegues con Docker para garantizar eficiencia operativa y escalabilidad.
-                        </p>
-                        <h3>Logros clave:</h3>
-                        <ul>
-                            <li>En <strong>EyesNroad</strong>, transformé el sistema de detección de baches, elevando la
-                                capacidad de detección del <strong>10% al 70%</strong> y la precisión del <strong>2% al
-                                    68%</strong>, logrando resultados robustos en condiciones reales.</li>
-                            <li>Optimicé la inferencia del modelo, reduciendo drásticamente el uso de CPU/RAM y el
-                                tiempo de procesamiento de <strong>3 minutos a solo 66 segundos</strong> por minuto de
-                                video, lo que permitió análisis en tiempo real.</li>
-                            <li>Lideré la migración de una arquitectura monolítica a una basada en
-                                <strong>microservicios</strong>, mejorando significativamente la escalabilidad,
-                                mantenibilidad y flexibilidad de despliegue.
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section id="studies" class="card">
-            <h3>Estudios</h3>
-            <div class="studies-list">
-                <div class="study-item">
-                    <img src="assets/imgs/viu.png" alt="Universidad Internacional de Valencia" class="item-icon" />
-                    <div class="item-body">
-                        <h4>Máster en Inteligencia Artificial</h4>
-                        <span class="meta">Universidad Internacional de Valencia<br>Abril 2025 — Abril 2026</span>
-                        <p>Formación especializada en las principales áreas de la IA contemporánea: Deep Learning, NLP,
-                            visión artificial y machine learning aplicado. Enfoque práctico en el desarrollo e
-                            implementación de modelos escalables, con énfasis en aspectos éticos y de despliegue en
-                            producción.</p>
-                    </div>
-                </div>
-                <div class="study-item">
-                    <div class="item-icon"
-                        style=" overflow:hidden; display:flex; align-items:center; justify-content:center;">
-                        <img src="assets/imgs/uex.png" alt="Universidad de Extremadura"
-                            style="width:100%; height:100%; object-fit:contain;" />
-                    </div>
-                    <div class="item-body">
-                        <h4>Grado en Matemáticas</h4>
-                        <span class="meta">Universidad de Extremadura<br>Septiembre 2018 — Septiembre 2024</span>
-                        <p>Formación en matemáticas, incluyendo álgebra, análisis, estadística, investigación operativa
-                            y modelización. Desarrollo de un pensamiento analítico y abstracto robusto, con capacidad
-                            para formular y resolver problemas complejos.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section id="contact" class="card contact">
-            <h3>Contacto</h3>
-            <p>¿Quieres colaborar o simplemente saludar? Mándame un correo o usa las redes.</p>
-            <div class="contact-row">
-                <a class="btn" href="mailto:david.jimenezcastro61@outlook.es">Enviar correo</a>
-                <a class="btn ghost" id="cv-link" href="assets/CV.pdf" download>Descargar CV</a>
-            </div>
-
-            <div class="links-row">
-                <a class="social-badge" href="https://github.com/Davidjc13" target="_blank" rel="noopener"
-                    aria-label="GitHub — tu-usuario">
-                    <img src="assets/icons/github.svg" alt="GitHub" class="icon" />
-                    <span class="badge-label">GitHub</span>
+                <a class="project-link" href="https://eyesdcar.com" target="_blank" rel="noopener">
+                  <span data-i18n="projects.visitApp">Visit app</span>
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M7 17 17 7" />
+                    <path d="M7 7h10v10" />
+                  </svg>
                 </a>
-                <a class="social-badge" href="https://www.linkedin.com/in/david-jimenez-castro/" target="_blank"
-                    rel="noopener" aria-label="LinkedIn — tu-usuario">
-                    <img src="assets/icons/linkedin.svg" alt="LinkedIn" class="icon" />
-                    <span class="badge-label">LinkedIn</span>
+              </div>
+
+              <h3 class="project-title">eyesDcar</h3>
+              <p class="project-desc" data-i18n="projects.eyesdcarDesc">
+                Production computer vision system for automated vehicle damage assessment, built on containerized Python microservices with PyTorch, TensorFlow, FastAPI, PostgreSQL, and Kubernetes.
+              </p>
+
+              <div class="tech-pills">
+                <span class="pill">Python</span>
+                <span class="pill">PyTorch</span>
+                <span class="pill">TensorFlow</span>
+                <span class="pill">FastAPI</span>
+                <span class="pill">Docker</span>
+                <span class="pill">Kubernetes</span>
+                <span class="pill">PostgreSQL</span>
+              </div>
+            </article>
+
+            <article class="project-card reveal">
+              <div class="project-top">
+                <div class="project-badges">
+                  <span class="badge badge-research" data-i18n="projects.badgeResearch">MSc Thesis · Research</span>
+                </div>
+                <a class="project-link" href="https://github.com/Davidjc13/TFM-BMP-ID" target="_blank" rel="noopener">
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 .5C5.73.5.5 5.73.5 12.02c0 5.1 3.29 9.43 7.86 10.96.57.1.78-.25.78-.55 0-.27-.01-1-.02-1.96-3.2.7-3.88-1.5-3.88-1.5-.52-1.33-1.27-1.68-1.27-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.75 1.18 1.75 1.18 1.02 1.74 2.68 1.24 3.33.95.1-.74.4-1.24.72-1.52-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.17-3.1-.12-.29-.51-1.47.11-3.06 0 0 .95-.31 3.12 1.18a10.84 10.84 0 0 1 2.84-.38c.96.01 1.93.13 2.84.38 2.16-1.5 3.11-1.18 3.11-1.18.62 1.59.23 2.77.11 3.06.73.81 1.16 1.84 1.16 3.1 0 4.43-2.69 5.4-5.25 5.68.41.35.77 1.04.77 2.1 0 1.52-.01 2.75-.01 3.12 0 .3.21.66.79.55C20.21 21.44 23.5 17.11 23.5 12.02 23.5 5.73 18.27.5 12 .5z" />
+                  </svg>
+                  <span data-i18n="projects.viewGithub">GitHub</span>
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M7 17 17 7" />
+                    <path d="M7 7h10v10" />
+                  </svg>
                 </a>
+              </div>
+
+              <h3 class="project-title" data-i18n="projects.tfmTitle">
+                TFM-BMP-ID — Behavioral Biometrics Authentication
+              </h3>
+              <p class="project-desc" data-i18n="projects.tfmDesc">
+                Master's Thesis developing a passive user authentication and identification system based on behavioral biometrics and smartphone interaction patterns using Deep Learning.
+              </p>
+
+              <div class="tech-pills">
+                <span class="pill">Python</span>
+                <span class="pill">PyTorch</span>
+                <span class="pill">TensorFlow</span>
+                <span class="pill">Flask</span>
+                <span class="pill">Docker</span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. EXPERIENCE -->
+    <section id="experience" class="section">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-kicker" data-i18n="experience.kicker">Career</span>
+          <h2 class="section-title" data-i18n="experience.title">Professional Experience</h2>
+          <p class="section-desc" data-i18n="experience.desc">
+            Delivering production generative AI, agentic workflows, data pipelines, and scalable MLOps architectures.
+          </p>
+        </div>
+
+        <div class="timeline">
+          <!-- Ayesa Digital -->
+          <article class="exp-card reveal">
+            <div class="org-logo">
+              <img src="assets/imgs/cropped-flor-negativo.webp" alt="Ayesa Digital" width="56" height="56" loading="lazy" />
             </div>
-        </section>
-    </main>
 
-    <footer>
-        <p>© <span id="year"></span> David</p>
-    </footer>
+            <div class="exp-body">
+              <div class="exp-header">
+                <h3 class="exp-company">Ayesa Digital</h3>
+                <span class="exp-period" data-i18n="experience.ayesaPeriod">July 2025 — Present</span>
+              </div>
 
-    <div id="cursor"></div>
+              <div class="exp-roles">
+                <span class="exp-role-chip" data-i18n="experience.ayesaRole">AI Engineer</span>
+              </div>
 
-    <script src="script.js"></script>
+              <ul class="exp-list">
+                <li data-i18n-html="experience.ayesaB1Html">
+                  Build and deploy production conversational <strong>RAG and agentic systems</strong> on <strong>AWS</strong> (Bedrock, S3, IAM, Guardrails) and <strong>Azure</strong> (AI Foundry, Blob Storage, Entra-ID, Content Safety).
+                </li>
+                <li data-i18n-html="experience.ayesaB2Html">
+                  Design <strong>data pipelines</strong> and analytical modeling/querying in <strong>Snowflake and SQL</strong> to power AI and enterprise workflows with traceable, clean data.
+                </li>
+                <li data-i18n-html="experience.ayesaB3Html">
+                  Established <strong>continuous AI QA &amp; evaluation</strong> using <strong>DeepEval and RAGAS</strong>, automating <strong>Pytest</strong> regression and guardrail suites inside <strong>CI/CD</strong> pipelines (GitHub Actions / Jenkins).
+                </li>
+                <li data-i18n-html="experience.ayesaB4Html">
+                  Implemented full production observability for token usage, cost, latency, and agent traces with <strong>Langfuse, Kibana, CloudWatch, and Azure Monitor</strong>.
+                </li>
+              </ul>
+
+              <div class="tech-pills">
+                <span class="pill">AWS Bedrock</span>
+                <span class="pill">Azure AI Foundry</span>
+                <span class="pill">Snowflake</span>
+                <span class="pill">LangGraph</span>
+                <span class="pill">DeepEval</span>
+                <span class="pill">RAGAS</span>
+                <span class="pill">Pytest</span>
+                <span class="pill">Langfuse</span>
+                <span class="pill">Kibana</span>
+                <span class="pill">CloudWatch</span>
+                <span class="pill">Azure Monitor</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- ecaptureDtech -->
+          <article class="exp-card reveal">
+            <div class="org-logo">
+              <img src="assets/imgs/eca.jpg" alt="ecaptureDtech" width="56" height="56" loading="lazy" />
+            </div>
+
+            <div class="exp-body">
+              <div class="exp-header">
+                <h3 class="exp-company">ecaptureDtech</h3>
+                <span class="exp-period" data-i18n="experience.ecaPeriod">April 2024 — June 2025</span>
+              </div>
+
+              <div class="exp-roles">
+                <span class="exp-role-chip">
+                  <span data-i18n="experience.ecaRole1">AI Developer &amp; MLOps</span>
+                  <span class="exp-role-dates" data-i18n="experience.ecaRole1Dates">Aug 2024 — Jun 2025</span>
+                </span>
+                <span class="exp-role-sep" aria-hidden="true">·</span>
+                <span class="exp-role-chip">
+                  <span data-i18n="experience.ecaRole2">Intern AI Developer</span>
+                  <span class="exp-role-dates" data-i18n="experience.ecaRole2Dates">Apr 2024 — Sep 2024</span>
+                </span>
+              </div>
+
+              <ul class="exp-list">
+                <li data-i18n-html="experience.ecaB1Html">
+                  Led the migration from a monolithic architecture to <strong>scalable microservices</strong> on <strong>AWS and OVH</strong> using <strong>Docker and Kubernetes</strong>, improving scalability, maintainability, and deployment flexibility.
+                </li>
+                <li data-i18n-html="experience.ecaB2Html">
+                  Built end-to-end AI/ML pipelines covering data cleaning, correlation, and inference optimization for real-world production workloads.
+                </li>
+              </ul>
+
+              <div class="exp-impact-row" aria-label="EyesNroad key metrics">
+                <span class="impact-chip" data-i18n-html="experience.ecaImpact1Html">Detection: <strong>10% → 70%</strong></span>
+                <span class="exp-role-sep" aria-hidden="true">·</span>
+                <span class="impact-chip" data-i18n-html="experience.ecaImpact2Html">Precision: <strong>2% → 68%</strong></span>
+                <span class="exp-role-sep" aria-hidden="true">·</span>
+                <span class="impact-chip" data-i18n-html="experience.ecaImpact3Html">Inference: <strong>3 min → 66 s</strong> / video min</span>
+              </div>
+
+              <div class="tech-pills">
+                <span class="pill">Python</span>
+                <span class="pill">AWS</span>
+                <span class="pill">OVH</span>
+                <span class="pill">Docker</span>
+                <span class="pill">Kubernetes</span>
+                <span class="pill">FastAPI</span>
+                <span class="pill">PyTorch</span>
+                <span class="pill">PostgreSQL</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. TECH STACK -->
+    <section id="stack" class="section">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-kicker" data-i18n="stack.kicker">Capabilities</span>
+          <h2 class="section-title" data-i18n="stack.title">Tech Stack</h2>
+          <p class="section-desc" data-i18n="stack.desc">
+            Organized across the three layers required to ship dependable AI systems: generation, verification, and cloud data infrastructure.
+          </p>
+        </div>
+
+        <div class="stack-grid">
+          <article class="stack-card reveal">
+            <div class="stack-head">
+              <span class="stack-dot" aria-hidden="true"></span>
+              <h3 class="stack-title" data-i18n="stack.c1Title">Generative AI &amp; Agents</h3>
+            </div>
+            <p class="stack-sub" data-i18n="stack.c1Sub">Orchestration, RAG &amp; serving APIs</p>
+            <div class="stack-pills">
+              <span class="stack-pill">Python</span>
+              <span class="stack-pill">LangChain</span>
+              <span class="stack-pill">LangGraph</span>
+              <span class="stack-pill">LiteLLM</span>
+              <span class="stack-pill">RAG</span>
+              <span class="stack-pill">AWS Bedrock</span>
+              <span class="stack-pill">Azure AI Foundry</span>
+              <span class="stack-pill">FastAPI</span>
+            </div>
+          </article>
+
+          <article class="stack-card reveal">
+            <div class="stack-head">
+              <span class="stack-dot is-eval" aria-hidden="true"></span>
+              <h3 class="stack-title" data-i18n="stack.c2Title">AI QA, Evaluation &amp; Observability</h3>
+            </div>
+            <p class="stack-sub" data-i18n="stack.c2Sub">Automated evals, guardrails &amp; telemetry</p>
+            <div class="stack-pills">
+              <span class="stack-pill">Langfuse</span>
+              <span class="stack-pill">DeepEval</span>
+              <span class="stack-pill">RAGAS</span>
+              <span class="stack-pill">Pytest</span>
+              <span class="stack-pill">AWS Guardrails</span>
+              <span class="stack-pill">Azure AI Content Safety</span>
+              <span class="stack-pill">Kibana</span>
+              <span class="stack-pill">CloudWatch</span>
+              <span class="stack-pill">Azure Monitor</span>
+              <span class="stack-pill">Selenium</span>
+              <span class="stack-pill">JMeter</span>
+              <span class="stack-pill">SonarQube</span>
+              <span class="stack-pill">Xray</span>
+            </div>
+          </article>
+
+          <article class="stack-card reveal">
+            <div class="stack-head">
+              <span class="stack-dot is-data" aria-hidden="true"></span>
+              <h3 class="stack-title" data-i18n="stack.c3Title">Cloud, Data &amp; MLOps</h3>
+            </div>
+            <p class="stack-sub" data-i18n="stack.c3Sub">Data warehouses, containers &amp; CI/CD</p>
+            <div class="stack-pills">
+              <span class="stack-pill">AWS (Bedrock, S3, IAM, SageMaker)</span>
+              <span class="stack-pill">Azure (AI Foundry, Blob Storage, Entra-ID, Azure ML, Monitor)</span>
+              <span class="stack-pill">Snowflake</span>
+              <span class="stack-pill">SQL</span>
+              <span class="stack-pill">PostgreSQL</span>
+              <span class="stack-pill">MariaDB</span>
+              <span class="stack-pill">MongoDB</span>
+              <span class="stack-pill">Redis</span>
+              <span class="stack-pill">Docker</span>
+              <span class="stack-pill">Kubernetes</span>
+              <span class="stack-pill">GitHub Actions</span>
+              <span class="stack-pill">Jenkins</span>
+            </div>
+          </article>
+
+          <article class="stack-card reveal">
+            <div class="stack-head">
+              <span class="stack-dot is-systems" aria-hidden="true"></span>
+              <h3 class="stack-title" data-i18n="stack.c4Title">Software Engineering &amp; Systems</h3>
+            </div>
+            <p class="stack-sub" data-i18n="stack.c4Sub">Backend services, native systems &amp; APIs</p>
+            <div class="stack-pills">
+              <span class="stack-pill">Go</span>
+              <span class="stack-pill">JavaScript</span>
+              <span class="stack-pill">Node.js</span>
+              <span class="stack-pill">REST APIs</span>
+              <span class="stack-pill">SQLite</span>
+              <span class="stack-pill">Clean Architecture</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. EDUCATION & CERTIFICATIONS -->
+    <section id="education" class="section">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-kicker" data-i18n="education.kicker">Background &amp; Credentials</span>
+          <h2 class="section-title" data-i18n="education.title">Education &amp; Certifications</h2>
+          <p class="section-desc" data-i18n="education.desc">
+            Mathematical foundations paired with specialized graduate training in AI and ongoing cloud/LLMOps credentials.
+          </p>
+        </div>
+
+        <div class="edu-grid">
+          <article class="edu-card reveal">
+            <div class="org-logo is-light">
+              <img src="assets/imgs/viu.png" alt="Universidad Internacional de Valencia" width="52" height="52" loading="lazy" />
+            </div>
+            <div>
+              <h3 class="edu-degree" data-i18n="education.viuDegree">MSc in Artificial Intelligence</h3>
+              <div class="edu-school" data-i18n="education.viuSchool">Universidad Internacional de Valencia (VIU)</div>
+              <div class="edu-dates" data-i18n="education.viuDates">April 2025 — April 2026</div>
+              <p class="edu-desc" data-i18n="education.viuDesc">
+                Specialized graduate training in Deep Learning, NLP, Computer Vision, and applied Machine Learning, focused on scalable, ethical, production-ready model deployment.
+              </p>
+            </div>
+          </article>
+
+          <article class="edu-card reveal">
+            <div class="org-logo is-light">
+              <img src="assets/imgs/uex.png" alt="Universidad de Extremadura" width="52" height="52" loading="lazy" />
+            </div>
+            <div>
+              <h3 class="edu-degree" data-i18n="education.uexDegree">BSc in Mathematics</h3>
+              <div class="edu-school" data-i18n="education.uexSchool">Universidad de Extremadura (UEx)</div>
+              <div class="edu-dates" data-i18n="education.uexDates">September 2018 — September 2024</div>
+              <p class="edu-desc" data-i18n="education.uexDesc">
+                Rigorous training in algebra, mathematical analysis, statistics, operations research, and modeling — building a strong analytical mindset for complex engineering problems.
+              </p>
+            </div>
+          </article>
+        </div>
+
+        <div class="subsection-bar reveal">
+          <h3 class="subsection-title" data-i18n="education.certsTitle">Certifications</h3>
+          <span class="subsection-note" data-i18n="education.certsNote">Verified credentials (click to view certificate)</span>
+        </div>
+
+        <div class="certs-grid">
+          <a class="cert-card reveal" href="https://coursera.org/share/fdbd23f8902de317cff45eaf3d17d598" target="_blank" rel="noopener">
+            <div class="cert-top">
+              <span class="cert-domain" data-i18n="education.certDomCloud">Cloud &amp; AWS</span>
+              <span class="cert-status">
+                <span data-i18n="education.certVerified">Verify</span>
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+              </span>
+            </div>
+            <h4 class="cert-name">AWS Cloud Solutions Architect Specialization</h4>
+            <p class="cert-issuer">Coursera · AWS</p>
+          </a>
+
+          <a class="cert-card reveal" href="https://coursera.org/share/8d28bce62906810f8b359abd876da7d7" target="_blank" rel="noopener">
+            <div class="cert-top">
+              <span class="cert-domain" data-i18n="education.certDomMlops">MLOps</span>
+              <span class="cert-status">
+                <span data-i18n="education.certVerified">Verify</span>
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+              </span>
+            </div>
+            <h4 class="cert-name">MLOps | Machine Learning Operations Specialization</h4>
+            <p class="cert-issuer">Coursera</p>
+          </a>
+
+          <a class="cert-card reveal" href="https://coursera.org/share/ca6c31bd2a20553c8c00dc9d62c65118" target="_blank" rel="noopener">
+            <div class="cert-top">
+              <span class="cert-domain" data-i18n="education.certDomSec">LLM Security</span>
+              <span class="cert-status">
+                <span data-i18n="education.certVerified">Verify</span>
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+              </span>
+            </div>
+            <h4 class="cert-name">LLM Security and Vulnerabilities</h4>
+            <p class="cert-issuer">Coursera</p>
+          </a>
+
+          <a class="cert-card reveal" href="https://coursera.org/share/37462244009cb8e154ce0d1e4718784b" target="_blank" rel="noopener">
+            <div class="cert-top">
+              <span class="cert-domain" data-i18n="education.certDomAgents">Agentic AI</span>
+              <span class="cert-status">
+                <span data-i18n="education.certVerified">Verify</span>
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+              </span>
+            </div>
+            <h4 class="cert-name">Agentic AI with LangChain and LangGraph</h4>
+            <p class="cert-issuer">Coursera</p>
+          </a>
+
+          <a class="cert-card reveal" href="https://coursera.org/share/ed32197e242511d39e4d18a08cbd290e" target="_blank" rel="noopener">
+            <div class="cert-top">
+              <span class="cert-domain" data-i18n="education.certDomRag">Advanced RAG</span>
+              <span class="cert-status">
+                <span data-i18n="education.certVerified">Verify</span>
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+              </span>
+            </div>
+            <h4 class="cert-name">Advanced RAG with Vector Databases and Retrievers</h4>
+            <p class="cert-issuer">Coursera</p>
+          </a>
+
+          <a class="cert-card reveal" href="https://coursera.org/share/6a4cd7b78a281253d33224e9021d40e5" target="_blank" rel="noopener">
+            <div class="cert-top">
+              <span class="cert-domain" data-i18n="education.certDomInfra">Containers &amp; Data</span>
+              <span class="cert-status">
+                <span data-i18n="education.certVerified">Verify</span>
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+              </span>
+            </div>
+            <h4 class="cert-name">Virtualization, Docker and Kubernetes for Data Engineering</h4>
+            <p class="cert-issuer">Coursera</p>
+          </a>
+
+          <a class="cert-card reveal" href="https://coursera.org/share/e7755522f3f5e26e74e7c6d54995a77f" target="_blank" rel="noopener">
+            <div class="cert-top">
+              <span class="cert-domain" data-i18n="education.certDomAuto">Cloud Automation</span>
+              <span class="cert-status">
+                <span data-i18n="education.certVerified">Verify</span>
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+              </span>
+            </div>
+            <h4 class="cert-name">CLI Automation with Amazon Q and CloudShell</h4>
+            <p class="cert-issuer">Coursera · AWS</p>
+          </a>
+
+          <a class="cert-card reveal" href="https://coursera.org/share/fc5b9d116462b12f25b3d26b7d006343" target="_blank" rel="noopener">
+            <div class="cert-top">
+              <span class="cert-domain" data-i18n="education.certDomDs">Data Science</span>
+              <span class="cert-status">
+                <span data-i18n="education.certVerified">Verify</span>
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+              </span>
+            </div>
+            <h4 class="cert-name">IBM Data Science Specialization</h4>
+            <p class="cert-issuer">Coursera · IBM</p>
+          </a>
+
+          <article class="cert-card reveal">
+            <div class="cert-top">
+              <span class="cert-domain" data-i18n="education.certDomAgents">Agentic AI</span>
+              <span class="cert-status is-neutral" data-i18n="education.certCompleted">Completed</span>
+            </div>
+            <h4 class="cert-name">Fundamentals of Building AI Agents</h4>
+            <p class="cert-issuer">Certification</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. ABOUT & CONTACT -->
+    <section id="contact" class="section">
+      <div class="container">
+        <div class="closing-grid">
+          <article class="about-card reveal">
+            <span class="section-kicker" data-i18n="closing.aboutKicker">Beyond the Terminal</span>
+            <h2 class="section-title" data-i18n="closing.aboutTitle">About Me</h2>
+            <p data-i18n="closing.aboutP1">
+              I am a mathematician turned AI Engineer who enjoys turning ambiguous, complex problems into clean, testable systems that hold up in production.
+            </p>
+            <p data-i18n="closing.aboutP2">
+              Away from the laptop, I stay grounded through regular exercise, getting lost in a good book, learning out of pure curiosity without metrics, and listening to music that keeps work at a human pace.
+            </p>
+            <div class="interests-row">
+              <span class="pill" data-i18n="closing.int1">Mathematics</span>
+              <span class="pill" data-i18n="closing.int2">Sport &amp; Training</span>
+              <span class="pill" data-i18n="closing.int3">Reading</span>
+              <span class="pill" data-i18n="closing.int4">Music</span>
+            </div>
+          </article>
+
+          <article class="contact-card reveal">
+            <span class="section-kicker" data-i18n="closing.contactKicker">Get in Touch</span>
+            <h2 class="section-title" data-i18n="closing.contactTitle">Contact</h2>
+            <p class="contact-lead" data-i18n="closing.contactLead">
+              Open to discussing AI Engineering, LLMOps, agent evaluation, or interesting production challenges.
+            </p>
+
+            <div class="contact-info-list">
+              <div class="email-box">
+                <a class="email-address" href="mailto:david.jimenezcastro61@outlook.es">david.jimenezcastro61@outlook.es</a>
+                <button id="copy-email-btn" type="button" class="btn btn-secondary btn-sm">
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                  </svg>
+                  <span data-i18n="closing.copyBtn">Copy</span>
+                </button>
+              </div>
+
+              <div class="email-box">
+                <a class="email-address" href="tel:+34634646067">+34 634 64 60 67</a>
+                <button id="copy-phone-btn" type="button" class="btn btn-secondary btn-sm">
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                  </svg>
+                  <span data-i18n="closing.copyBtn">Copy</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="contact-actions">
+              <a class="btn btn-primary" href="mailto:david.jimenezcastro61@outlook.es" data-i18n="closing.sendEmail">
+                Send Email
+              </a>
+              <a class="btn btn-secondary" data-cv-link href="assets/CV-EN.pdf" download="David_Jimenez_Castro_CV_EN.pdf" data-i18n="closing.downloadCv">
+                Download CV (PDF)
+              </a>
+            </div>
+
+            <div class="social-row">
+              <a
+                class="social-link"
+                href="https://github.com/Davidjc13"
+                target="_blank"
+                rel="noopener"
+                data-i18n-aria="closing.githubAria"
+                aria-label="GitHub profile — Davidjc13"
+              >
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 .5C5.73.5.5 5.73.5 12.02c0 5.1 3.29 9.43 7.86 10.96.57.1.78-.25.78-.55 0-.27-.01-1-.02-1.96-3.2.7-3.88-1.5-3.88-1.5-.52-1.33-1.27-1.68-1.27-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.75 1.18 1.75 1.18 1.02 1.74 2.68 1.24 3.33.95.1-.74.4-1.24.72-1.52-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.17-3.1-.12-.29-.51-1.47.11-3.06 0 0 .95-.31 3.12 1.18a10.84 10.84 0 0 1 2.84-.38c.96.01 1.93.13 2.84.38 2.16-1.5 3.11-1.18 3.11-1.18.62 1.59.23 2.77.11 3.06.73.81 1.16 1.84 1.16 3.1 0 4.43-2.69 5.4-5.25 5.68.41.35.77 1.04.77 2.1 0 1.52-.01 2.75-.01 3.12 0 .3.21.66.79.55C20.21 21.44 23.5 17.11 23.5 12.02 23.5 5.73 18.27.5 12 .5z" />
+                </svg>
+                <span>GitHub</span>
+              </a>
+
+              <a
+                class="social-link"
+                href="https://www.linkedin.com/in/david-jimenez-castro/"
+                target="_blank"
+                rel="noopener"
+                data-i18n-aria="closing.linkedinAria"
+                aria-label="LinkedIn profile — David Jiménez Castro"
+              >
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.026-3.038-1.852-3.038-1.853 0-2.136 1.445-2.136 2.94v5.667H9.352V9h3.414v1.561h.049c.476-.9 1.637-1.85 3.369-1.85 3.602 0 4.268 2.37 4.268 5.455v6.286zM5.337 7.433c-1.144 0-2.07-.928-2.07-2.07 0-1.144.926-2.07 2.07-2.07 1.143 0 2.07.926 2.07 2.07 0 1.143-.927 2.07-2.07 2.07zm1.777 13.019H3.559V9h3.555v11.452z" />
+                </svg>
+                <span>LinkedIn</span>
+              </a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© <span id="year">2026</span> <span data-i18n="footer.rights">David Jiménez Castro</span></span>
+      <a class="footer-top-link" href="#top" data-i18n="footer.backToTop">Back to top ↑</a>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/main.js?v=5"></script>
 </body>
 
 </html>

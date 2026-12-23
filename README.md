@@ -1,24 +1,29 @@
-# Portafolio (plantilla)
+# David Jiménez Castro — Portfolio (`davidjc13.github.io`)
 
-Esta es una plantilla de portafolio ligera y curiosa destinada a ser la página personal de David.
+Personal portfolio for **David Jiménez Castro** — **AI Engineer | LLMOps, Agentic Systems & AI QA**.
 
-Archivos principales:
+Built with zero-dependency **HTML5, CSS3, and ES Modules JavaScript** for direct deployment on GitHub Pages, with built-in **English (default) / Spanish** language switching (`?lang=en` / `?lang=es`).
 
-Vista previa local
-1. Abre una terminal en la carpeta del proyecto.
-2. Ejecuta un servidor ligero (Python 3):
+## Structure
+
+- `index.html` — Semantic layout for Hero, Production AI Approach, Projects, Experience, Categorized Tech Stack, Education & Certifications, and About/Contact.
+- `css/tokens.css` — Design system tokens (surfaces, borders, contrast palette, typography).
+- `css/styles.css` — Responsive layout, components, and motion preferences.
+- `js/i18n.js` — Full `en` / `es` copy dictionary, CV path mapping, and URL/localStorage language persistence.
+- `js/main.js` — Language toggle, mobile drawer, scroll-spy, reveal observer, and copy-email interaction.
+- `assets/` — Profile photo, company/university logos, and `CV.pdf`.
+- `vault/` & `worker/` — Personal Game Vault SPA and Cloudflare Worker backend (independent of the main portfolio).
+
+## Local Preview
 
 ```bash
-python3 -m http.server 8000
+python -m http.server 8000
 ```
 
-3. Abre `http://localhost:8000` en tu navegador.
+Open `http://localhost:8000` (English default) or `http://localhost:8000/?lang=es` (Spanish).
 
-- Para cambiar las tecnologías, edita la lista dentro del div con `class="tech-grid"` en `index.html`.
-- Para añadir/editar experiencias, modifica los `div.timeline-item` en `index.html`. Ahora cada `timeline-item` acepta un icono local en `assets/icons/` (imagen con `class="item-icon`).
-- Para añadir/editar estudios, modifica los `div.study-item` en `index.html`. Cada entrada puede mostrar un icono (ej. `assets/icons/university.svg`).
+## Updating Content
 
-Cómo añadir iconos de instituciones
-- Coloca los SVGs o PNGs de los logos en `assets/icons/`.
-- En cada `timeline-item` o `study-item` sustituye el `src` del `img.item-icon` por la ruta a tu icono.
-- Los iconos deben ser cuadrados preferiblemente; el CSS los ajusta a `56x56`.
+- **Copy & translations:** Edit `TRANSLATIONS.en` and `TRANSLATIONS.es` in `js/i18n.js` (and keep default English fallback text in `index.html` synced).
+- **Certifications:** Replace the placeholder slots in `#education` (`index.html`) and `education.cert*` in `js/i18n.js` with your credential titles, issuers, dates, and verification links.
+- **Bilingual CVs:** Update `meta.cvHref` per language in `js/i18n.js` once `assets/CV-EN.pdf` and `assets/CV-ES.pdf` are added.

@@ -1,0 +1,59 @@
+/* Design System Tokens — Senior AI / LLMOps Engineering Dark Editorial */
+:root {
+  /* Core Surfaces */
+  --bg-canvas: #090c12;
+  --bg-surface: #101520;
+  --bg-elevated: #161d2c;
+  --bg-subtle: #121826;
+  --bg-glass: rgba(9, 12, 18, 0.84);
+
+  /* Hairline Borders */
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-default: rgba(255, 255, 255, 0.13);
+  --border-strong: rgba(56, 189, 248, 0.38);
+
+  /* Text Hierarchy (WCAG AA/AAA on #090c12 / #101520) */
+  --text-primary: #eef2f7;
+  --text-secondary: #9aa7bc;
+  --text-muted: #6e7d94;
+
+  /* Semantic Technical Accents */
+  --accent: #38bdf8;
+  --accent-hover: #7dd3fc;
+  --accent-soft: rgba(56, 189, 248, 0.11);
+  --accent-border: rgba(56, 189, 248, 0.28);
+
+  --accent-eval: #10b981;
+  --accent-eval-soft: rgba(16, 185, 129, 0.12);
+  --accent-eval-border: rgba(16, 185, 129, 0.3);
+
+  --accent-data: #818cf8;
+  --accent-data-soft: rgba(129, 140, 248, 0.12);
+  --accent-data-border: rgba(129, 140, 248, 0.3);
+
+  --accent-warn: #f59e0b;
+  --accent-warn-soft: rgba(245, 158, 11, 0.12);
+
+  /* Typography */
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Radii */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 9999px;
+
+  /* Layout & Spacing */
+  --container-max: 1080px;
+  --header-height: 68px;
+  --section-gap: clamp(4rem, 7vw, 5.75rem);
+
+  /* Elevation & Motion */
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 12px 32px -16px rgba(0, 0, 0, 0.65);
+  --shadow-toast: 0 12px 32px rgba(0, 0, 0, 0.55);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --t-fast: 160ms;
+  --t-base: 240ms;
+}
